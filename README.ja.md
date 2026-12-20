@@ -88,7 +88,7 @@ flatpak run io.github.sett4.panelope
 Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用依存関係を導入してからビルドします。
 
 ```sh
-sudo apt install libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan1
+sudo apt install libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz
@@ -98,7 +98,7 @@ cargo build --release --locked
 
 ## パッケージの作成
 
-Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`libarchive-dev`、`libvulkan-dev`、`libwayland-dev`、`libfontconfig1-dev` と `curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
+Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
 
 ### AppImage
 

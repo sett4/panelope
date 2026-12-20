@@ -1,6 +1,6 @@
 use super::*;
-use gpui::{AnyElement, Decorations, Div, Stateful, svg};
-use gpui_kit::component::{TITLE_BAR_HEIGHT, TitleBar};
+use gpui::{AnyElement, Corners, Decorations, Div, Stateful, svg};
+use gpui_kit::component::{TITLE_BAR_HEIGHT, TitleBar, window_corner_radii};
 
 const ACTIVITY_WIDTH: f32 = 48.;
 const BAR_HEIGHT: f32 = 40.;
@@ -581,7 +581,7 @@ impl Reader {
             .into_any_element()
     }
 
-    fn bottom_bar(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn bottom_bar(&self, radii: &Corners<Pixels>, cx: &mut Context<Self>) -> AnyElement {
         let light = self.ui.store.settings.light;
         let (label, fraction) = self
             .book
@@ -607,6 +607,8 @@ impl Reader {
         div()
             .h(px(BAR_HEIGHT))
             .w_full()
+            .rounded_bl(radii.bottom_left)
+            .rounded_br(radii.bottom_right)
             .flex_none()
             .flex()
             .items_center()
@@ -1206,6 +1208,7 @@ impl Reader {
         message: Option<String>,
     ) -> AnyElement {
         let full = window.is_fullscreen();
+        let radii = window_corner_radii(window, cx);
         let pages = self.pages.clone();
         let rtl = self.rtl;
         let zoom = self.zoom;
@@ -1291,6 +1294,9 @@ impl Reader {
             .w(px(ACTIVITY_WIDTH))
             .flex_none()
             .h_full()
+            .when(self.ui.settings && !full, |el| {
+                el.rounded_bl(radii.bottom_left)
+            })
             .bg(rgb(if self.ui.store.settings.light {
                 0xe1e5e9
             } else {
@@ -1363,7 +1369,7 @@ impl Reader {
             })
         };
         let top = self.top_bar(title, window, cx);
-        let bottom = self.bottom_bar(cx);
+        let bottom = self.bottom_bar(&radii, cx);
         let display_bar = self.display_bar(cx);
         let colors = theme::current(cx);
         let root = div()
@@ -1388,6 +1394,10 @@ impl Reader {
             .relative()
             .flex()
             .flex_col()
+            .rounded_tl(radii.top_left)
+            .rounded_tr(radii.top_right)
+            .rounded_bl(radii.bottom_left)
+            .rounded_br(radii.bottom_right)
             .bg(colors.background)
             .text_color(colors.foreground)
             .when(Self::needs_title_bar(window), |el| {

@@ -1,4 +1,5 @@
 {
+  "window.radius": 10,
   "light": {
     "background": "#F1F3F5",
     "foreground": "#252B33",

@@ -4,10 +4,12 @@ mod bookshelf;
 mod cache;
 mod catalog;
 mod frame;
+mod i18n;
 mod pdf;
 mod store;
 mod thumbnails;
 mod ui;
+rust_i18n::i18n!("locales", fallback = "en");
 
 use book::Book;
 use bookshelf::Bookshelf;
@@ -40,6 +42,27 @@ enum OpenMode {
     Start,
     Resume,
     RestoreSession,
+}
+
+#[derive(Clone, Copy)]
+enum ReaderError {
+    Picker,
+    Open,
+    Adjacent,
+    Decode,
+    Cache,
+}
+
+impl ReaderError {
+    fn message(self) -> String {
+        match self {
+            Self::Picker => rust_i18n::t!("error.picker").to_string(),
+            Self::Open => rust_i18n::t!("error.open").to_string(),
+            Self::Adjacent => rust_i18n::t!("error.adjacent").to_string(),
+            Self::Decode => rust_i18n::t!("error.decode").to_string(),
+            Self::Cache => rust_i18n::t!("error.cache").to_string(),
+        }
+    }
 }
 
 struct Reader {
@@ -78,7 +101,7 @@ struct Reader {
     autoplay: bool,
     adjacent_pending: bool,
     pages: Vec<LoadedPage>,
-    error: Option<String>,
+    error: Option<ReaderError>,
 }
 
 impl Reader {
@@ -168,7 +191,7 @@ impl Reader {
             files: !directories,
             directories,
             multiple: false,
-            prompt: Some("Open a book".into()),
+            prompt: Some(rust_i18n::t!("reader.open_book").to_string().into()),
         });
         cx.spawn_in(window, async move |this, cx| {
             let result = picker.await;
@@ -180,11 +203,13 @@ impl Reader {
                 }
                 Ok(Ok(None)) => (),
                 Ok(Err(error)) => {
-                    this.error = Some(error.to_string());
+                    eprintln!("File picker failed: {error:#}");
+                    this.error = Some(ReaderError::Picker);
                     cx.notify();
                 }
                 Err(error) => {
-                    this.error = Some(error.to_string());
+                    eprintln!("File picker failed: {error:#}");
+                    this.error = Some(ReaderError::Picker);
                     cx.notify();
                 }
             });
@@ -276,7 +301,10 @@ impl Reader {
                         }
                         this.request_frame(window, cx);
                     }
-                    Err(error) => this.error = Some(format!("{error:#}")),
+                    Err(error) => {
+                        eprintln!("Open failed: {error:#}");
+                        this.error = Some(ReaderError::Open);
+                    }
                 }
                 cx.notify();
             });
@@ -391,7 +419,10 @@ impl Reader {
                         reader.auto_epoch += 1;
                     }
                     Ok(None) => (),
-                    Err(error) => reader.error = Some(format!("{error:#}")),
+                    Err(error) => {
+                        eprintln!("Adjacent book failed: {error:#}");
+                        reader.error = Some(ReaderError::Adjacent);
+                    }
                 }
                 cx.notify();
             });
@@ -654,7 +685,7 @@ impl Reader {
                                 let dimensions = (page.width, page.height);
                                 let inserted = this.cache.insert(page, &protected_keys, window);
                                 if !inserted && rank < this.frame_count() {
-                                    this.error = Some("Current frame exceeds cache budget".into());
+                                    this.error = Some(ReaderError::Cache);
                                 }
                                 if this.trace {
                                     eprintln!("decode page={} elapsed_us={} inserted={} bytes={} entries={} evictions={} edge={} width={} height={}", index.index+1, duration.as_micros(), inserted, this.cache.bytes(), this.cache.len(), this.cache.evictions(), index.edge.unwrap_or(0), dimensions.0, dimensions.1);
@@ -662,7 +693,8 @@ impl Reader {
                             }
                             Err(error) => {
                                 if rank < this.frame_count() {
-                                    this.error = Some(format!("{error:#}"));
+                                    eprintln!("Page decode failed: {error:#}");
+                                    this.error = Some(ReaderError::Decode);
                                 }
                                 if this.trace {
                                     eprintln!("decode_error page={} error={error:#}", index.index+1);
@@ -873,11 +905,11 @@ impl Render for Reader {
                     .into_owned()
             })
             .unwrap_or_else(|| "Panelope".into());
-        let message = self.error.as_deref().map(str::to_owned).or_else(|| {
+        let message = self.error.map(ReaderError::message).or_else(|| {
             if self.opening || self.book.is_some() && self.pages.is_empty() {
-                Some("Loading…".into())
+                Some(rust_i18n::t!("reader.loading").to_string().into())
             } else if self.book.is_none() {
-                Some("画像・フォルダー・漫画アーカイブ・PDF を開いてください。".into())
+                Some(rust_i18n::t!("reader.empty").to_string().into())
             } else {
                 None
             }
@@ -893,6 +925,7 @@ fn main() {
         .run(move |cx: &mut App| {
             gpui_kit::init(cx);
             let saved = store::Store::load();
+            saved.settings.language.apply();
             gpui_kit::component::Theme::change(
                 if saved.settings.light {
                     gpui_kit::component::ThemeMode::Light

@@ -1,4 +1,4 @@
-use super::{Reader, button};
+use super::{Reader, ReaderError, button};
 use gpui::{
     Context, Entity, PathPromptOptions, ScrollStrategy, SharedString, Window, div, prelude::*, px,
     rgb, svg,
@@ -27,7 +27,7 @@ enum ScanState {
     Unloaded,
     Loading,
     Loaded(Vec<usize>),
-    Failed(String),
+    Failed,
 }
 
 struct Node {
@@ -96,11 +96,11 @@ impl Bookshelf {
             NodeKind::Directory {
                 scan: ScanState::Loading,
                 ..
-            } => format!("{} · loading", node.label),
+            } => rust_i18n::t!("bookshelf.loading", name = node.label).to_string(),
             NodeKind::Directory {
-                scan: ScanState::Failed(error),
+                scan: ScanState::Failed,
                 ..
-            } => format!("{} · {}", node.label, error),
+            } => rust_i18n::t!("bookshelf.unavailable", name = node.label).to_string(),
             _ => node.label.clone(),
         };
         let item = TreeItem::new(self.node_id(index), label);
@@ -117,7 +117,7 @@ impl Bookshelf {
         }
     }
 
-    fn rebuild(&self, cx: &mut Context<Reader>) {
+    pub(crate) fn rebuild(&self, cx: &mut Context<Reader>) {
         let selected = self
             .tree
             .read(cx)
@@ -142,7 +142,7 @@ impl Bookshelf {
         let NodeKind::Directory { scan, .. } = &mut node.kind else {
             return None;
         };
-        if !matches!(scan, ScanState::Unloaded | ScanState::Failed(_)) {
+        if !matches!(scan, ScanState::Unloaded | ScanState::Failed) {
             return None;
         }
         *scan = ScanState::Loading;
@@ -174,7 +174,10 @@ impl Bookshelf {
                 *scan = ScanState::Loaded(children);
                 return Some((self.nodes[index].path.clone(), contents.has_images));
             }
-            Err(error) => ScanState::Failed(format!("unavailable: {error}")),
+            Err(error) => {
+                eprintln!("Bookshelf scan failed: {error}");
+                ScanState::Failed
+            }
         };
         if let NodeKind::Directory { scan, .. } = &mut self.nodes[index].kind {
             *scan = state;
@@ -449,7 +452,7 @@ impl Reader {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("Choose a bookshelf root".into()),
+            prompt: Some(rust_i18n::t!("bookshelf.choose_root").to_string().into()),
         });
         cx.spawn_in(window, async move |reader, cx| {
             let result = picker.await;
@@ -461,11 +464,13 @@ impl Reader {
                 }
                 Ok(Ok(None)) => (),
                 Ok(Err(error)) => {
-                    reader.error = Some(error.to_string());
+                    eprintln!("Bookshelf picker failed: {error:#}");
+                    reader.error = Some(ReaderError::Picker);
                     cx.notify();
                 }
                 Err(error) => {
-                    reader.error = Some(error.to_string());
+                    eprintln!("Bookshelf picker failed: {error:#}");
+                    reader.error = Some(ReaderError::Picker);
                     cx.notify();
                 }
             });
@@ -569,10 +574,10 @@ impl Reader {
                         div()
                             .text_color(rgb(if light { 0x252b33 } else { 0xe5e7ec }))
                             .text_sm()
-                            .child("本棚"),
+                            .child(rust_i18n::t!("panel.shelf").to_string()),
                     )
                     .child(
-                        button("library-root", "ルート…")
+                        button("library-root", rust_i18n::t!("bookshelf.root").to_string())
                             .on_click(cx.listener(|s, _, w, cx| s.choose_library(w, cx))),
                     ),
             )
@@ -585,20 +590,25 @@ impl Reader {
                     .px_2()
                     .pb_2()
                     .child(
-                        button("library-up", "上へ").on_click(cx.listener(|s, _, w, cx| {
-                            if let Some(parent) = s
-                                .bookshelf
-                                .root()
-                                .and_then(Path::parent)
-                                .map(Path::to_owned)
-                            {
-                                s.set_library_root(parent, false, w, cx);
-                            }
-                        })),
+                        button("library-up", rust_i18n::t!("bookshelf.up").to_string()).on_click(
+                            cx.listener(|s, _, w, cx| {
+                                if let Some(parent) = s
+                                    .bookshelf
+                                    .root()
+                                    .and_then(Path::parent)
+                                    .map(Path::to_owned)
+                                {
+                                    s.set_library_root(parent, false, w, cx);
+                                }
+                            }),
+                        ),
                     )
                     .child(
-                        button("library-open-selected", "開く")
-                            .on_click(cx.listener(|s, _, w, cx| s.open_selected_tree_item(w, cx))),
+                        button(
+                            "library-open-selected",
+                            rust_i18n::t!("bookshelf.open").to_string(),
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.open_selected_tree_item(w, cx))),
                     )
                     .child(
                         div()
@@ -681,11 +691,19 @@ impl Reader {
                                     )
                                     .when(
                                         !is_folder
-                                            || progress.get(&id).is_some_and(|p| *p != "未読"),
+                                            || progress.get(&id).is_some_and(|p| {
+                                                *p != crate::store::ReadingProgress::Unread
+                                            }),
                                         |el| {
-                                            el.child(div().text_xs().child(
-                                                progress.get(&id).copied().unwrap_or("未読"),
-                                            ))
+                                            el.child(
+                                                div().text_xs().child(
+                                                    progress
+                                                        .get(&id)
+                                                        .copied()
+                                                        .unwrap_or_default()
+                                                        .label(),
+                                                ),
+                                            )
                                         },
                                     )
                                     .when(active, |element| {

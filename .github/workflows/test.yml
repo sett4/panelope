@@ -1,0 +1,27 @@
+name: Linux tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
+      - name: Install Rust
+        run: |
+          version=$(sed -n 's/^rust = "\([^"]*\)"/\1/p' mise.toml)
+          rustup toolchain install "$version" --profile minimal
+          rustup override set "$version"
+      - run: cargo test --locked

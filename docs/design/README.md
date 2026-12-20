@@ -1,35 +1,38 @@
-# Panelope の設計資料
+# Panelope design documents
 
-Panelope（パネロペ）は Ubuntu 向けの軽快な漫画リーダー。名前は漫画のコマ（Panel）と人名 Penelope を組み合わせた造語。要件、設計、実装計画をまとめる。
+English | [日本語](README.ja.md)
 
-## 資料一覧
+Panelope is a lightweight comic reader for Ubuntu. Its name combines "panel", a comic frame, and the name Penelope. This directory records the requirements, design, and implementation plan.
 
-| 資料 | 用途 |
+New design documents use English as the primary language. Where a Japanese translation is available, its file uses the `.ja.md` suffix. See [Contributing](../../CONTRIBUTING.md) for the language policy.
+
+## Documents
+
+| Document | Purpose |
 | --- | --- |
-| [requirements.md](requirements.md) | 機能要件、優先順位、操作仕様 |
-| [ui-design.md](ui-design.md) | UI デザイン方針とレイアウトの検討 |
-| [architecture.md](architecture.md) | 技術選定、モジュール構成、ドメインモデル、並行処理、永続化 |
-| [implementation-plan.md](implementation-plan.md) | 技術検証、実装順序、受け入れ条件、テスト計画 |
+| [Requirements (Japanese)](requirements.md) | Functional requirements, priorities, and controls |
+| [UI design (Japanese)](ui-design.md) | Interface design and layout |
+| [Architecture (Japanese)](architecture.md) | Technology choices, modules, domain model, concurrency, and persistence |
+| [Internationalization](i18n.md) | Language selection, translation resources, and verification |
+| [Implementation plan (Japanese)](implementation-plan.md) | Technical validation, implementation sequence, acceptance criteria, and tests |
 
-## 技術検証
+## Technical validation
 
-[GPUI 漫画リーダー PoC](../../poc/gpui-reader/README.md) で、Ubuntu 上の基本操作を検証した。[先読み・画像キャッシュの追加検証](../../poc/gpui-reader/validation/README.md) では実機 GPU でページ送りとメモリ使用量を確認した。[PDFの技術検証](../../poc/gpui-reader/validation/pdf/README.md) ではPDFiumによる閲覧、拡大時の再描画、スキャンPDFの先読みを確認した。[フォルダーツリー・本棚の技術検証](../../poc/gpui-reader/validation/bookshelf/README.md) では GPUI Kit の Tree による遅延探索、ブックの選択、2,500項目の表示・スクロールを確認した。さらに以下を実アプリまたは独立試作で検証した。
+The [GPUI comic reader proof of concept](../../poc/gpui-reader/README.md) tested basic controls on Ubuntu. [Prefetching and image caching](../../poc/gpui-reader/validation/README.md) tested page transitions and memory use on a physical GPU. [PDF validation](../../poc/gpui-reader/validation/pdf/README.md) covered reading with PDFium, zoom redraws, and prefetching scanned PDFs. [Bookshelf validation](../../poc/gpui-reader/validation/bookshelf/README.md) covered lazy directory traversal, book selection, and scrolling through 2,500 items with GPUI Kit's Tree. The validation reports are currently available in Japanese.
 
-| 検証項目 | 資料 |
+| Area | Report |
 | --- | --- |
-| ページサムネイルの仮想グリッド・キャッシュ | [サムネイル](../../poc/gpui-reader/validation/thumbnails/README.md) |
-| 外部ファイルの取り込み | [ドラッグ＆ドロップ](../../poc/gpui-reader/validation/drag-drop/README.md) |
-| 全画面・HiDPI・サイズ変更 | [全画面・HiDPI](../../poc/gpui-reader/validation/display/README.md) |
-| CBR・CB7 のページ単位読み込み | [RAR・7z](../../poc/gpui-reader/validation/archives/README.md) |
+| Virtual thumbnail grid and cache | [Thumbnails](../../poc/gpui-reader/validation/thumbnails/README.md) |
+| External file import | [Drag and drop](../../poc/gpui-reader/validation/drag-drop/README.md) |
+| Fullscreen, HiDPI, and resizing | [Display](../../poc/gpui-reader/validation/display/README.md) |
+| Reading individual pages from CBR and CB7 | [RAR and 7z](../../poc/gpui-reader/validation/archives/README.md) |
 
-技術基盤の最終選定は検証結果を踏まえて行う。
+## Design priorities
 
-## 新規実装で重視する設計
+- Treat directories, CBZ archives, and ZIP archives as books with the same reading controls.
+- Separate source pages from rendered frames, which may be single pages, spreads, or halves of an image.
+- Manage reading order, file sorting, and left/right display positions independently.
+- Prioritize the visible pages, prefetch nearby pages, and cancel obsolete work when changing pages or books.
+- Store reading positions per book using page identifiers.
 
-- ディレクトリと CBZ・ZIP を同じ操作で閲覧できるブックとして扱う。
-- 元のページ（画像）と、画面に組み立てるフレーム（単ページ、見開き、画像の半分）を分離する。
-- 読み順、ファイルのソート順、表示上の左右配置を別々の設定として扱う。
-- 現在の表示を優先して読み込み、周辺ページを先読みする。ページ移動やブック変更で不要な処理を取り消す。
-- ブックごとの閲覧位置をページの識別子で保存する。
-
-Rust + GPUI + GPUI Kit が現時点で本実装の有力候補となった。既存のGTK4前提の設計案は初期調査時の案であり、本実装時にGPUIに合わせて更新する。まず読み始め、ページ移動、見開き、前回位置の再開という繰り返し行う操作の品質を重視する。
+The implementation uses Rust, GPUI, and GPUI Kit. The older GTK4-based documents describe the initial research stage. The main design priorities are opening books, turning pages, displaying spreads, and resuming reading.

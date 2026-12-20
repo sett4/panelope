@@ -8,6 +8,7 @@
   <project_license>Apache-2.0</project_license>
   <description>
     <p>Read image folders, comic archives, and PDF documents in single-page or two-page view.</p>
+    <p xml:lang="ja">画像フォルダー、漫画アーカイブ、PDF を単ページまたは見開きで閲覧できます。</p>
   </description>
   <launchable type="desktop-id">io.github.sett4.panelope.desktop</launchable>
   <url type="homepage">https://github.com/sett4/panelope</url>

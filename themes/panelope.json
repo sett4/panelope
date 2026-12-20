@@ -1,0 +1,16 @@
+{
+  "light": {
+    "background": "#F1F3F5",
+    "foreground": "#252B33",
+    "muted.foreground": "#68717A",
+    "title_bar.background": "#FAFBFC",
+    "title_bar.inactive_background": "#F1F3F5"
+  },
+  "dark": {
+    "background": "#202224",
+    "foreground": "#DCE0E4",
+    "muted.foreground": "#9CA3AB",
+    "title_bar.background": "#2B2D2F",
+    "title_bar.inactive_background": "#202224"
+  }
+}

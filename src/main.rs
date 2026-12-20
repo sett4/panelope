@@ -9,6 +9,7 @@ mod i18n;
 mod metrics;
 mod pdf;
 mod store;
+mod theme;
 mod thumbnails;
 mod ui;
 rust_i18n::i18n!("locales", fallback = "en");

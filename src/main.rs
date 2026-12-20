@@ -913,6 +913,7 @@ fn main() {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(bounds),
+                    app_id: Some("io.github.sett4.panelope".into()),
                     window_min_size: Some(size(px(560.), px(380.))),
                     ..gpui_kit::component::TitleBar::window_options()
                 },

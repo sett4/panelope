@@ -22,7 +22,7 @@ cargo build --release --locked
 stage=$(mktemp -d)
 chmod 755 "$stage"
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
-mkdir -p "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/lib/panelope" "$stage/usr/share/applications" "$stage/usr/share/doc/panelope/pdfium"
+mkdir -p "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/lib/panelope" "$stage/usr/share/applications" "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/usr/share/metainfo" "$stage/usr/share/doc/panelope/pdfium"
 install -m 755 "$target_dir/release/panelope" "$stage/usr/lib/panelope/panelope"
 install -m 644 "$pdfium/lib/libpdfium.so" "$stage/usr/lib/panelope/libpdfium.so"
 ln -s ../lib/panelope/panelope "$stage/usr/bin/panelope"
@@ -40,17 +40,9 @@ Recommends: mesa-vulkan-drivers, xdg-desktop-portal
 Description: Desktop comic reader
  Panelope reads image folders, comic archives, and PDF documents.
 CONTROL
-cat > "$stage/usr/share/applications/panelope.desktop" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Panelope
-Comment=Comic reader
-Comment[ja]=漫画リーダー
-Exec=panelope %f
-Icon=application-x-cbz
-Terminal=false
-Categories=Graphics;Viewer;
-MimeType=application/vnd.comicbook+zip;application/vnd.comicbook-rar;application/zip;application/vnd.rar;application/x-7z-compressed;application/pdf;
-DESKTOP
+app_id=io.github.sett4.panelope
+install -m 644 "$root/packaging/$app_id.desktop" "$stage/usr/share/applications/"
+install -m 644 "$root/packaging/$app_id.png" "$stage/usr/share/icons/hicolor/256x256/apps/"
+install -m 644 "$root/packaging/$app_id.metainfo.xml" "$stage/usr/share/metainfo/"
 mkdir -p "$target_dir/packages"
 dpkg-deb --root-owner-group --build "$stage" "$target_dir/packages/panelope_${version}_amd64.deb"

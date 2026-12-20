@@ -40,13 +40,44 @@ cargo build --release --locked
 
 ## パッケージ
 
-Linux amd64 では、PDFium を用意した状態で以下のコマンドで Debian パッケージを作成できます。
+Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`libarchive-dev`、`libvulkan-dev`、`libwayland-dev`、`libfontconfig1-dev` と `curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
+
+### AppImage
 
 ```sh
-./scripts/build-deb.sh
+./scripts/build-appimage.sh
 ```
 
-出力先は `target/packages/` です。
+初回は linuxdeploy を `target/tools/` に取得します。手元の linuxdeploy を利用する場合は `LINUXDEPLOY=/path/to/linuxdeploy` を指定できます。古いディストリビューションとの互換性のため、リリース用 AppImage は Ubuntu 24.04 上でビルドします。実行にはホストの FUSE、Vulkan 対応ドライバーなどが必要です。
+
+```sh
+chmod +x Panelope-0.1.0-x86_64.AppImage
+./Panelope-0.1.0-x86_64.AppImage
+```
+
+### Flatpak
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
+./scripts/build-flatpak.sh
+flatpak install --user target/packages/Panelope-0.1.0-x86_64.flatpak
+flatpak run io.github.sett4.panelope
+```
+
+漫画の保存先を本棚として走査できるように、ホストのファイルへの読み取り専用アクセスを許可します。アプリ設定・読書記録は Flatpak のアプリ専用データ領域に保存されます。GitHub Releases の `.flatpak` バンドルは新しいバージョンを再インストールして更新します。
+
+### GitHub Releases
+
+`Cargo.toml` のバージョンと一致する `v` 付きタグを `main` のコミットに付けて GitHub に push すると、GitHub Actions が AppImage と Flatpak を生成し、SHA-256 チェックサムとともに GitHub Releases に添付します。
+
+```sh
+git switch main
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカル生成できます。
 
 ## 技術資料
 

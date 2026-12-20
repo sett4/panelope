@@ -20,7 +20,7 @@ Ubuntu を主な利用環境とし、数百ページの漫画を快適に読む�
 | 履歴 | JSON、XDG_DATA_HOME |
 | セッション | JSON、XDG_STATE_HOME |
 | サムネイル | 必要になった時点でディスクキャッシュ、XDG_CACHE_HOME |
-| 配布 | 開発中は Cargo、配布時は .deb または Flatpak を検討 |
+| 配布 | 開発中は Cargo、GitHub Releases では AppImage と Flatpak バンドルを配布 |
 
 現時点では設定・読書記録・セッションを JSON で保存する。高度な検索や複数プロセスからの同時更新が必要になった段階で SQLite を検討する。
 

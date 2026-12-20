@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sett4.panelope</id>
+  <name>Panelope</name>
+  <summary>Desktop comic reader</summary>
+  <summary xml:lang="ja">漫画リーダー</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <description>
+    <p>Read image folders, comic archives, and PDF documents in single-page or two-page view.</p>
+  </description>
+  <launchable type="desktop-id">io.github.sett4.panelope.desktop</launchable>
+  <url type="homepage">https://github.com/sett4/panelope</url>
+  <content_rating type="oars-1.1"/>
+</component>

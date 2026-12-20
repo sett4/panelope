@@ -117,7 +117,7 @@ impl Render for Tip {
             .child(self.0.clone())
     }
 }
-fn icon(
+pub(super) fn icon(
     light: bool,
     id: &'static str,
     path: &'static str,

@@ -1,0 +1,58 @@
+libarchive 3.8.9
+stored.cbr list=200 ms=2.0
+  page=1 bytes=196992 ms=0.3 identical=true
+  page=200 bytes=196992 ms=1.8 identical=true
+  page=2 bytes=196992 ms=0.2 identical=true
+  page=100 bytes=196992 ms=1.1 identical=true
+  page=99 bytes=196992 ms=1.1 identical=true
+  page=200 bytes=196992 ms=2.0 identical=true
+solid.cb7 list=200 ms=0.4
+  page=1 bytes=196992 ms=0.4 identical=true
+  page=200 bytes=196992 ms=5.8 identical=true
+  page=2 bytes=196992 ms=2.9 identical=true
+  page=100 bytes=196992 ms=0.2 identical=true
+  page=99 bytes=196992 ms=5.4 identical=true
+  page=200 bytes=196992 ms=3.0 identical=true
+nonsolid.cb7 list=200 ms=0.2
+  page=1 bytes=196992 ms=0.2 identical=true
+  page=200 bytes=196992 ms=0.2 identical=true
+  page=2 bytes=196992 ms=0.2 identical=true
+  page=100 bytes=196992 ms=0.2 identical=true
+  page=99 bytes=196992 ms=0.2 identical=true
+  page=200 bytes=196992 ms=0.2 identical=true
+broken RAR and missing entry correctly rejected
+upstream /tmp/jane-archive-poc/rar4-normal.rar entry=LibarchiveAddingTest.html bytes=20111
+upstream /tmp/jane-archive-poc/rar4-normal.rar entry=testdir/test.txt bytes=20
+upstream /tmp/jane-archive-poc/rar4-normal.rar entry=testdir/LibarchiveAddingTest.html bytes=20111
+upstream /tmp/jane-archive-poc/rar4-normal.rar read 3 entries, total 40242 bytes
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test.bin bytes=1200
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test1.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test2.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test3.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test4.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test5.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar entry=test6.bin bytes=4096
+upstream /tmp/jane-archive-poc/rar5-solid.rar read 7 entries, total 25776 bytes
+	Command being timed: "/tmp/jane-archive-poc/probe /tmp/jane-archive-poc/fixture /tmp/jane-archive-poc/rar4-normal.rar /tmp/jane-archive-poc/rar5-solid.rar"
+	User time (seconds): 0.01
+	System time (seconds): 0.01
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9744
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2065
+	Voluntary context switches: 1
+	Involuntary context switches: 3
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

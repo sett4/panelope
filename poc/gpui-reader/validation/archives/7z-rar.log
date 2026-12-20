@@ -1,0 +1,34 @@
+
+7-Zip 26.02 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-06-25
+ 64-bit locale=C.UTF-8 Threads:12 OPEN_MAX:524288, ASM
+
+Scanning the drive for archives:
+1 file, 1050 bytes (2 KiB)
+
+Testing archive: /tmp/jane-archive-poc/upstream/test_read_format_rar5_solid.rar
+--
+Path = /tmp/jane-archive-poc/upstream/test_read_format_rar5_solid.rar
+Type = Rar5
+Physical Size = 1050
+Characteristics = Solid Locator QuickOpen:0
+Encrypted = -
+Solid = +
+Blocks = 1
+Method = v6:1M:m5
+Multivolume = -
+Volumes = 1
+
+ERROR: Unsupported Method : test.bin
+ERROR: Unsupported Method : test1.bin
+ERROR: Unsupported Method : test2.bin
+ERROR: Unsupported Method : test3.bin
+ERROR: Unsupported Method : test4.bin
+ERROR: Unsupported Method : test5.bin
+ERROR: Unsupported Method : test6.bin
+
+Sub items Errors: 7
+
+Archives with Errors: 1
+
+Sub items Errors: 7
+Exit status: 2

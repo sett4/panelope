@@ -1,0 +1,10 @@
+gpu device=AMD Radeon RX 6600 XT (RADV NAVI23) software=false driver=radv
+tree_scan_start path=/tmp/jane-view-shelf-fixture/Library/01 Manga
+tree_scan_done count=3 path=/tmp/jane-view-shelf-fixture/Library/01 Manga
+request id=2 first=1 count=1 hit=false bytes=0 edge=1536
+decode page=1 elapsed_us=21523 inserted=true bytes=6291456 entries=1 evictions=0 edge=1536 width=1024 height=1536
+Displayed pages: [1]
+ready id=2 first=1 elapsed_us=21605 bytes=6291456 entries=1 evictions=0 edge=1536
+decode page=2 elapsed_us=7020 inserted=true bytes=12582912 entries=2 evictions=0 edge=1536 width=1024 height=1536
+decode page=3 elapsed_us=21417 inserted=true bytes=18874368 entries=3 evictions=0 edge=1536 width=1024 height=1536
+frame id=2 first=1 elapsed_us=3579941

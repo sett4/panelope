@@ -1,0 +1,48 @@
+--- a/src/linux/x11/client.rs
++++ b/src/linux/x11/client.rs
+@@ -932,6 +932,7 @@
+                 }
+ 
+                 if event.type_ == state.atoms.XdndEnter {
++                    eprintln!("xdnd enter source={atom} list={arg1:x} offered={:?} uri={}", [arg2,arg3,arg4], state.atoms.TextUriList);
+                     state.xdnd_state.other_window = atom;
+                     if (arg1 & 0x1) == 0x1 {
+                         state.xdnd_state.drag_type = xdnd_get_supported_atom(
+@@ -947,6 +948,7 @@
+                             state.xdnd_state.drag_type = atom;
+                         }
+                     }
++                    eprintln!("xdnd chosen {}", state.xdnd_state.drag_type);
+                 } else if event.type_ == state.atoms.XdndLeave {
+                     let position = state.xdnd_state.position;
+                     drop(state);
+@@ -989,6 +991,7 @@
+                     window
+                         .handle_input(PlatformInput::FileDrop(FileDropEvent::Pending { position }));
+                 } else if event.type_ == state.atoms.XdndDrop {
++                    eprintln!("xdnd submit");
+                     xdnd_send_finished(
+                         &state.xcb_connection,
+                         &state.atoms,
+@@ -1020,6 +1023,7 @@
+                 let Some(reply) = reply else {
+                     return Some(());
+                 };
++                eprintln!("xdnd selection target={} property={} len={} value={:?}", event.target, event.property, reply.value.len(), String::from_utf8_lossy(&reply.value));
+                 if let Ok(file_list) = str::from_utf8(&reply.value) {
+                     let paths: SmallVec<[_; 2]> = file_list
+                         .lines()
+@@ -2380,12 +2384,7 @@
+ }
+ 
+ fn xdnd_is_atom_supported(atom: u32, atoms: &XcbAtoms) -> bool {
+-    atom == atoms.TEXT
+-        || atom == atoms.STRING
+-        || atom == atoms.UTF8_STRING
+-        || atom == atoms.TEXT_PLAIN
+-        || atom == atoms.TEXT_PLAIN_UTF8
+-        || atom == atoms.TextUriList
++    atom == atoms.TextUriList
+ }
+ 
+ fn xdnd_get_supported_atom(

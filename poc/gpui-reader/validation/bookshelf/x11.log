@@ -1,0 +1,41 @@
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+gpu device=llvmpipe (LLVM 22.1.8, 256 bits) software=true driver=llvmpipe
+tree_scan_start path=/tmp/jane-view-shelf-fixture/Library
+tree_scan_done count=3 path=/tmp/jane-view-shelf-fixture/Library
+tree_scan_start path=/tmp/jane-view-shelf-fixture/Library/01 Manga
+tree_scan_done count=3 path=/tmp/jane-view-shelf-fixture/Library/01 Manga
+request id=2 first=1 count=1 hit=false bytes=0 edge=0
+decode page=1 elapsed_us=12365 inserted=true bytes=8640000 entries=1 evictions=0 edge=0 width=1200 height=1800
+Displayed pages: [1]
+ready id=2 first=1 elapsed_us=12449 bytes=8640000 entries=1 evictions=0 edge=0
+decode page=2 elapsed_us=10813 inserted=true bytes=17280000 entries=2 evictions=0 edge=0 width=1200 height=1800
+decode page=3 elapsed_us=10702 inserted=true bytes=25920000 entries=3 evictions=0 edge=0 width=1200 height=1800
+frame id=2 first=1 elapsed_us=97917
+request id=4 first=1 count=1 hit=false bytes=0 edge=1024
+decode page=1 elapsed_us=16931 inserted=true bytes=2797568 entries=1 evictions=0 edge=1024 width=683 height=1024
+Displayed pages: [1]
+ready id=4 first=1 elapsed_us=17008 bytes=2797568 entries=1 evictions=0 edge=1024
+decode page=2 elapsed_us=2304 inserted=true bytes=5595136 entries=2 evictions=0 edge=1024 width=683 height=1024
+decode page=3 elapsed_us=16724 inserted=true bytes=8392704 entries=3 evictions=0 edge=1024 width=683 height=1024
+frame id=4 first=1 elapsed_us=102773
+tree_scan_start path=/tmp/jane-view-shelf-fixture/Library/01 Manga/Images
+tree_scan_done count=0 path=/tmp/jane-view-shelf-fixture/Library/01 Manga/Images
+request id=6 first=1 count=1 hit=false bytes=0 edge=0
+decode page=1 elapsed_us=9943 inserted=true bytes=8640000 entries=1 evictions=0 edge=0 width=1200 height=1800
+Displayed pages: [1]
+ready id=6 first=1 elapsed_us=10872 bytes=8640000 entries=1 evictions=0 edge=0
+decode page=2 elapsed_us=8763 inserted=true bytes=17280000 entries=2 evictions=0 edge=0 width=1200 height=1800
+decode page=3 elapsed_us=9627 inserted=true bytes=25920000 entries=3 evictions=0 edge=0 width=1200 height=1800
+frame id=6 first=1 elapsed_us=104125
+tree_scan_start path=/tmp/jane-view-shelf-fixture/Library/02 Archive
+tree_scan_done count=2500 path=/tmp/jane-view-shelf-fixture/Library/02 Archive
+request id=8 first=1 count=1 hit=false bytes=0 edge=0
+decode page=1 elapsed_us=9056 inserted=true bytes=8640000 entries=1 evictions=0 edge=0 width=1200 height=1800
+Displayed pages: [1]
+ready id=8 first=1 elapsed_us=12048 bytes=8640000 entries=1 evictions=0 edge=0
+decode page=2 elapsed_us=10312 inserted=true bytes=17280000 entries=2 evictions=0 edge=0 width=1200 height=1800
+decode page=3 elapsed_us=10823 inserted=true bytes=25920000 entries=3 evictions=0 edge=0 width=1200 height=1800
+frame id=8 first=1 elapsed_us=103659
+tree_scan_start path=/tmp/jane-view-shelf-fixture
+tree_scan_done count=1 path=/tmp/jane-view-shelf-fixture

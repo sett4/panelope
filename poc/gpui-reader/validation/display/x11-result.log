@@ -1,0 +1,14 @@
+scale1-initial: geometry=(722, 490, 1120, 820), light_page_rows=724
+EWMH request action=2, fullscreen=True
+scale1-fullscreen: geometry=(0, 0, 2560, 1800), light_page_rows=1702
+EWMH request action=2, fullscreen=False
+scale1-restored: geometry=(722, 490, 1120, 820), light_page_rows=724
+scale1-resize: geometry=(722, 490, 900, 640), light_page_rows=552
+scale 1: passed
+scale2-initial: geometry=(162, 80, 2240, 1640), light_page_rows=1451
+EWMH request action=2, fullscreen=True
+scale2-fullscreen: geometry=(0, 0, 2560, 1800), light_page_rows=1613
+EWMH request action=2, fullscreen=False
+scale2-restored: geometry=(162, 80, 2240, 1640), light_page_rows=1451
+scale2-resize: geometry=(162, 80, 1800, 1280), light_page_rows=1107
+scale 2: passed

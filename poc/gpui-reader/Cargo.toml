@@ -1,0 +1,16 @@
+[package]
+name = "panelope-poc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+gpui = "=0.3.0"
+gpui-kit = { version = "=1.0.0", default-features = false, features = ["gpui-pre", "component", "assets", "x11"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+pdfium-render = { version = "=0.9.8", default-features = false, features = ["pdfium_8179", "image_025", "thread_safe"] }
+
+[profile.dev]
+debug = 0

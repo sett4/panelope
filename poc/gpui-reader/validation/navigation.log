@@ -1,0 +1,1789 @@
+gpu device=AMD Radeon RX 6600 XT (RADV NAVI23) software=false driver=radv
+request id=2 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=65981 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=2 first=1 elapsed_us=66065 bytes=34560000 entries=1 evictions=0
+frame id=2 first=1 elapsed_us=106229
+trial begin=1 prefetch=false
+request id=4 first=1 count=1 hit=false bytes=0
+discard page=2 reason=book_changed
+decode page=1 elapsed_us=61832 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=4 first=1 elapsed_us=76515 bytes=34560000 entries=1 evictions=0
+frame id=4 first=1 elapsed_us=109303
+phase forward
+request id=5 first=2 count=1 hit=false bytes=34560000
+decode page=2 elapsed_us=60442 inserted=true bytes=69120000 entries=2 evictions=0
+Displayed pages: [2]
+ready id=5 first=2 elapsed_us=60518 bytes=69120000 entries=2 evictions=0
+frame id=5 first=2 elapsed_us=114973
+request id=6 first=3 count=1 hit=false bytes=69120000
+decode page=3 elapsed_us=60891 inserted=true bytes=103680000 entries=3 evictions=0
+Displayed pages: [3]
+ready id=6 first=3 elapsed_us=60986 bytes=103680000 entries=3 evictions=0
+frame id=6 first=3 elapsed_us=100543
+request id=7 first=4 count=1 hit=false bytes=103680000
+decode page=4 elapsed_us=61508 inserted=true bytes=138240000 entries=4 evictions=0
+Displayed pages: [4]
+ready id=7 first=4 elapsed_us=61587 bytes=138240000 entries=4 evictions=0
+frame id=7 first=4 elapsed_us=109069
+request id=8 first=5 count=1 hit=false bytes=138240000
+decode page=5 elapsed_us=49063 inserted=true bytes=172800000 entries=5 evictions=0
+Displayed pages: [5]
+ready id=8 first=5 elapsed_us=49138 bytes=172800000 entries=5 evictions=0
+frame id=8 first=5 elapsed_us=92446
+request id=9 first=6 count=1 hit=false bytes=172800000
+decode page=6 elapsed_us=60239 inserted=true bytes=207360000 entries=6 evictions=0
+Displayed pages: [6]
+ready id=9 first=6 elapsed_us=60324 bytes=207360000 entries=6 evictions=0
+frame id=9 first=6 elapsed_us=106888
+request id=10 first=7 count=1 hit=false bytes=207360000
+decode page=7 elapsed_us=60248 inserted=true bytes=241920000 entries=7 evictions=0
+Displayed pages: [7]
+ready id=10 first=7 elapsed_us=60325 bytes=241920000 entries=7 evictions=0
+frame id=10 first=7 elapsed_us=95764
+request id=11 first=8 count=1 hit=false bytes=241920000
+decode page=8 elapsed_us=48766 inserted=true bytes=241920000 entries=7 evictions=1
+Displayed pages: [8]
+ready id=11 first=8 elapsed_us=53205 bytes=241920000 entries=7 evictions=1
+frame id=11 first=8 elapsed_us=102455
+request id=12 first=9 count=1 hit=false bytes=241920000
+decode page=9 elapsed_us=48269 inserted=true bytes=241920000 entries=7 evictions=2
+Displayed pages: [9]
+ready id=12 first=9 elapsed_us=52176 bytes=241920000 entries=7 evictions=2
+frame id=12 first=9 elapsed_us=84380
+request id=13 first=10 count=1 hit=false bytes=241920000
+decode page=10 elapsed_us=48990 inserted=true bytes=241920000 entries=7 evictions=3
+Displayed pages: [10]
+ready id=13 first=10 elapsed_us=53105 bytes=241920000 entries=7 evictions=3
+frame id=13 first=10 elapsed_us=100286
+request id=14 first=11 count=1 hit=false bytes=241920000
+decode page=11 elapsed_us=48051 inserted=true bytes=241920000 entries=7 evictions=4
+Displayed pages: [11]
+ready id=14 first=11 elapsed_us=52299 bytes=241920000 entries=7 evictions=4
+frame id=14 first=11 elapsed_us=84367
+request id=15 first=12 count=1 hit=false bytes=241920000
+decode page=12 elapsed_us=60477 inserted=true bytes=241920000 entries=7 evictions=5
+Displayed pages: [12]
+ready id=15 first=12 elapsed_us=64183 bytes=241920000 entries=7 evictions=5
+frame id=15 first=12 elapsed_us=98750
+request id=16 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=49420 inserted=true bytes=241920000 entries=7 evictions=6
+Displayed pages: [13]
+ready id=16 first=13 elapsed_us=53907 bytes=241920000 entries=7 evictions=6
+frame id=16 first=13 elapsed_us=92538
+request id=17 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=59090 inserted=true bytes=241920000 entries=7 evictions=7
+Displayed pages: [14]
+ready id=17 first=14 elapsed_us=63342 bytes=241920000 entries=7 evictions=7
+frame id=17 first=14 elapsed_us=95437
+request id=18 first=15 count=1 hit=false bytes=241920000
+decode page=15 elapsed_us=48706 inserted=true bytes=241920000 entries=7 evictions=8
+Displayed pages: [15]
+ready id=18 first=15 elapsed_us=52431 bytes=241920000 entries=7 evictions=8
+frame id=18 first=15 elapsed_us=84243
+request id=19 first=16 count=1 hit=false bytes=241920000
+decode page=16 elapsed_us=48590 inserted=true bytes=241920000 entries=7 evictions=9
+Displayed pages: [16]
+ready id=19 first=16 elapsed_us=52452 bytes=241920000 entries=7 evictions=9
+frame id=19 first=16 elapsed_us=84818
+request id=20 first=17 count=1 hit=false bytes=241920000
+decode page=17 elapsed_us=48436 inserted=true bytes=241920000 entries=7 evictions=10
+Displayed pages: [17]
+ready id=20 first=17 elapsed_us=51607 bytes=241920000 entries=7 evictions=10
+frame id=20 first=17 elapsed_us=96082
+request id=21 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=48000 inserted=true bytes=241920000 entries=7 evictions=11
+Displayed pages: [18]
+ready id=21 first=18 elapsed_us=51633 bytes=241920000 entries=7 evictions=11
+frame id=21 first=18 elapsed_us=84428
+request id=22 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=47685 inserted=true bytes=241920000 entries=7 evictions=12
+Displayed pages: [19]
+ready id=22 first=19 elapsed_us=51848 bytes=241920000 entries=7 evictions=12
+frame id=22 first=19 elapsed_us=84521
+request id=23 first=20 count=1 hit=false bytes=241920000
+decode page=20 elapsed_us=59792 inserted=true bytes=241920000 entries=7 evictions=13
+Displayed pages: [20]
+ready id=23 first=20 elapsed_us=62664 bytes=241920000 entries=7 evictions=13
+frame id=23 first=20 elapsed_us=94093
+request id=24 first=21 count=1 hit=false bytes=241920000
+decode page=21 elapsed_us=48280 inserted=true bytes=241920000 entries=7 evictions=14
+Displayed pages: [21]
+ready id=24 first=21 elapsed_us=50891 bytes=241920000 entries=7 evictions=14
+frame id=24 first=21 elapsed_us=82085
+phase reverse
+request id=25 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=25 first=20 elapsed_us=21 bytes=241920000 entries=7 evictions=14
+frame id=25 first=20 elapsed_us=1940
+request id=26 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=26 first=19 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=26 first=19 elapsed_us=36122
+request id=27 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=27 first=18 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=27 first=18 elapsed_us=53149
+request id=28 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=28 first=17 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=28 first=17 elapsed_us=50424
+request id=29 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=29 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=29 first=16 elapsed_us=51616
+request id=30 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=30 first=15 elapsed_us=32 bytes=241920000 entries=7 evictions=14
+frame id=30 first=15 elapsed_us=52317
+request id=31 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=50076 inserted=true bytes=241920000 entries=7 evictions=15
+Displayed pages: [14]
+ready id=31 first=14 elapsed_us=53205 bytes=241920000 entries=7 evictions=15
+frame id=31 first=14 elapsed_us=85038
+request id=32 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48802 inserted=true bytes=241920000 entries=7 evictions=16
+Displayed pages: [13]
+ready id=32 first=13 elapsed_us=51925 bytes=241920000 entries=7 evictions=16
+frame id=32 first=13 elapsed_us=85229
+phase burst
+request id=33 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=33 first=14 elapsed_us=18 bytes=241920000 entries=7 evictions=16
+request id=34 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=34 first=15 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=35 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=35 first=16 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=36 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=36 first=17 elapsed_us=20 bytes=241920000 entries=7 evictions=16
+request id=37 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=37 first=18 elapsed_us=20 bytes=241920000 entries=7 evictions=16
+request id=38 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=38 first=19 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=39 first=20 count=1 hit=false bytes=241920000
+request id=40 first=21 count=1 hit=false bytes=241920000
+request id=41 first=22 count=1 hit=false bytes=241920000
+request id=42 first=23 count=1 hit=false bytes=241920000
+request id=43 first=24 count=1 hit=false bytes=241920000
+request id=44 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=51060 inserted=true bytes=241920000 entries=7 evictions=17
+Displayed pages: [25]
+ready id=44 first=25 elapsed_us=76409 bytes=241920000 entries=7 evictions=17
+frame id=44 first=25 elapsed_us=108218
+burst_complete first=25
+trial end=1
+trial begin=2 prefetch=true
+request id=46 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=47811 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=46 first=1 elapsed_us=47883 bytes=34560000 entries=1 evictions=0
+frame id=46 first=1 elapsed_us=93022
+phase forward
+decode page=2 elapsed_us=50239 inserted=true bytes=69120000 entries=2 evictions=0
+decode page=3 elapsed_us=48022 inserted=true bytes=103680000 entries=3 evictions=0
+request id=47 first=2 count=1 hit=true bytes=103680000
+Displayed pages: [2]
+ready id=47 first=2 elapsed_us=25 bytes=103680000 entries=3 evictions=0
+frame id=47 first=2 elapsed_us=49353
+decode page=4 elapsed_us=49477 inserted=true bytes=138240000 entries=4 evictions=0
+request id=48 first=3 count=1 hit=true bytes=138240000
+Displayed pages: [3]
+ready id=48 first=3 elapsed_us=22 bytes=138240000 entries=4 evictions=0
+frame id=48 first=3 elapsed_us=35924
+decode page=5 elapsed_us=48838 inserted=true bytes=172800000 entries=5 evictions=0
+request id=49 first=4 count=1 hit=true bytes=172800000
+Displayed pages: [4]
+ready id=49 first=4 elapsed_us=24 bytes=172800000 entries=5 evictions=0
+frame id=49 first=4 elapsed_us=35836
+decode page=6 elapsed_us=50955 inserted=true bytes=207360000 entries=6 evictions=0
+request id=50 first=5 count=1 hit=true bytes=207360000
+Displayed pages: [5]
+ready id=50 first=5 elapsed_us=23 bytes=207360000 entries=6 evictions=0
+frame id=50 first=5 elapsed_us=34169
+decode page=7 elapsed_us=59886 inserted=true bytes=241920000 entries=7 evictions=0
+request id=51 first=6 count=1 hit=true bytes=241920000
+Displayed pages: [6]
+ready id=51 first=6 elapsed_us=21 bytes=241920000 entries=7 evictions=0
+frame id=51 first=6 elapsed_us=46515
+decode page=8 elapsed_us=51138 inserted=true bytes=241920000 entries=7 evictions=1
+request id=52 first=7 count=1 hit=true bytes=241920000
+Displayed pages: [7]
+ready id=52 first=7 elapsed_us=21 bytes=241920000 entries=7 evictions=1
+decode page=9 elapsed_us=49784 inserted=true bytes=241920000 entries=7 evictions=2
+frame id=52 first=7 elapsed_us=53295
+request id=53 first=8 count=1 hit=true bytes=241920000
+Displayed pages: [8]
+ready id=53 first=8 elapsed_us=22 bytes=241920000 entries=7 evictions=2
+decode page=10 elapsed_us=50040 inserted=true bytes=241920000 entries=7 evictions=3
+frame id=53 first=8 elapsed_us=53421
+request id=54 first=9 count=1 hit=true bytes=241920000
+Displayed pages: [9]
+ready id=54 first=9 elapsed_us=23 bytes=241920000 entries=7 evictions=3
+frame id=54 first=9 elapsed_us=50556
+decode page=11 elapsed_us=51692 inserted=true bytes=241920000 entries=7 evictions=4
+request id=55 first=10 count=1 hit=true bytes=241920000
+Displayed pages: [10]
+ready id=55 first=10 elapsed_us=22 bytes=241920000 entries=7 evictions=4
+frame id=55 first=10 elapsed_us=49493
+decode page=12 elapsed_us=50293 inserted=true bytes=241920000 entries=7 evictions=5
+request id=56 first=11 count=1 hit=true bytes=241920000
+Displayed pages: [11]
+ready id=56 first=11 elapsed_us=23 bytes=241920000 entries=7 evictions=5
+decode page=13 elapsed_us=50859 inserted=true bytes=241920000 entries=7 evictions=6
+frame id=56 first=11 elapsed_us=53898
+request id=57 first=12 count=1 hit=true bytes=241920000
+Displayed pages: [12]
+ready id=57 first=12 elapsed_us=22 bytes=241920000 entries=7 evictions=6
+decode page=14 elapsed_us=50382 inserted=true bytes=241920000 entries=7 evictions=7
+frame id=57 first=12 elapsed_us=53503
+request id=58 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=58 first=13 elapsed_us=26 bytes=241920000 entries=7 evictions=7
+frame id=58 first=13 elapsed_us=50940
+decode page=15 elapsed_us=50959 inserted=true bytes=241920000 entries=7 evictions=8
+request id=59 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=59 first=14 elapsed_us=24 bytes=241920000 entries=7 evictions=8
+frame id=59 first=14 elapsed_us=49672
+decode page=16 elapsed_us=50476 inserted=true bytes=241920000 entries=7 evictions=9
+request id=60 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=60 first=15 elapsed_us=21 bytes=241920000 entries=7 evictions=9
+frame id=60 first=15 elapsed_us=36580
+decode page=17 elapsed_us=60124 inserted=true bytes=241920000 entries=7 evictions=10
+request id=61 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=61 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=10
+frame id=61 first=16 elapsed_us=41214
+decode page=18 elapsed_us=51389 inserted=true bytes=241920000 entries=7 evictions=11
+request id=62 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=62 first=17 elapsed_us=24 bytes=241920000 entries=7 evictions=11
+frame id=62 first=17 elapsed_us=45153
+decode page=19 elapsed_us=52362 inserted=true bytes=241920000 entries=7 evictions=12
+request id=63 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=63 first=18 elapsed_us=25 bytes=241920000 entries=7 evictions=12
+frame id=63 first=18 elapsed_us=48551
+decode page=20 elapsed_us=52234 inserted=true bytes=241920000 entries=7 evictions=13
+request id=64 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=64 first=19 elapsed_us=23 bytes=241920000 entries=7 evictions=13
+decode page=21 elapsed_us=49847 inserted=true bytes=241920000 entries=7 evictions=14
+frame id=64 first=19 elapsed_us=52874
+request id=65 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=65 first=20 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+decode page=22 elapsed_us=49761 inserted=true bytes=241920000 entries=7 evictions=15
+frame id=65 first=20 elapsed_us=52784
+request id=66 first=21 count=1 hit=true bytes=241920000
+Displayed pages: [21]
+ready id=66 first=21 elapsed_us=24 bytes=241920000 entries=7 evictions=15
+decode page=23 elapsed_us=49278 inserted=true bytes=241920000 entries=7 evictions=16
+frame id=66 first=21 elapsed_us=53127
+phase reverse
+request id=67 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=67 first=20 elapsed_us=22 bytes=241920000 entries=7 evictions=16
+frame id=67 first=20 elapsed_us=16127
+request id=68 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=68 first=19 elapsed_us=22 bytes=241920000 entries=7 evictions=16
+frame id=68 first=19 elapsed_us=49281
+request id=69 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=69 first=18 elapsed_us=22 bytes=241920000 entries=7 evictions=16
+decode page=16 elapsed_us=49083 inserted=true bytes=241920000 entries=7 evictions=17
+frame id=69 first=18 elapsed_us=52035
+request id=70 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=70 first=17 elapsed_us=25 bytes=241920000 entries=7 evictions=17
+decode page=15 elapsed_us=48858 inserted=true bytes=241920000 entries=7 evictions=18
+frame id=70 first=17 elapsed_us=52860
+request id=71 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=71 first=16 elapsed_us=25 bytes=241920000 entries=7 evictions=18
+decode page=14 elapsed_us=48991 inserted=true bytes=241920000 entries=7 evictions=19
+frame id=71 first=16 elapsed_us=52982
+request id=72 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=72 first=15 elapsed_us=26 bytes=241920000 entries=7 evictions=19
+decode page=13 elapsed_us=48789 inserted=true bytes=241920000 entries=7 evictions=20
+frame id=72 first=15 elapsed_us=52071
+request id=73 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=73 first=14 elapsed_us=23 bytes=241920000 entries=7 evictions=20
+decode page=12 elapsed_us=48979 inserted=true bytes=241920000 entries=7 evictions=21
+frame id=73 first=14 elapsed_us=52618
+request id=74 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=74 first=13 elapsed_us=27 bytes=241920000 entries=7 evictions=21
+frame id=74 first=13 elapsed_us=50282
+decode page=11 elapsed_us=50348 inserted=true bytes=241920000 entries=7 evictions=22
+phase burst
+request id=75 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=75 first=14 elapsed_us=15 bytes=241920000 entries=7 evictions=22
+request id=76 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=76 first=15 elapsed_us=17 bytes=241920000 entries=7 evictions=22
+request id=77 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=77 first=16 elapsed_us=18 bytes=241920000 entries=7 evictions=22
+request id=78 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=78 first=17 elapsed_us=28 bytes=241920000 entries=7 evictions=22
+request id=79 first=18 count=1 hit=false bytes=241920000
+request id=80 first=19 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=49986 inserted=true bytes=241920000 entries=7 evictions=23
+request id=81 first=20 count=1 hit=false bytes=241920000
+request id=82 first=21 count=1 hit=false bytes=241920000
+request id=83 first=22 count=1 hit=false bytes=241920000
+request id=84 first=23 count=1 hit=false bytes=241920000
+request id=85 first=24 count=1 hit=false bytes=241920000
+request id=86 first=25 count=1 hit=false bytes=241920000
+discard page=19 reason=obsolete
+decode page=25 elapsed_us=47535 inserted=true bytes=241920000 entries=7 evictions=24
+Displayed pages: [25]
+ready id=86 first=25 elapsed_us=72368 bytes=241920000 entries=7 evictions=24
+decode page=26 elapsed_us=49878 inserted=true bytes=241920000 entries=7 evictions=25
+frame id=86 first=25 elapsed_us=125316
+burst_complete first=25
+trial end=2
+trial begin=3 prefetch=false
+request id=88 first=1 count=1 hit=false bytes=0
+discard page=24 reason=book_changed
+decode page=1 elapsed_us=47618 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=88 first=1 elapsed_us=73445 bytes=34560000 entries=1 evictions=0
+frame id=88 first=1 elapsed_us=109872
+phase forward
+request id=89 first=2 count=1 hit=false bytes=34560000
+decode page=2 elapsed_us=48256 inserted=true bytes=69120000 entries=2 evictions=0
+Displayed pages: [2]
+ready id=89 first=2 elapsed_us=48335 bytes=69120000 entries=2 evictions=0
+frame id=89 first=2 elapsed_us=93953
+request id=90 first=3 count=1 hit=false bytes=69120000
+decode page=3 elapsed_us=47668 inserted=true bytes=103680000 entries=3 evictions=0
+Displayed pages: [3]
+ready id=90 first=3 elapsed_us=47743 bytes=103680000 entries=3 evictions=0
+frame id=90 first=3 elapsed_us=85665
+request id=91 first=4 count=1 hit=false bytes=103680000
+decode page=4 elapsed_us=48692 inserted=true bytes=138240000 entries=4 evictions=0
+Displayed pages: [4]
+ready id=91 first=4 elapsed_us=48767 bytes=138240000 entries=4 evictions=0
+frame id=91 first=4 elapsed_us=83221
+request id=92 first=5 count=1 hit=false bytes=138240000
+decode page=5 elapsed_us=48922 inserted=true bytes=172800000 entries=5 evictions=0
+Displayed pages: [5]
+ready id=92 first=5 elapsed_us=48997 bytes=172800000 entries=5 evictions=0
+frame id=92 first=5 elapsed_us=82206
+request id=93 first=6 count=1 hit=false bytes=172800000
+decode page=6 elapsed_us=51584 inserted=true bytes=207360000 entries=6 evictions=0
+Displayed pages: [6]
+ready id=93 first=6 elapsed_us=51664 bytes=207360000 entries=6 evictions=0
+frame id=93 first=6 elapsed_us=85635
+request id=94 first=7 count=1 hit=false bytes=207360000
+decode page=7 elapsed_us=48116 inserted=true bytes=241920000 entries=7 evictions=0
+Displayed pages: [7]
+ready id=94 first=7 elapsed_us=48211 bytes=241920000 entries=7 evictions=0
+frame id=94 first=7 elapsed_us=80529
+request id=95 first=8 count=1 hit=false bytes=241920000
+decode page=8 elapsed_us=48052 inserted=true bytes=241920000 entries=7 evictions=1
+Displayed pages: [8]
+ready id=95 first=8 elapsed_us=51149 bytes=241920000 entries=7 evictions=1
+frame id=95 first=8 elapsed_us=83948
+request id=96 first=9 count=1 hit=false bytes=241920000
+decode page=9 elapsed_us=51377 inserted=true bytes=241920000 entries=7 evictions=2
+Displayed pages: [9]
+ready id=96 first=9 elapsed_us=55260 bytes=241920000 entries=7 evictions=2
+frame id=96 first=9 elapsed_us=100397
+request id=97 first=10 count=1 hit=false bytes=241920000
+decode page=10 elapsed_us=51995 inserted=true bytes=241920000 entries=7 evictions=3
+Displayed pages: [10]
+ready id=97 first=10 elapsed_us=55817 bytes=241920000 entries=7 evictions=3
+frame id=97 first=10 elapsed_us=102963
+request id=98 first=11 count=1 hit=false bytes=241920000
+decode page=11 elapsed_us=47883 inserted=true bytes=241920000 entries=7 evictions=4
+Displayed pages: [11]
+ready id=98 first=11 elapsed_us=52059 bytes=241920000 entries=7 evictions=4
+frame id=98 first=11 elapsed_us=85090
+request id=99 first=12 count=1 hit=false bytes=241920000
+decode page=12 elapsed_us=52642 inserted=true bytes=241920000 entries=7 evictions=5
+Displayed pages: [12]
+ready id=99 first=12 elapsed_us=55429 bytes=241920000 entries=7 evictions=5
+frame id=99 first=12 elapsed_us=101318
+request id=100 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=51999 inserted=true bytes=241920000 entries=7 evictions=6
+Displayed pages: [13]
+ready id=100 first=13 elapsed_us=55787 bytes=241920000 entries=7 evictions=6
+frame id=100 first=13 elapsed_us=94769
+request id=101 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=48091 inserted=true bytes=241920000 entries=7 evictions=7
+Displayed pages: [14]
+ready id=101 first=14 elapsed_us=51709 bytes=241920000 entries=7 evictions=7
+frame id=101 first=14 elapsed_us=85369
+request id=102 first=15 count=1 hit=false bytes=241920000
+decode page=15 elapsed_us=49208 inserted=true bytes=241920000 entries=7 evictions=8
+Displayed pages: [15]
+ready id=102 first=15 elapsed_us=52138 bytes=241920000 entries=7 evictions=8
+frame id=102 first=15 elapsed_us=84423
+request id=103 first=16 count=1 hit=false bytes=241920000
+decode page=16 elapsed_us=49676 inserted=true bytes=241920000 entries=7 evictions=9
+Displayed pages: [16]
+ready id=103 first=16 elapsed_us=52211 bytes=241920000 entries=7 evictions=9
+frame id=103 first=16 elapsed_us=84265
+request id=104 first=17 count=1 hit=false bytes=241920000
+decode page=17 elapsed_us=47663 inserted=true bytes=241920000 entries=7 evictions=10
+Displayed pages: [17]
+ready id=104 first=17 elapsed_us=51378 bytes=241920000 entries=7 evictions=10
+frame id=104 first=17 elapsed_us=83158
+request id=105 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=47487 inserted=true bytes=241920000 entries=7 evictions=11
+Displayed pages: [18]
+ready id=105 first=18 elapsed_us=51483 bytes=241920000 entries=7 evictions=11
+frame id=105 first=18 elapsed_us=83327
+request id=106 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=49412 inserted=true bytes=241920000 entries=7 evictions=12
+Displayed pages: [19]
+ready id=106 first=19 elapsed_us=53243 bytes=241920000 entries=7 evictions=12
+frame id=106 first=19 elapsed_us=99752
+request id=107 first=20 count=1 hit=false bytes=241920000
+decode page=20 elapsed_us=48604 inserted=true bytes=241920000 entries=7 evictions=13
+Displayed pages: [20]
+ready id=107 first=20 elapsed_us=51435 bytes=241920000 entries=7 evictions=13
+frame id=107 first=20 elapsed_us=90225
+request id=108 first=21 count=1 hit=false bytes=241920000
+decode page=21 elapsed_us=47999 inserted=true bytes=241920000 entries=7 evictions=14
+Displayed pages: [21]
+ready id=108 first=21 elapsed_us=50820 bytes=241920000 entries=7 evictions=14
+frame id=108 first=21 elapsed_us=82206
+phase reverse
+request id=109 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=109 first=20 elapsed_us=20 bytes=241920000 entries=7 evictions=14
+frame id=109 first=20 elapsed_us=14636
+request id=110 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=110 first=19 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=110 first=19 elapsed_us=36271
+request id=111 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=111 first=18 elapsed_us=27 bytes=241920000 entries=7 evictions=14
+frame id=111 first=18 elapsed_us=52677
+request id=112 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=112 first=17 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=112 first=17 elapsed_us=49348
+request id=113 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=113 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=113 first=16 elapsed_us=51146
+request id=114 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=114 first=15 elapsed_us=21 bytes=241920000 entries=7 evictions=14
+frame id=114 first=15 elapsed_us=53222
+request id=115 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=48307 inserted=true bytes=241920000 entries=7 evictions=15
+Displayed pages: [14]
+ready id=115 first=14 elapsed_us=52530 bytes=241920000 entries=7 evictions=15
+frame id=115 first=14 elapsed_us=84796
+request id=116 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=47716 inserted=true bytes=241920000 entries=7 evictions=16
+Displayed pages: [13]
+ready id=116 first=13 elapsed_us=50730 bytes=241920000 entries=7 evictions=16
+frame id=116 first=13 elapsed_us=83879
+phase burst
+request id=117 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=117 first=14 elapsed_us=18 bytes=241920000 entries=7 evictions=16
+request id=118 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=118 first=15 elapsed_us=18 bytes=241920000 entries=7 evictions=16
+request id=119 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=119 first=16 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=120 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=120 first=17 elapsed_us=15 bytes=241920000 entries=7 evictions=16
+request id=121 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=121 first=18 elapsed_us=16 bytes=241920000 entries=7 evictions=16
+request id=122 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=122 first=19 elapsed_us=15 bytes=241920000 entries=7 evictions=16
+request id=123 first=20 count=1 hit=false bytes=241920000
+request id=124 first=21 count=1 hit=false bytes=241920000
+request id=125 first=22 count=1 hit=false bytes=241920000
+request id=126 first=23 count=1 hit=false bytes=241920000
+request id=127 first=24 count=1 hit=false bytes=241920000
+request id=128 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=48203 inserted=true bytes=241920000 entries=7 evictions=17
+Displayed pages: [25]
+ready id=128 first=25 elapsed_us=74597 bytes=241920000 entries=7 evictions=17
+frame id=128 first=25 elapsed_us=107239
+burst_complete first=25
+trial end=3
+trial begin=4 prefetch=true
+request id=130 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=48987 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=130 first=1 elapsed_us=49058 bytes=34560000 entries=1 evictions=0
+frame id=130 first=1 elapsed_us=90992
+phase forward
+decode page=2 elapsed_us=49315 inserted=true bytes=69120000 entries=2 evictions=0
+decode page=3 elapsed_us=47577 inserted=true bytes=103680000 entries=3 evictions=0
+request id=131 first=2 count=1 hit=true bytes=103680000
+Displayed pages: [2]
+ready id=131 first=2 elapsed_us=24 bytes=103680000 entries=3 evictions=0
+decode page=4 elapsed_us=49218 inserted=true bytes=138240000 entries=4 evictions=0
+frame id=131 first=2 elapsed_us=50554
+request id=132 first=3 count=1 hit=true bytes=138240000
+Displayed pages: [3]
+ready id=132 first=3 elapsed_us=25 bytes=138240000 entries=4 evictions=0
+frame id=132 first=3 elapsed_us=48667
+decode page=5 elapsed_us=49907 inserted=true bytes=172800000 entries=5 evictions=0
+request id=133 first=4 count=1 hit=true bytes=172800000
+Displayed pages: [4]
+ready id=133 first=4 elapsed_us=23 bytes=172800000 entries=5 evictions=0
+decode page=6 elapsed_us=52095 inserted=true bytes=207360000 entries=6 evictions=0
+frame id=133 first=4 elapsed_us=52540
+request id=134 first=5 count=1 hit=true bytes=207360000
+Displayed pages: [5]
+ready id=134 first=5 elapsed_us=23 bytes=207360000 entries=6 evictions=0
+decode page=7 elapsed_us=49752 inserted=true bytes=241920000 entries=7 evictions=0
+frame id=134 first=5 elapsed_us=52153
+request id=135 first=6 count=1 hit=true bytes=241920000
+Displayed pages: [6]
+ready id=135 first=6 elapsed_us=23 bytes=241920000 entries=7 evictions=0
+decode page=8 elapsed_us=49568 inserted=true bytes=241920000 entries=7 evictions=1
+frame id=135 first=6 elapsed_us=52595
+request id=136 first=7 count=1 hit=true bytes=241920000
+Displayed pages: [7]
+ready id=136 first=7 elapsed_us=22 bytes=241920000 entries=7 evictions=1
+frame id=136 first=7 elapsed_us=50151
+decode page=9 elapsed_us=50791 inserted=true bytes=241920000 entries=7 evictions=2
+request id=137 first=8 count=1 hit=true bytes=241920000
+Displayed pages: [8]
+ready id=137 first=8 elapsed_us=22 bytes=241920000 entries=7 evictions=2
+frame id=137 first=8 elapsed_us=48958
+decode page=10 elapsed_us=49624 inserted=true bytes=241920000 entries=7 evictions=3
+request id=138 first=9 count=1 hit=true bytes=241920000
+Displayed pages: [9]
+ready id=138 first=9 elapsed_us=24 bytes=241920000 entries=7 evictions=3
+decode page=11 elapsed_us=49703 inserted=true bytes=241920000 entries=7 evictions=4
+frame id=138 first=9 elapsed_us=52784
+request id=139 first=10 count=1 hit=true bytes=241920000
+Displayed pages: [10]
+ready id=139 first=10 elapsed_us=25 bytes=241920000 entries=7 evictions=4
+frame id=139 first=10 elapsed_us=48687
+decode page=12 elapsed_us=49142 inserted=true bytes=241920000 entries=7 evictions=5
+request id=140 first=11 count=1 hit=true bytes=241920000
+Displayed pages: [11]
+ready id=140 first=11 elapsed_us=23 bytes=241920000 entries=7 evictions=5
+decode page=13 elapsed_us=50094 inserted=true bytes=241920000 entries=7 evictions=6
+frame id=140 first=11 elapsed_us=54387
+request id=141 first=12 count=1 hit=true bytes=241920000
+Displayed pages: [12]
+ready id=141 first=12 elapsed_us=22 bytes=241920000 entries=7 evictions=6
+decode page=14 elapsed_us=50951 inserted=true bytes=241920000 entries=7 evictions=7
+frame id=141 first=12 elapsed_us=55073
+request id=142 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=142 first=13 elapsed_us=24 bytes=241920000 entries=7 evictions=7
+frame id=142 first=13 elapsed_us=48560
+decode page=15 elapsed_us=50246 inserted=true bytes=241920000 entries=7 evictions=8
+request id=143 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=143 first=14 elapsed_us=22 bytes=241920000 entries=7 evictions=8
+decode page=16 elapsed_us=50882 inserted=true bytes=241920000 entries=7 evictions=9
+frame id=143 first=14 elapsed_us=54482
+request id=144 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=144 first=15 elapsed_us=33 bytes=241920000 entries=7 evictions=9
+frame id=144 first=15 elapsed_us=35510
+decode page=17 elapsed_us=49893 inserted=true bytes=241920000 entries=7 evictions=10
+request id=145 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=145 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=10
+frame id=145 first=16 elapsed_us=47814
+decode page=18 elapsed_us=52833 inserted=true bytes=241920000 entries=7 evictions=11
+request id=146 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=146 first=17 elapsed_us=28 bytes=241920000 entries=7 evictions=11
+decode page=19 elapsed_us=49503 inserted=true bytes=241920000 entries=7 evictions=12
+frame id=146 first=17 elapsed_us=52465
+request id=147 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=147 first=18 elapsed_us=22 bytes=241920000 entries=7 evictions=12
+decode page=20 elapsed_us=49779 inserted=true bytes=241920000 entries=7 evictions=13
+frame id=147 first=18 elapsed_us=53016
+request id=148 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=148 first=19 elapsed_us=22 bytes=241920000 entries=7 evictions=13
+decode page=21 elapsed_us=49681 inserted=true bytes=241920000 entries=7 evictions=14
+frame id=148 first=19 elapsed_us=52768
+request id=149 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=149 first=20 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=149 first=20 elapsed_us=35426
+decode page=22 elapsed_us=50633 inserted=true bytes=241920000 entries=7 evictions=15
+request id=150 first=21 count=1 hit=true bytes=241920000
+Displayed pages: [21]
+ready id=150 first=21 elapsed_us=24 bytes=241920000 entries=7 evictions=15
+frame id=150 first=21 elapsed_us=46027
+decode page=23 elapsed_us=48972 inserted=true bytes=241920000 entries=7 evictions=16
+phase reverse
+request id=151 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=151 first=20 elapsed_us=27 bytes=241920000 entries=7 evictions=16
+frame id=151 first=20 elapsed_us=13609
+request id=152 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=152 first=19 elapsed_us=21 bytes=241920000 entries=7 evictions=16
+frame id=152 first=19 elapsed_us=51807
+request id=153 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=153 first=18 elapsed_us=24 bytes=241920000 entries=7 evictions=16
+decode page=16 elapsed_us=51622 inserted=true bytes=241920000 entries=7 evictions=17
+frame id=153 first=18 elapsed_us=54841
+request id=154 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=154 first=17 elapsed_us=24 bytes=241920000 entries=7 evictions=17
+decode page=15 elapsed_us=49780 inserted=true bytes=241920000 entries=7 evictions=18
+frame id=154 first=17 elapsed_us=53536
+request id=155 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=155 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=18
+decode page=14 elapsed_us=49738 inserted=true bytes=241920000 entries=7 evictions=19
+frame id=155 first=16 elapsed_us=53346
+request id=156 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=156 first=15 elapsed_us=22 bytes=241920000 entries=7 evictions=19
+frame id=156 first=15 elapsed_us=49108
+decode page=13 elapsed_us=50631 inserted=true bytes=241920000 entries=7 evictions=20
+request id=157 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=157 first=14 elapsed_us=23 bytes=241920000 entries=7 evictions=20
+frame id=157 first=14 elapsed_us=47945
+decode page=12 elapsed_us=51341 inserted=true bytes=241920000 entries=7 evictions=21
+request id=158 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=158 first=13 elapsed_us=24 bytes=241920000 entries=7 evictions=21
+decode page=11 elapsed_us=50774 inserted=true bytes=241920000 entries=7 evictions=22
+frame id=158 first=13 elapsed_us=54417
+phase burst
+request id=159 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=159 first=14 elapsed_us=15 bytes=241920000 entries=7 evictions=22
+request id=160 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=160 first=15 elapsed_us=18 bytes=241920000 entries=7 evictions=22
+request id=161 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=161 first=16 elapsed_us=19 bytes=241920000 entries=7 evictions=22
+request id=162 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=162 first=17 elapsed_us=18 bytes=241920000 entries=7 evictions=22
+request id=163 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=52289 inserted=true bytes=241920000 entries=7 evictions=23
+Displayed pages: [18]
+ready id=163 first=18 elapsed_us=3317 bytes=241920000 entries=7 evictions=23
+request id=164 first=19 count=1 hit=false bytes=241920000
+request id=165 first=20 count=1 hit=false bytes=241920000
+request id=166 first=21 count=1 hit=false bytes=241920000
+request id=167 first=22 count=1 hit=false bytes=241920000
+request id=168 first=23 count=1 hit=false bytes=241920000
+request id=169 first=24 count=1 hit=false bytes=241920000
+request id=170 first=25 count=1 hit=false bytes=241920000
+discard page=19 reason=obsolete
+decode page=25 elapsed_us=48560 inserted=true bytes=241920000 entries=7 evictions=24
+Displayed pages: [25]
+ready id=170 first=25 elapsed_us=68806 bytes=241920000 entries=7 evictions=24
+frame id=170 first=25 elapsed_us=111891
+burst_complete first=25
+trial end=4
+trial begin=5 prefetch=false
+discard page=26 reason=book_changed
+request id=172 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=48633 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=172 first=1 elapsed_us=48703 bytes=34560000 entries=1 evictions=0
+frame id=172 first=1 elapsed_us=86139
+phase forward
+request id=173 first=2 count=1 hit=false bytes=34560000
+decode page=2 elapsed_us=48540 inserted=true bytes=69120000 entries=2 evictions=0
+Displayed pages: [2]
+ready id=173 first=2 elapsed_us=48617 bytes=69120000 entries=2 evictions=0
+frame id=173 first=2 elapsed_us=82687
+request id=174 first=3 count=1 hit=false bytes=69120000
+decode page=3 elapsed_us=48356 inserted=true bytes=103680000 entries=3 evictions=0
+Displayed pages: [3]
+ready id=174 first=3 elapsed_us=48430 bytes=103680000 entries=3 evictions=0
+frame id=174 first=3 elapsed_us=84258
+request id=175 first=4 count=1 hit=false bytes=103680000
+decode page=4 elapsed_us=47883 inserted=true bytes=138240000 entries=4 evictions=0
+Displayed pages: [4]
+ready id=175 first=4 elapsed_us=47964 bytes=138240000 entries=4 evictions=0
+frame id=175 first=4 elapsed_us=102482
+request id=176 first=5 count=1 hit=false bytes=138240000
+decode page=5 elapsed_us=47680 inserted=true bytes=172800000 entries=5 evictions=0
+Displayed pages: [5]
+ready id=176 first=5 elapsed_us=47771 bytes=172800000 entries=5 evictions=0
+frame id=176 first=5 elapsed_us=84179
+request id=177 first=6 count=1 hit=false bytes=172800000
+decode page=6 elapsed_us=48767 inserted=true bytes=207360000 entries=6 evictions=0
+Displayed pages: [6]
+ready id=177 first=6 elapsed_us=48854 bytes=207360000 entries=6 evictions=0
+frame id=177 first=6 elapsed_us=86299
+request id=178 first=7 count=1 hit=false bytes=207360000
+decode page=7 elapsed_us=48284 inserted=true bytes=241920000 entries=7 evictions=0
+Displayed pages: [7]
+ready id=178 first=7 elapsed_us=48361 bytes=241920000 entries=7 evictions=0
+frame id=178 first=7 elapsed_us=86547
+request id=179 first=8 count=1 hit=false bytes=241920000
+decode page=8 elapsed_us=48316 inserted=true bytes=241920000 entries=7 evictions=1
+Displayed pages: [8]
+ready id=179 first=8 elapsed_us=51169 bytes=241920000 entries=7 evictions=1
+frame id=179 first=8 elapsed_us=83278
+request id=180 first=9 count=1 hit=false bytes=241920000
+decode page=9 elapsed_us=52205 inserted=true bytes=241920000 entries=7 evictions=2
+Displayed pages: [9]
+ready id=180 first=9 elapsed_us=55992 bytes=241920000 entries=7 evictions=2
+frame id=180 first=9 elapsed_us=99757
+request id=181 first=10 count=1 hit=false bytes=241920000
+decode page=10 elapsed_us=48446 inserted=true bytes=241920000 entries=7 evictions=3
+Displayed pages: [10]
+ready id=181 first=10 elapsed_us=51659 bytes=241920000 entries=7 evictions=3
+frame id=181 first=10 elapsed_us=102349
+request id=182 first=11 count=1 hit=false bytes=241920000
+decode page=11 elapsed_us=49371 inserted=true bytes=241920000 entries=7 evictions=4
+Displayed pages: [11]
+ready id=182 first=11 elapsed_us=52275 bytes=241920000 entries=7 evictions=4
+frame id=182 first=11 elapsed_us=85405
+request id=183 first=12 count=1 hit=false bytes=241920000
+decode page=12 elapsed_us=48665 inserted=true bytes=241920000 entries=7 evictions=5
+Displayed pages: [12]
+ready id=183 first=12 elapsed_us=51377 bytes=241920000 entries=7 evictions=5
+frame id=183 first=12 elapsed_us=96032
+request id=184 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48699 inserted=true bytes=241920000 entries=7 evictions=6
+Displayed pages: [13]
+ready id=184 first=13 elapsed_us=51809 bytes=241920000 entries=7 evictions=6
+frame id=184 first=13 elapsed_us=86179
+request id=185 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=50287 inserted=true bytes=241920000 entries=7 evictions=7
+Displayed pages: [14]
+ready id=185 first=14 elapsed_us=53668 bytes=241920000 entries=7 evictions=7
+frame id=185 first=14 elapsed_us=102431
+request id=186 first=15 count=1 hit=false bytes=241920000
+decode page=15 elapsed_us=48369 inserted=true bytes=241920000 entries=7 evictions=8
+Displayed pages: [15]
+ready id=186 first=15 elapsed_us=51946 bytes=241920000 entries=7 evictions=8
+frame id=186 first=15 elapsed_us=83787
+request id=187 first=16 count=1 hit=false bytes=241920000
+decode page=16 elapsed_us=47933 inserted=true bytes=241920000 entries=7 evictions=9
+Displayed pages: [16]
+ready id=187 first=16 elapsed_us=50638 bytes=241920000 entries=7 evictions=9
+frame id=187 first=16 elapsed_us=83290
+request id=188 first=17 count=1 hit=false bytes=241920000
+decode page=17 elapsed_us=48264 inserted=true bytes=241920000 entries=7 evictions=10
+Displayed pages: [17]
+ready id=188 first=17 elapsed_us=50846 bytes=241920000 entries=7 evictions=10
+frame id=188 first=17 elapsed_us=84127
+request id=189 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=47258 inserted=true bytes=241920000 entries=7 evictions=11
+Displayed pages: [18]
+ready id=189 first=18 elapsed_us=50299 bytes=241920000 entries=7 evictions=11
+frame id=189 first=18 elapsed_us=83799
+request id=190 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=51311 inserted=true bytes=241920000 entries=7 evictions=12
+Displayed pages: [19]
+ready id=190 first=19 elapsed_us=54300 bytes=241920000 entries=7 evictions=12
+frame id=190 first=19 elapsed_us=87476
+request id=191 first=20 count=1 hit=false bytes=241920000
+decode page=20 elapsed_us=47651 inserted=true bytes=241920000 entries=7 evictions=13
+Displayed pages: [20]
+ready id=191 first=20 elapsed_us=50537 bytes=241920000 entries=7 evictions=13
+frame id=191 first=20 elapsed_us=99723
+request id=192 first=21 count=1 hit=false bytes=241920000
+decode page=21 elapsed_us=47939 inserted=true bytes=241920000 entries=7 evictions=14
+Displayed pages: [21]
+ready id=192 first=21 elapsed_us=50927 bytes=241920000 entries=7 evictions=14
+frame id=192 first=21 elapsed_us=97800
+phase reverse
+request id=193 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=193 first=20 elapsed_us=25 bytes=241920000 entries=7 evictions=14
+frame id=193 first=20 elapsed_us=16282
+request id=194 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=194 first=19 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=194 first=19 elapsed_us=49454
+request id=195 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=195 first=18 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=195 first=18 elapsed_us=51242
+request id=196 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=196 first=17 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=196 first=17 elapsed_us=48478
+request id=197 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=197 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=197 first=16 elapsed_us=33783
+request id=198 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=198 first=15 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=198 first=15 elapsed_us=37638
+request id=199 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=48298 inserted=true bytes=241920000 entries=7 evictions=15
+Displayed pages: [14]
+ready id=199 first=14 elapsed_us=51057 bytes=241920000 entries=7 evictions=15
+frame id=199 first=14 elapsed_us=96618
+request id=200 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48112 inserted=true bytes=241920000 entries=7 evictions=16
+Displayed pages: [13]
+ready id=200 first=13 elapsed_us=50811 bytes=241920000 entries=7 evictions=16
+frame id=200 first=13 elapsed_us=85374
+phase burst
+request id=201 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=201 first=14 elapsed_us=18 bytes=241920000 entries=7 evictions=16
+request id=202 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=202 first=15 elapsed_us=20 bytes=241920000 entries=7 evictions=16
+request id=203 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=203 first=16 elapsed_us=21 bytes=241920000 entries=7 evictions=16
+request id=204 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=204 first=17 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=205 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=205 first=18 elapsed_us=16 bytes=241920000 entries=7 evictions=16
+request id=206 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=206 first=19 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=207 first=20 count=1 hit=false bytes=241920000
+request id=208 first=21 count=1 hit=false bytes=241920000
+request id=209 first=22 count=1 hit=false bytes=241920000
+request id=210 first=23 count=1 hit=false bytes=241920000
+request id=211 first=24 count=1 hit=false bytes=241920000
+request id=212 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=48359 inserted=true bytes=241920000 entries=7 evictions=17
+Displayed pages: [25]
+ready id=212 first=25 elapsed_us=73670 bytes=241920000 entries=7 evictions=17
+frame id=212 first=25 elapsed_us=112114
+burst_complete first=25
+trial end=5
+trial begin=6 prefetch=true
+request id=214 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=49158 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=214 first=1 elapsed_us=49225 bytes=34560000 entries=1 evictions=0
+frame id=214 first=1 elapsed_us=96031
+decode page=2 elapsed_us=49788 inserted=true bytes=69120000 entries=2 evictions=0
+phase forward
+decode page=3 elapsed_us=48106 inserted=true bytes=103680000 entries=3 evictions=0
+request id=215 first=2 count=1 hit=true bytes=103680000
+Displayed pages: [2]
+ready id=215 first=2 elapsed_us=23 bytes=103680000 entries=3 evictions=0
+decode page=4 elapsed_us=48877 inserted=true bytes=138240000 entries=4 evictions=0
+frame id=215 first=2 elapsed_us=62269
+request id=216 first=3 count=1 hit=true bytes=138240000
+Displayed pages: [3]
+ready id=216 first=3 elapsed_us=23 bytes=138240000 entries=4 evictions=0
+decode page=5 elapsed_us=49726 inserted=true bytes=172800000 entries=5 evictions=0
+frame id=216 first=3 elapsed_us=50624
+request id=217 first=4 count=1 hit=true bytes=172800000
+Displayed pages: [4]
+ready id=217 first=4 elapsed_us=29 bytes=172800000 entries=5 evictions=0
+frame id=217 first=4 elapsed_us=49970
+decode page=6 elapsed_us=51871 inserted=true bytes=207360000 entries=6 evictions=0
+request id=218 first=5 count=1 hit=true bytes=207360000
+Displayed pages: [5]
+ready id=218 first=5 elapsed_us=24 bytes=207360000 entries=6 evictions=0
+decode page=7 elapsed_us=49899 inserted=true bytes=241920000 entries=7 evictions=0
+frame id=218 first=5 elapsed_us=51499
+request id=219 first=6 count=1 hit=true bytes=241920000
+Displayed pages: [6]
+ready id=219 first=6 elapsed_us=25 bytes=241920000 entries=7 evictions=0
+frame id=219 first=6 elapsed_us=48819
+decode page=8 elapsed_us=51284 inserted=true bytes=241920000 entries=7 evictions=1
+request id=220 first=7 count=1 hit=true bytes=241920000
+Displayed pages: [7]
+ready id=220 first=7 elapsed_us=24 bytes=241920000 entries=7 evictions=1
+decode page=9 elapsed_us=50324 inserted=true bytes=241920000 entries=7 evictions=2
+frame id=220 first=7 elapsed_us=53295
+request id=221 first=8 count=1 hit=true bytes=241920000
+Displayed pages: [8]
+ready id=221 first=8 elapsed_us=23 bytes=241920000 entries=7 evictions=2
+frame id=221 first=8 elapsed_us=50269
+decode page=10 elapsed_us=52669 inserted=true bytes=241920000 entries=7 evictions=3
+request id=222 first=9 count=1 hit=true bytes=241920000
+Displayed pages: [9]
+ready id=222 first=9 elapsed_us=27 bytes=241920000 entries=7 evictions=3
+frame id=222 first=9 elapsed_us=47507
+decode page=11 elapsed_us=50160 inserted=true bytes=241920000 entries=7 evictions=4
+request id=223 first=10 count=1 hit=true bytes=241920000
+Displayed pages: [10]
+ready id=223 first=10 elapsed_us=30 bytes=241920000 entries=7 evictions=4
+decode page=12 elapsed_us=49843 inserted=true bytes=241920000 entries=7 evictions=5
+frame id=223 first=10 elapsed_us=53929
+request id=224 first=11 count=1 hit=true bytes=241920000
+Displayed pages: [11]
+ready id=224 first=11 elapsed_us=23 bytes=241920000 entries=7 evictions=5
+frame id=224 first=11 elapsed_us=49616
+decode page=13 elapsed_us=49938 inserted=true bytes=241920000 entries=7 evictions=6
+request id=225 first=12 count=1 hit=true bytes=241920000
+Displayed pages: [12]
+ready id=225 first=12 elapsed_us=28 bytes=241920000 entries=7 evictions=6
+decode page=14 elapsed_us=49105 inserted=true bytes=241920000 entries=7 evictions=7
+frame id=225 first=12 elapsed_us=52787
+request id=226 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=226 first=13 elapsed_us=24 bytes=241920000 entries=7 evictions=7
+frame id=226 first=13 elapsed_us=49734
+decode page=15 elapsed_us=50194 inserted=true bytes=241920000 entries=7 evictions=8
+request id=227 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=227 first=14 elapsed_us=23 bytes=241920000 entries=7 evictions=8
+decode page=16 elapsed_us=49256 inserted=true bytes=241920000 entries=7 evictions=9
+frame id=227 first=14 elapsed_us=52934
+request id=228 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=228 first=15 elapsed_us=26 bytes=241920000 entries=7 evictions=9
+decode page=17 elapsed_us=49688 inserted=true bytes=241920000 entries=7 evictions=10
+frame id=228 first=15 elapsed_us=53626
+request id=229 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=229 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=10
+frame id=229 first=16 elapsed_us=51026
+decode page=18 elapsed_us=52547 inserted=true bytes=241920000 entries=7 evictions=11
+request id=230 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=230 first=17 elapsed_us=23 bytes=241920000 entries=7 evictions=11
+frame id=230 first=17 elapsed_us=48217
+decode page=19 elapsed_us=50934 inserted=true bytes=241920000 entries=7 evictions=12
+request id=231 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=231 first=18 elapsed_us=23 bytes=241920000 entries=7 evictions=12
+decode page=20 elapsed_us=50627 inserted=true bytes=241920000 entries=7 evictions=13
+frame id=231 first=18 elapsed_us=54517
+request id=232 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=232 first=19 elapsed_us=26 bytes=241920000 entries=7 evictions=13
+frame id=232 first=19 elapsed_us=50551
+decode page=21 elapsed_us=50581 inserted=true bytes=241920000 entries=7 evictions=14
+request id=233 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=233 first=20 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=233 first=20 elapsed_us=49442
+decode page=22 elapsed_us=51515 inserted=true bytes=241920000 entries=7 evictions=15
+request id=234 first=21 count=1 hit=true bytes=241920000
+Displayed pages: [21]
+ready id=234 first=21 elapsed_us=22 bytes=241920000 entries=7 evictions=15
+decode page=23 elapsed_us=50040 inserted=true bytes=241920000 entries=7 evictions=16
+frame id=234 first=21 elapsed_us=52630
+phase reverse
+request id=235 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=235 first=20 elapsed_us=23 bytes=241920000 entries=7 evictions=16
+frame id=235 first=20 elapsed_us=2440
+request id=236 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=236 first=19 elapsed_us=21 bytes=241920000 entries=7 evictions=16
+frame id=236 first=19 elapsed_us=33963
+request id=237 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=237 first=18 elapsed_us=25 bytes=241920000 entries=7 evictions=16
+decode page=16 elapsed_us=50953 inserted=true bytes=241920000 entries=7 evictions=17
+frame id=237 first=18 elapsed_us=55031
+request id=238 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=238 first=17 elapsed_us=25 bytes=241920000 entries=7 evictions=17
+frame id=238 first=17 elapsed_us=49787
+decode page=15 elapsed_us=51489 inserted=true bytes=241920000 entries=7 evictions=18
+request id=239 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=239 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=18
+decode page=14 elapsed_us=51674 inserted=true bytes=241920000 entries=7 evictions=19
+frame id=239 first=16 elapsed_us=55354
+request id=240 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=240 first=15 elapsed_us=22 bytes=241920000 entries=7 evictions=19
+decode page=13 elapsed_us=48878 inserted=true bytes=241920000 entries=7 evictions=20
+frame id=240 first=15 elapsed_us=52508
+request id=241 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=241 first=14 elapsed_us=21 bytes=241920000 entries=7 evictions=20
+decode page=12 elapsed_us=49644 inserted=true bytes=241920000 entries=7 evictions=21
+frame id=241 first=14 elapsed_us=53337
+request id=242 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=242 first=13 elapsed_us=23 bytes=241920000 entries=7 evictions=21
+frame id=242 first=13 elapsed_us=49867
+decode page=11 elapsed_us=49888 inserted=true bytes=241920000 entries=7 evictions=22
+phase burst
+request id=243 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=243 first=14 elapsed_us=16 bytes=241920000 entries=7 evictions=22
+request id=244 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=244 first=15 elapsed_us=19 bytes=241920000 entries=7 evictions=22
+request id=245 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=245 first=16 elapsed_us=18 bytes=241920000 entries=7 evictions=22
+request id=246 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=246 first=17 elapsed_us=18 bytes=241920000 entries=7 evictions=22
+request id=247 first=18 count=1 hit=false bytes=241920000
+request id=248 first=19 count=1 hit=false bytes=241920000
+request id=249 first=20 count=1 hit=false bytes=241920000
+discard page=18 reason=obsolete
+request id=250 first=21 count=1 hit=false bytes=241920000
+request id=251 first=22 count=1 hit=false bytes=241920000
+request id=252 first=23 count=1 hit=false bytes=241920000
+request id=253 first=24 count=1 hit=false bytes=241920000
+request id=254 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=47509 inserted=true bytes=241920000 entries=7 evictions=23
+Displayed pages: [25]
+ready id=254 first=25 elapsed_us=73420 bytes=241920000 entries=7 evictions=23
+frame id=254 first=25 elapsed_us=109635
+burst_complete first=25
+trial end=6
+trial begin=7 prefetch=false
+discard page=26 reason=book_changed
+request id=256 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=48153 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=256 first=1 elapsed_us=48215 bytes=34560000 entries=1 evictions=0
+frame id=256 first=1 elapsed_us=88689
+phase forward
+request id=257 first=2 count=1 hit=false bytes=34560000
+decode page=2 elapsed_us=47642 inserted=true bytes=69120000 entries=2 evictions=0
+Displayed pages: [2]
+ready id=257 first=2 elapsed_us=47721 bytes=69120000 entries=2 evictions=0
+frame id=257 first=2 elapsed_us=98695
+request id=258 first=3 count=1 hit=false bytes=69120000
+decode page=3 elapsed_us=48943 inserted=true bytes=103680000 entries=3 evictions=0
+Displayed pages: [3]
+ready id=258 first=3 elapsed_us=49019 bytes=103680000 entries=3 evictions=0
+frame id=258 first=3 elapsed_us=85452
+request id=259 first=4 count=1 hit=false bytes=103680000
+decode page=4 elapsed_us=48514 inserted=true bytes=138240000 entries=4 evictions=0
+Displayed pages: [4]
+ready id=259 first=4 elapsed_us=48604 bytes=138240000 entries=4 evictions=0
+frame id=259 first=4 elapsed_us=81038
+request id=260 first=5 count=1 hit=false bytes=138240000
+decode page=5 elapsed_us=49197 inserted=true bytes=172800000 entries=5 evictions=0
+Displayed pages: [5]
+ready id=260 first=5 elapsed_us=49272 bytes=172800000 entries=5 evictions=0
+frame id=260 first=5 elapsed_us=83899
+request id=261 first=6 count=1 hit=false bytes=172800000
+decode page=6 elapsed_us=48225 inserted=true bytes=207360000 entries=6 evictions=0
+Displayed pages: [6]
+ready id=261 first=6 elapsed_us=48296 bytes=207360000 entries=6 evictions=0
+frame id=261 first=6 elapsed_us=85140
+request id=262 first=7 count=1 hit=false bytes=207360000
+decode page=7 elapsed_us=48388 inserted=true bytes=241920000 entries=7 evictions=0
+Displayed pages: [7]
+ready id=262 first=7 elapsed_us=48459 bytes=241920000 entries=7 evictions=0
+frame id=262 first=7 elapsed_us=81872
+request id=263 first=8 count=1 hit=false bytes=241920000
+decode page=8 elapsed_us=49685 inserted=true bytes=241920000 entries=7 evictions=1
+Displayed pages: [8]
+ready id=263 first=8 elapsed_us=53505 bytes=241920000 entries=7 evictions=1
+frame id=263 first=8 elapsed_us=84641
+request id=264 first=9 count=1 hit=false bytes=241920000
+decode page=9 elapsed_us=49229 inserted=true bytes=241920000 entries=7 evictions=2
+Displayed pages: [9]
+ready id=264 first=9 elapsed_us=53096 bytes=241920000 entries=7 evictions=2
+frame id=264 first=9 elapsed_us=85965
+request id=265 first=10 count=1 hit=false bytes=241920000
+decode page=10 elapsed_us=47609 inserted=true bytes=241920000 entries=7 evictions=3
+Displayed pages: [10]
+ready id=265 first=10 elapsed_us=51358 bytes=241920000 entries=7 evictions=3
+frame id=265 first=10 elapsed_us=99679
+request id=266 first=11 count=1 hit=false bytes=241920000
+decode page=11 elapsed_us=47735 inserted=true bytes=241920000 entries=7 evictions=4
+Displayed pages: [11]
+ready id=266 first=11 elapsed_us=50405 bytes=241920000 entries=7 evictions=4
+frame id=266 first=11 elapsed_us=83572
+request id=267 first=12 count=1 hit=false bytes=241920000
+decode page=12 elapsed_us=48096 inserted=true bytes=241920000 entries=7 evictions=5
+Displayed pages: [12]
+ready id=267 first=12 elapsed_us=50901 bytes=241920000 entries=7 evictions=5
+frame id=267 first=12 elapsed_us=98302
+request id=268 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=47355 inserted=true bytes=241920000 entries=7 evictions=6
+Displayed pages: [13]
+ready id=268 first=13 elapsed_us=50683 bytes=241920000 entries=7 evictions=6
+frame id=268 first=13 elapsed_us=83851
+request id=269 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=47961 inserted=true bytes=241920000 entries=7 evictions=7
+Displayed pages: [14]
+ready id=269 first=14 elapsed_us=50854 bytes=241920000 entries=7 evictions=7
+frame id=269 first=14 elapsed_us=84151
+request id=270 first=15 count=1 hit=false bytes=241920000
+decode page=15 elapsed_us=48696 inserted=true bytes=241920000 entries=7 evictions=8
+Displayed pages: [15]
+ready id=270 first=15 elapsed_us=52484 bytes=241920000 entries=7 evictions=8
+frame id=270 first=15 elapsed_us=86868
+request id=271 first=16 count=1 hit=false bytes=241920000
+decode page=16 elapsed_us=49317 inserted=true bytes=241920000 entries=7 evictions=9
+Displayed pages: [16]
+ready id=271 first=16 elapsed_us=53514 bytes=241920000 entries=7 evictions=9
+frame id=271 first=16 elapsed_us=97497
+request id=272 first=17 count=1 hit=false bytes=241920000
+decode page=17 elapsed_us=47394 inserted=true bytes=241920000 entries=7 evictions=10
+Displayed pages: [17]
+ready id=272 first=17 elapsed_us=51460 bytes=241920000 entries=7 evictions=10
+frame id=272 first=17 elapsed_us=83462
+request id=273 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=47943 inserted=true bytes=241920000 entries=7 evictions=11
+Displayed pages: [18]
+ready id=273 first=18 elapsed_us=51549 bytes=241920000 entries=7 evictions=11
+frame id=273 first=18 elapsed_us=82958
+request id=274 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=48230 inserted=true bytes=241920000 entries=7 evictions=12
+Displayed pages: [19]
+ready id=274 first=19 elapsed_us=51977 bytes=241920000 entries=7 evictions=12
+frame id=274 first=19 elapsed_us=99617
+request id=275 first=20 count=1 hit=false bytes=241920000
+decode page=20 elapsed_us=48307 inserted=true bytes=241920000 entries=7 evictions=13
+Displayed pages: [20]
+ready id=275 first=20 elapsed_us=51958 bytes=241920000 entries=7 evictions=13
+frame id=275 first=20 elapsed_us=83362
+request id=276 first=21 count=1 hit=false bytes=241920000
+decode page=21 elapsed_us=48685 inserted=true bytes=241920000 entries=7 evictions=14
+Displayed pages: [21]
+ready id=276 first=21 elapsed_us=51329 bytes=241920000 entries=7 evictions=14
+frame id=276 first=21 elapsed_us=82589
+phase reverse
+request id=277 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=277 first=20 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=277 first=20 elapsed_us=2029
+request id=278 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=278 first=19 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=278 first=19 elapsed_us=32923
+request id=279 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=279 first=18 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=279 first=18 elapsed_us=47815
+request id=280 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=280 first=17 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=280 first=17 elapsed_us=49735
+request id=281 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=281 first=16 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=281 first=16 elapsed_us=51061
+request id=282 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=282 first=15 elapsed_us=22 bytes=241920000 entries=7 evictions=14
+frame id=282 first=15 elapsed_us=53051
+request id=283 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=47358 inserted=true bytes=241920000 entries=7 evictions=15
+Displayed pages: [14]
+ready id=283 first=14 elapsed_us=51774 bytes=241920000 entries=7 evictions=15
+frame id=283 first=14 elapsed_us=99498
+request id=284 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48414 inserted=true bytes=241920000 entries=7 evictions=16
+Displayed pages: [13]
+ready id=284 first=13 elapsed_us=51476 bytes=241920000 entries=7 evictions=16
+frame id=284 first=13 elapsed_us=83460
+phase burst
+request id=285 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=285 first=14 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=286 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=286 first=15 elapsed_us=16 bytes=241920000 entries=7 evictions=16
+request id=287 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=287 first=16 elapsed_us=18 bytes=241920000 entries=7 evictions=16
+request id=288 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=288 first=17 elapsed_us=16 bytes=241920000 entries=7 evictions=16
+request id=289 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=289 first=18 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=290 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=290 first=19 elapsed_us=16 bytes=241920000 entries=7 evictions=16
+request id=291 first=20 count=1 hit=false bytes=241920000
+request id=292 first=21 count=1 hit=false bytes=241920000
+request id=293 first=22 count=1 hit=false bytes=241920000
+request id=294 first=23 count=1 hit=false bytes=241920000
+request id=295 first=24 count=1 hit=false bytes=241920000
+request id=296 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=48315 inserted=true bytes=241920000 entries=7 evictions=17
+Displayed pages: [25]
+ready id=296 first=25 elapsed_us=73813 bytes=241920000 entries=7 evictions=17
+frame id=296 first=25 elapsed_us=111753
+burst_complete first=25
+trial end=7
+trial begin=8 prefetch=true
+request id=298 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=48019 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=298 first=1 elapsed_us=48096 bytes=34560000 entries=1 evictions=0
+frame id=298 first=1 elapsed_us=93933
+phase forward
+decode page=2 elapsed_us=49838 inserted=true bytes=69120000 entries=2 evictions=0
+decode page=3 elapsed_us=48076 inserted=true bytes=103680000 entries=3 evictions=0
+request id=299 first=2 count=1 hit=true bytes=103680000
+Displayed pages: [2]
+ready id=299 first=2 elapsed_us=23 bytes=103680000 entries=3 evictions=0
+decode page=4 elapsed_us=49138 inserted=true bytes=138240000 entries=4 evictions=0
+frame id=299 first=2 elapsed_us=50019
+request id=300 first=3 count=1 hit=true bytes=138240000
+Displayed pages: [3]
+ready id=300 first=3 elapsed_us=20 bytes=138240000 entries=4 evictions=0
+decode page=5 elapsed_us=50442 inserted=true bytes=172800000 entries=5 evictions=0
+frame id=300 first=3 elapsed_us=51635
+request id=301 first=4 count=1 hit=true bytes=172800000
+Displayed pages: [4]
+ready id=301 first=4 elapsed_us=21 bytes=172800000 entries=5 evictions=0
+frame id=301 first=4 elapsed_us=47631
+decode page=6 elapsed_us=49795 inserted=true bytes=207360000 entries=6 evictions=0
+request id=302 first=5 count=1 hit=true bytes=207360000
+Displayed pages: [5]
+ready id=302 first=5 elapsed_us=25 bytes=207360000 entries=6 evictions=0
+frame id=302 first=5 elapsed_us=35546
+decode page=7 elapsed_us=49316 inserted=true bytes=241920000 entries=7 evictions=0
+request id=303 first=6 count=1 hit=true bytes=241920000
+Displayed pages: [6]
+ready id=303 first=6 elapsed_us=21 bytes=241920000 entries=7 evictions=0
+decode page=8 elapsed_us=50554 inserted=true bytes=241920000 entries=7 evictions=1
+frame id=303 first=6 elapsed_us=53880
+request id=304 first=7 count=1 hit=true bytes=241920000
+Displayed pages: [7]
+ready id=304 first=7 elapsed_us=37 bytes=241920000 entries=7 evictions=1
+frame id=304 first=7 elapsed_us=46426
+decode page=9 elapsed_us=52562 inserted=true bytes=241920000 entries=7 evictions=2
+request id=305 first=8 count=1 hit=true bytes=241920000
+Displayed pages: [8]
+ready id=305 first=8 elapsed_us=27 bytes=241920000 entries=7 evictions=2
+frame id=305 first=8 elapsed_us=48195
+decode page=10 elapsed_us=49912 inserted=true bytes=241920000 entries=7 evictions=3
+request id=306 first=9 count=1 hit=true bytes=241920000
+Displayed pages: [9]
+ready id=306 first=9 elapsed_us=22 bytes=241920000 entries=7 evictions=3
+decode page=11 elapsed_us=50505 inserted=true bytes=241920000 entries=7 evictions=4
+frame id=306 first=9 elapsed_us=53546
+request id=307 first=10 count=1 hit=true bytes=241920000
+Displayed pages: [10]
+ready id=307 first=10 elapsed_us=22 bytes=241920000 entries=7 evictions=4
+decode page=12 elapsed_us=48780 inserted=true bytes=241920000 entries=7 evictions=5
+frame id=307 first=10 elapsed_us=52692
+request id=308 first=11 count=1 hit=true bytes=241920000
+Displayed pages: [11]
+ready id=308 first=11 elapsed_us=24 bytes=241920000 entries=7 evictions=5
+frame id=308 first=11 elapsed_us=50476
+decode page=13 elapsed_us=50436 inserted=true bytes=241920000 entries=7 evictions=6
+request id=309 first=12 count=1 hit=true bytes=241920000
+Displayed pages: [12]
+ready id=309 first=12 elapsed_us=19 bytes=241920000 entries=7 evictions=6
+frame id=309 first=12 elapsed_us=48384
+decode page=14 elapsed_us=51198 inserted=true bytes=241920000 entries=7 evictions=7
+request id=310 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=310 first=13 elapsed_us=22 bytes=241920000 entries=7 evictions=7
+frame id=310 first=13 elapsed_us=35913
+decode page=15 elapsed_us=52120 inserted=true bytes=241920000 entries=7 evictions=8
+request id=311 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=311 first=14 elapsed_us=35 bytes=241920000 entries=7 evictions=8
+decode page=16 elapsed_us=49496 inserted=true bytes=241920000 entries=7 evictions=9
+frame id=311 first=14 elapsed_us=52781
+request id=312 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=312 first=15 elapsed_us=36 bytes=241920000 entries=7 evictions=9
+decode page=17 elapsed_us=48977 inserted=true bytes=241920000 entries=7 evictions=10
+frame id=312 first=15 elapsed_us=51669
+request id=313 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=313 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=10
+frame id=313 first=16 elapsed_us=36821
+decode page=18 elapsed_us=50826 inserted=true bytes=241920000 entries=7 evictions=11
+request id=314 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=314 first=17 elapsed_us=26 bytes=241920000 entries=7 evictions=11
+frame id=314 first=17 elapsed_us=48879
+decode page=19 elapsed_us=52154 inserted=true bytes=241920000 entries=7 evictions=12
+request id=315 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=315 first=18 elapsed_us=23 bytes=241920000 entries=7 evictions=12
+decode page=20 elapsed_us=50040 inserted=true bytes=241920000 entries=7 evictions=13
+frame id=315 first=18 elapsed_us=53207
+request id=316 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=316 first=19 elapsed_us=22 bytes=241920000 entries=7 evictions=13
+decode page=21 elapsed_us=49910 inserted=true bytes=241920000 entries=7 evictions=14
+frame id=316 first=19 elapsed_us=52705
+request id=317 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=317 first=20 elapsed_us=25 bytes=241920000 entries=7 evictions=14
+frame id=317 first=20 elapsed_us=35494
+decode page=22 elapsed_us=50163 inserted=true bytes=241920000 entries=7 evictions=15
+request id=318 first=21 count=1 hit=true bytes=241920000
+Displayed pages: [21]
+ready id=318 first=21 elapsed_us=23 bytes=241920000 entries=7 evictions=15
+frame id=318 first=21 elapsed_us=49171
+phase reverse
+decode page=23 elapsed_us=51692 inserted=true bytes=241920000 entries=7 evictions=16
+request id=319 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=319 first=20 elapsed_us=22 bytes=241920000 entries=7 evictions=16
+frame id=319 first=20 elapsed_us=2082
+request id=320 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=320 first=19 elapsed_us=21 bytes=241920000 entries=7 evictions=16
+frame id=320 first=19 elapsed_us=50265
+request id=321 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=321 first=18 elapsed_us=26 bytes=241920000 entries=7 evictions=16
+decode page=16 elapsed_us=49628 inserted=true bytes=241920000 entries=7 evictions=17
+frame id=321 first=18 elapsed_us=52564
+request id=322 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=322 first=17 elapsed_us=33 bytes=241920000 entries=7 evictions=17
+decode page=15 elapsed_us=49182 inserted=true bytes=241920000 entries=7 evictions=18
+frame id=322 first=17 elapsed_us=52263
+request id=323 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=323 first=16 elapsed_us=25 bytes=241920000 entries=7 evictions=18
+frame id=323 first=16 elapsed_us=38156
+decode page=14 elapsed_us=49388 inserted=true bytes=241920000 entries=7 evictions=19
+request id=324 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=324 first=15 elapsed_us=27 bytes=241920000 entries=7 evictions=19
+frame id=324 first=15 elapsed_us=49092
+decode page=13 elapsed_us=49700 inserted=true bytes=241920000 entries=7 evictions=20
+request id=325 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=325 first=14 elapsed_us=26 bytes=241920000 entries=7 evictions=20
+frame id=325 first=14 elapsed_us=48725
+decode page=12 elapsed_us=50746 inserted=true bytes=241920000 entries=7 evictions=21
+request id=326 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=326 first=13 elapsed_us=21 bytes=241920000 entries=7 evictions=21
+frame id=326 first=13 elapsed_us=35430
+phase burst
+request id=327 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=327 first=14 elapsed_us=19 bytes=241920000 entries=7 evictions=21
+request id=328 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=328 first=15 elapsed_us=19 bytes=241920000 entries=7 evictions=21
+request id=329 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=329 first=16 elapsed_us=17 bytes=241920000 entries=7 evictions=21
+discard page=11 reason=obsolete
+request id=330 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=330 first=17 elapsed_us=17 bytes=241920000 entries=7 evictions=21
+request id=331 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=331 first=18 elapsed_us=17 bytes=241920000 entries=7 evictions=21
+request id=332 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=50577 inserted=true bytes=241920000 entries=7 evictions=22
+Displayed pages: [19]
+ready id=332 first=19 elapsed_us=3507 bytes=241920000 entries=7 evictions=22
+request id=333 first=20 count=1 hit=false bytes=241920000
+request id=334 first=21 count=1 hit=false bytes=241920000
+request id=335 first=22 count=1 hit=false bytes=241920000
+request id=336 first=23 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+request id=337 first=24 count=1 hit=false bytes=241920000
+request id=338 first=25 count=1 hit=false bytes=241920000
+discard page=23 reason=obsolete
+decode page=25 elapsed_us=48891 inserted=true bytes=241920000 entries=7 evictions=23
+Displayed pages: [25]
+ready id=338 first=25 elapsed_us=91105 bytes=241920000 entries=7 evictions=23
+frame id=338 first=25 elapsed_us=137910
+decode page=26 elapsed_us=50016 inserted=true bytes=241920000 entries=7 evictions=24
+burst_complete first=25
+trial end=8
+trial begin=9 prefetch=false
+request id=340 first=1 count=1 hit=false bytes=0
+discard page=24 reason=book_changed
+decode page=1 elapsed_us=48126 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=340 first=1 elapsed_us=74476 bytes=34560000 entries=1 evictions=0
+frame id=340 first=1 elapsed_us=109776
+phase forward
+request id=341 first=2 count=1 hit=false bytes=34560000
+decode page=2 elapsed_us=47282 inserted=true bytes=69120000 entries=2 evictions=0
+Displayed pages: [2]
+ready id=341 first=2 elapsed_us=47348 bytes=69120000 entries=2 evictions=0
+frame id=341 first=2 elapsed_us=79486
+request id=342 first=3 count=1 hit=false bytes=69120000
+decode page=3 elapsed_us=47506 inserted=true bytes=103680000 entries=3 evictions=0
+Displayed pages: [3]
+ready id=342 first=3 elapsed_us=47586 bytes=103680000 entries=3 evictions=0
+frame id=342 first=3 elapsed_us=88976
+request id=343 first=4 count=1 hit=false bytes=103680000
+decode page=4 elapsed_us=48649 inserted=true bytes=138240000 entries=4 evictions=0
+Displayed pages: [4]
+ready id=343 first=4 elapsed_us=48728 bytes=138240000 entries=4 evictions=0
+frame id=343 first=4 elapsed_us=80544
+request id=344 first=5 count=1 hit=false bytes=138240000
+decode page=5 elapsed_us=48328 inserted=true bytes=172800000 entries=5 evictions=0
+Displayed pages: [5]
+ready id=344 first=5 elapsed_us=48408 bytes=172800000 entries=5 evictions=0
+frame id=344 first=5 elapsed_us=81419
+request id=345 first=6 count=1 hit=false bytes=172800000
+decode page=6 elapsed_us=49067 inserted=true bytes=207360000 entries=6 evictions=0
+Displayed pages: [6]
+ready id=345 first=6 elapsed_us=49465 bytes=207360000 entries=6 evictions=0
+frame id=345 first=6 elapsed_us=89894
+request id=346 first=7 count=1 hit=false bytes=207360000
+decode page=7 elapsed_us=49947 inserted=true bytes=241920000 entries=7 evictions=0
+Displayed pages: [7]
+ready id=346 first=7 elapsed_us=50038 bytes=241920000 entries=7 evictions=0
+frame id=346 first=7 elapsed_us=85043
+request id=347 first=8 count=1 hit=false bytes=241920000
+decode page=8 elapsed_us=49636 inserted=true bytes=241920000 entries=7 evictions=1
+Displayed pages: [8]
+ready id=347 first=8 elapsed_us=52717 bytes=241920000 entries=7 evictions=1
+frame id=347 first=8 elapsed_us=99986
+request id=348 first=9 count=1 hit=false bytes=241920000
+decode page=9 elapsed_us=47242 inserted=true bytes=241920000 entries=7 evictions=2
+Displayed pages: [9]
+ready id=348 first=9 elapsed_us=50051 bytes=241920000 entries=7 evictions=2
+frame id=348 first=9 elapsed_us=82282
+request id=349 first=10 count=1 hit=false bytes=241920000
+decode page=10 elapsed_us=49697 inserted=true bytes=241920000 entries=7 evictions=3
+Displayed pages: [10]
+ready id=349 first=10 elapsed_us=52808 bytes=241920000 entries=7 evictions=3
+frame id=349 first=10 elapsed_us=99970
+request id=350 first=11 count=1 hit=false bytes=241920000
+decode page=11 elapsed_us=48012 inserted=true bytes=241920000 entries=7 evictions=4
+Displayed pages: [11]
+ready id=350 first=11 elapsed_us=51271 bytes=241920000 entries=7 evictions=4
+frame id=350 first=11 elapsed_us=83314
+request id=351 first=12 count=1 hit=false bytes=241920000
+decode page=12 elapsed_us=47344 inserted=true bytes=241920000 entries=7 evictions=5
+Displayed pages: [12]
+ready id=351 first=12 elapsed_us=50691 bytes=241920000 entries=7 evictions=5
+frame id=351 first=12 elapsed_us=83170
+request id=352 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48203 inserted=true bytes=241920000 entries=7 evictions=6
+Displayed pages: [13]
+ready id=352 first=13 elapsed_us=50951 bytes=241920000 entries=7 evictions=6
+frame id=352 first=13 elapsed_us=82907
+request id=353 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=47499 inserted=true bytes=241920000 entries=7 evictions=7
+Displayed pages: [14]
+ready id=353 first=14 elapsed_us=51093 bytes=241920000 entries=7 evictions=7
+frame id=353 first=14 elapsed_us=83074
+request id=354 first=15 count=1 hit=false bytes=241920000
+decode page=15 elapsed_us=47091 inserted=true bytes=241920000 entries=7 evictions=8
+Displayed pages: [15]
+ready id=354 first=15 elapsed_us=51138 bytes=241920000 entries=7 evictions=8
+frame id=354 first=15 elapsed_us=83619
+request id=355 first=16 count=1 hit=false bytes=241920000
+decode page=16 elapsed_us=47589 inserted=true bytes=241920000 entries=7 evictions=9
+Displayed pages: [16]
+ready id=355 first=16 elapsed_us=50756 bytes=241920000 entries=7 evictions=9
+frame id=355 first=16 elapsed_us=82519
+request id=356 first=17 count=1 hit=false bytes=241920000
+decode page=17 elapsed_us=48495 inserted=true bytes=241920000 entries=7 evictions=10
+Displayed pages: [17]
+ready id=356 first=17 elapsed_us=51503 bytes=241920000 entries=7 evictions=10
+frame id=356 first=17 elapsed_us=85901
+request id=357 first=18 count=1 hit=false bytes=241920000
+decode page=18 elapsed_us=48556 inserted=true bytes=241920000 entries=7 evictions=11
+Displayed pages: [18]
+ready id=357 first=18 elapsed_us=51359 bytes=241920000 entries=7 evictions=11
+frame id=357 first=18 elapsed_us=96885
+request id=358 first=19 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=47739 inserted=true bytes=241920000 entries=7 evictions=12
+Displayed pages: [19]
+ready id=358 first=19 elapsed_us=52020 bytes=241920000 entries=7 evictions=12
+frame id=358 first=19 elapsed_us=84705
+request id=359 first=20 count=1 hit=false bytes=241920000
+decode page=20 elapsed_us=48278 inserted=true bytes=241920000 entries=7 evictions=13
+Displayed pages: [20]
+ready id=359 first=20 elapsed_us=51703 bytes=241920000 entries=7 evictions=13
+frame id=359 first=20 elapsed_us=97814
+request id=360 first=21 count=1 hit=false bytes=241920000
+decode page=21 elapsed_us=47751 inserted=true bytes=241920000 entries=7 evictions=14
+Displayed pages: [21]
+ready id=360 first=21 elapsed_us=50818 bytes=241920000 entries=7 evictions=14
+frame id=360 first=21 elapsed_us=82189
+phase reverse
+request id=361 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=361 first=20 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+frame id=361 first=20 elapsed_us=18406
+request id=362 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=362 first=19 elapsed_us=21 bytes=241920000 entries=7 evictions=14
+frame id=362 first=19 elapsed_us=48790
+request id=363 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=363 first=18 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=363 first=18 elapsed_us=50385
+request id=364 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=364 first=17 elapsed_us=35 bytes=241920000 entries=7 evictions=14
+frame id=364 first=17 elapsed_us=52373
+request id=365 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=365 first=16 elapsed_us=24 bytes=241920000 entries=7 evictions=14
+frame id=365 first=16 elapsed_us=52622
+request id=366 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=366 first=15 elapsed_us=25 bytes=241920000 entries=7 evictions=14
+frame id=366 first=15 elapsed_us=48847
+request id=367 first=14 count=1 hit=false bytes=241920000
+decode page=14 elapsed_us=49358 inserted=true bytes=241920000 entries=7 evictions=15
+Displayed pages: [14]
+ready id=367 first=14 elapsed_us=52101 bytes=241920000 entries=7 evictions=15
+frame id=367 first=14 elapsed_us=83924
+request id=368 first=13 count=1 hit=false bytes=241920000
+decode page=13 elapsed_us=48165 inserted=true bytes=241920000 entries=7 evictions=16
+Displayed pages: [13]
+ready id=368 first=13 elapsed_us=52285 bytes=241920000 entries=7 evictions=16
+frame id=368 first=13 elapsed_us=84437
+phase burst
+request id=369 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=369 first=14 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=370 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=370 first=15 elapsed_us=24 bytes=241920000 entries=7 evictions=16
+request id=371 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=371 first=16 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=372 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=372 first=17 elapsed_us=19 bytes=241920000 entries=7 evictions=16
+request id=373 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=373 first=18 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=374 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=374 first=19 elapsed_us=17 bytes=241920000 entries=7 evictions=16
+request id=375 first=20 count=1 hit=false bytes=241920000
+request id=376 first=21 count=1 hit=false bytes=241920000
+request id=377 first=22 count=1 hit=false bytes=241920000
+request id=378 first=23 count=1 hit=false bytes=241920000
+request id=379 first=24 count=1 hit=false bytes=241920000
+request id=380 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=47439 inserted=true bytes=241920000 entries=7 evictions=17
+Displayed pages: [25]
+ready id=380 first=25 elapsed_us=73891 bytes=241920000 entries=7 evictions=17
+frame id=380 first=25 elapsed_us=108442
+burst_complete first=25
+trial end=9
+trial begin=10 prefetch=true
+request id=382 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=47035 inserted=true bytes=34560000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=382 first=1 elapsed_us=47105 bytes=34560000 entries=1 evictions=0
+frame id=382 first=1 elapsed_us=92099
+phase forward
+decode page=2 elapsed_us=53252 inserted=true bytes=69120000 entries=2 evictions=0
+decode page=3 elapsed_us=48967 inserted=true bytes=103680000 entries=3 evictions=0
+request id=383 first=2 count=1 hit=true bytes=103680000
+Displayed pages: [2]
+ready id=383 first=2 elapsed_us=31 bytes=103680000 entries=3 evictions=0
+decode page=4 elapsed_us=51618 inserted=true bytes=138240000 entries=4 evictions=0
+frame id=383 first=2 elapsed_us=52075
+request id=384 first=3 count=1 hit=true bytes=138240000
+Displayed pages: [3]
+ready id=384 first=3 elapsed_us=29 bytes=138240000 entries=4 evictions=0
+frame id=384 first=3 elapsed_us=47251
+decode page=5 elapsed_us=50524 inserted=true bytes=172800000 entries=5 evictions=0
+request id=385 first=4 count=1 hit=true bytes=172800000
+Displayed pages: [4]
+ready id=385 first=4 elapsed_us=22 bytes=172800000 entries=5 evictions=0
+frame id=385 first=4 elapsed_us=49843
+decode page=6 elapsed_us=50022 inserted=true bytes=207360000 entries=6 evictions=0
+request id=386 first=5 count=1 hit=true bytes=207360000
+Displayed pages: [5]
+ready id=386 first=5 elapsed_us=25 bytes=207360000 entries=6 evictions=0
+frame id=386 first=5 elapsed_us=35946
+decode page=7 elapsed_us=50313 inserted=true bytes=241920000 entries=7 evictions=0
+request id=387 first=6 count=1 hit=true bytes=241920000
+Displayed pages: [6]
+ready id=387 first=6 elapsed_us=22 bytes=241920000 entries=7 evictions=0
+frame id=387 first=6 elapsed_us=49534
+decode page=8 elapsed_us=53174 inserted=true bytes=241920000 entries=7 evictions=1
+request id=388 first=7 count=1 hit=true bytes=241920000
+Displayed pages: [7]
+ready id=388 first=7 elapsed_us=23 bytes=241920000 entries=7 evictions=1
+frame id=388 first=7 elapsed_us=46466
+decode page=9 elapsed_us=49556 inserted=true bytes=241920000 entries=7 evictions=2
+request id=389 first=8 count=1 hit=true bytes=241920000
+Displayed pages: [8]
+ready id=389 first=8 elapsed_us=24 bytes=241920000 entries=7 evictions=2
+decode page=10 elapsed_us=49541 inserted=true bytes=241920000 entries=7 evictions=3
+frame id=389 first=8 elapsed_us=52463
+request id=390 first=9 count=1 hit=true bytes=241920000
+Displayed pages: [9]
+ready id=390 first=9 elapsed_us=21 bytes=241920000 entries=7 evictions=3
+decode page=11 elapsed_us=49129 inserted=true bytes=241920000 entries=7 evictions=4
+frame id=390 first=9 elapsed_us=53338
+request id=391 first=10 count=1 hit=true bytes=241920000
+Displayed pages: [10]
+ready id=391 first=10 elapsed_us=22 bytes=241920000 entries=7 evictions=4
+decode page=12 elapsed_us=48997 inserted=true bytes=241920000 entries=7 evictions=5
+frame id=391 first=10 elapsed_us=53115
+request id=392 first=11 count=1 hit=true bytes=241920000
+Displayed pages: [11]
+ready id=392 first=11 elapsed_us=22 bytes=241920000 entries=7 evictions=5
+frame id=392 first=11 elapsed_us=49003
+decode page=13 elapsed_us=50932 inserted=true bytes=241920000 entries=7 evictions=6
+request id=393 first=12 count=1 hit=true bytes=241920000
+Displayed pages: [12]
+ready id=393 first=12 elapsed_us=26 bytes=241920000 entries=7 evictions=6
+frame id=393 first=12 elapsed_us=48418
+decode page=14 elapsed_us=52465 inserted=true bytes=241920000 entries=7 evictions=7
+request id=394 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=394 first=13 elapsed_us=25 bytes=241920000 entries=7 evictions=7
+decode page=15 elapsed_us=49870 inserted=true bytes=241920000 entries=7 evictions=8
+frame id=394 first=13 elapsed_us=53087
+request id=395 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=395 first=14 elapsed_us=24 bytes=241920000 entries=7 evictions=8
+decode page=16 elapsed_us=50784 inserted=true bytes=241920000 entries=7 evictions=9
+frame id=395 first=14 elapsed_us=53964
+request id=396 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=396 first=15 elapsed_us=26 bytes=241920000 entries=7 evictions=9
+frame id=396 first=15 elapsed_us=50174
+decode page=17 elapsed_us=51866 inserted=true bytes=241920000 entries=7 evictions=10
+request id=397 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=397 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=10
+frame id=397 first=16 elapsed_us=48290
+decode page=18 elapsed_us=49715 inserted=true bytes=241920000 entries=7 evictions=11
+request id=398 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=398 first=17 elapsed_us=25 bytes=241920000 entries=7 evictions=11
+decode page=19 elapsed_us=51257 inserted=true bytes=241920000 entries=7 evictions=12
+frame id=398 first=17 elapsed_us=55150
+request id=399 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=399 first=18 elapsed_us=22 bytes=241920000 entries=7 evictions=12
+frame id=399 first=18 elapsed_us=49308
+decode page=20 elapsed_us=50564 inserted=true bytes=241920000 entries=7 evictions=13
+request id=400 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=400 first=19 elapsed_us=23 bytes=241920000 entries=7 evictions=13
+frame id=400 first=19 elapsed_us=48249
+decode page=21 elapsed_us=50646 inserted=true bytes=241920000 entries=7 evictions=14
+request id=401 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=401 first=20 elapsed_us=23 bytes=241920000 entries=7 evictions=14
+decode page=22 elapsed_us=50195 inserted=true bytes=241920000 entries=7 evictions=15
+frame id=401 first=20 elapsed_us=54366
+request id=402 first=21 count=1 hit=true bytes=241920000
+Displayed pages: [21]
+ready id=402 first=21 elapsed_us=22 bytes=241920000 entries=7 evictions=15
+frame id=402 first=21 elapsed_us=50533
+decode page=23 elapsed_us=51015 inserted=true bytes=241920000 entries=7 evictions=16
+phase reverse
+request id=403 first=20 count=1 hit=true bytes=241920000
+Displayed pages: [20]
+ready id=403 first=20 elapsed_us=23 bytes=241920000 entries=7 evictions=16
+frame id=403 first=20 elapsed_us=16005
+request id=404 first=19 count=1 hit=true bytes=241920000
+Displayed pages: [19]
+ready id=404 first=19 elapsed_us=22 bytes=241920000 entries=7 evictions=16
+frame id=404 first=19 elapsed_us=49094
+request id=405 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=405 first=18 elapsed_us=27 bytes=241920000 entries=7 evictions=16
+frame id=405 first=18 elapsed_us=51026
+decode page=16 elapsed_us=52265 inserted=true bytes=241920000 entries=7 evictions=17
+request id=406 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=406 first=17 elapsed_us=49 bytes=241920000 entries=7 evictions=17
+decode page=15 elapsed_us=48676 inserted=true bytes=241920000 entries=7 evictions=18
+frame id=406 first=17 elapsed_us=52877
+request id=407 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=407 first=16 elapsed_us=22 bytes=241920000 entries=7 evictions=18
+frame id=407 first=16 elapsed_us=48867
+decode page=14 elapsed_us=50361 inserted=true bytes=241920000 entries=7 evictions=19
+request id=408 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=408 first=15 elapsed_us=22 bytes=241920000 entries=7 evictions=19
+decode page=13 elapsed_us=49297 inserted=true bytes=241920000 entries=7 evictions=20
+frame id=408 first=15 elapsed_us=52376
+request id=409 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=409 first=14 elapsed_us=26 bytes=241920000 entries=7 evictions=20
+frame id=409 first=14 elapsed_us=37389
+decode page=12 elapsed_us=49171 inserted=true bytes=241920000 entries=7 evictions=21
+request id=410 first=13 count=1 hit=true bytes=241920000
+Displayed pages: [13]
+ready id=410 first=13 elapsed_us=23 bytes=241920000 entries=7 evictions=21
+frame id=410 first=13 elapsed_us=48237
+phase burst
+request id=411 first=14 count=1 hit=true bytes=241920000
+Displayed pages: [14]
+ready id=411 first=14 elapsed_us=19 bytes=241920000 entries=7 evictions=21
+discard page=11 reason=obsolete
+request id=412 first=15 count=1 hit=true bytes=241920000
+Displayed pages: [15]
+ready id=412 first=15 elapsed_us=16 bytes=241920000 entries=7 evictions=21
+request id=413 first=16 count=1 hit=true bytes=241920000
+Displayed pages: [16]
+ready id=413 first=16 elapsed_us=21 bytes=241920000 entries=7 evictions=21
+request id=414 first=17 count=1 hit=true bytes=241920000
+Displayed pages: [17]
+ready id=414 first=17 elapsed_us=16 bytes=241920000 entries=7 evictions=21
+request id=415 first=18 count=1 hit=true bytes=241920000
+Displayed pages: [18]
+ready id=415 first=18 elapsed_us=24 bytes=241920000 entries=7 evictions=21
+request id=416 first=19 count=1 hit=false bytes=241920000
+request id=417 first=20 count=1 hit=false bytes=241920000
+decode page=19 elapsed_us=49283 inserted=true bytes=241920000 entries=7 evictions=22
+request id=418 first=21 count=1 hit=false bytes=241920000
+request id=419 first=22 count=1 hit=false bytes=241920000
+request id=420 first=23 count=1 hit=false bytes=241920000
+request id=421 first=24 count=1 hit=false bytes=241920000
+request id=422 first=25 count=1 hit=false bytes=241920000
+discard page=20 reason=obsolete
+decode page=25 elapsed_us=50200 inserted=true bytes=241920000 entries=7 evictions=23
+Displayed pages: [25]
+ready id=422 first=25 elapsed_us=81877 bytes=241920000 entries=7 evictions=23
+frame id=422 first=25 elapsed_us=129350
+burst_complete first=25
+trial end=10
+phase switch
+request id=423 first=26 count=1 hit=false bytes=241920000
+discard page=26 reason=book_changed
+request id=425 first=1 count=1 hit=false bytes=0
+decode page=1 elapsed_us=4456 inserted=true bytes=8640000 entries=1 evictions=0
+Displayed pages: [1]
+ready id=425 first=1 elapsed_us=4516 bytes=8640000 entries=1 evictions=0
+decode page=2 elapsed_us=4233 inserted=true bytes=17280000 entries=2 evictions=0
+decode page=3 elapsed_us=4004 inserted=true bytes=25920000 entries=3 evictions=0
+frame id=425 first=1 elapsed_us=36612
+switch_complete first=1 entries=3
+exercise_complete

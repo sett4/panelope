@@ -1,0 +1,51 @@
+gpu device=AMD Radeon RX 6600 XT (radeonsi, navi23, ACO, DRM 3.64, 7.3.0-15-generic) software=false driver=
+[03:55:16.723286] wp_fractional_scale_v1#27.preferred_scale(120)
+request id=2 first=1 count=1 hit=false bytes=0 edge=1024
+[03:55:16.723521] xdg_toplevel#26.configure(0, 0, array[0])
+[03:55:16.737643] xdg_toplevel#26.configure(1080, 780, array[4])
+Displayed pages: [1]
+frame id=2 first=1 elapsed_us=94883
+[03:55:17.937453] wl_keyboard#38.key(1, 18696031, 87, 1)
+[03:55:17.938161]  -> xdg_toplevel#26.set_fullscreen(nil)
+[03:55:17.938196] wl_keyboard#38.key(2, 18696031, 87, 0)
+[03:55:17.939473] xdg_toplevel#26.configure(2560, 1800, array[8])
+request id=3 first=1 count=1 hit=false bytes=8392704 edge=2560
+Displayed pages: [1]
+frame id=3 first=1 elapsed_us=65429
+[03:55:19.040346] wl_keyboard#38.key(3, 18697134, 1, 1)
+[03:55:19.040448]  -> xdg_toplevel#26.unset_fullscreen()
+[03:55:19.042243] xdg_toplevel#26.configure(1080, 780, array[4])
+[03:55:19.042254] wl_keyboard#38.key(4, 18697136, 1, 0)
+request id=4 first=1 count=1 hit=true bytes=60831744 edge=1024
+Displayed pages: [1]
+frame id=4 first=1 elapsed_us=868
+[03:55:20.052500] wp_fractional_scale_v1#27.preferred_scale(150)
+request id=5 first=1 count=1 hit=false bytes=60831744 edge=1536
+Displayed pages: [1]
+frame id=5 first=1 elapsed_us=38349
+[03:55:21.153653] wl_keyboard#38.key(5, 18699247, 87, 1)
+[03:55:21.153714]  -> xdg_toplevel#26.set_fullscreen(nil)
+[03:55:21.154885] xdg_toplevel#26.configure(2048, 1440, array[8])
+[03:55:21.154892] wl_keyboard#38.key(6, 18699248, 87, 0)
+request id=6 first=1 count=1 hit=true bytes=79706112 edge=2560
+Displayed pages: [1]
+frame id=6 first=1 elapsed_us=848
+[03:55:22.156054] wl_keyboard#38.key(7, 18700249, 1, 1)
+[03:55:22.156115]  -> xdg_toplevel#26.unset_fullscreen()
+[03:55:22.157657] xdg_toplevel#26.configure(1080, 780, array[4])
+[03:55:22.160312] wl_keyboard#38.key(8, 18700251, 1, 0)
+request id=7 first=1 count=1 hit=true bytes=79706112 edge=1536
+Displayed pages: [1]
+frame id=7 first=1 elapsed_us=1134
+[03:55:23.171477] wp_fractional_scale_v1#27.preferred_scale(240)
+request id=8 first=1 count=1 hit=false bytes=79706112 edge=2048
+Displayed pages: [1]
+frame id=8 first=1 elapsed_us=41769
+[03:55:24.272559] wl_keyboard#38.key(9, 18702366, 87, 1)
+[03:55:24.272662]  -> xdg_toplevel#26.set_fullscreen(nil)
+[03:55:24.274246] xdg_toplevel#26.configure(1280, 900, array[8])
+[03:55:24.274256] wl_keyboard#38.key(10, 18702368, 87, 0)
+[03:55:25.275351] wl_keyboard#38.key(11, 18703369, 1, 1)
+[03:55:25.275420]  -> xdg_toplevel#26.unset_fullscreen()
+[03:55:25.276625] xdg_toplevel#26.configure(1080, 780, array[4])
+[03:55:25.276635] wl_keyboard#38.key(12, 18703370, 1, 0)

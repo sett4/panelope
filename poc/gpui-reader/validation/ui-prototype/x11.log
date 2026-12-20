@@ -1,0 +1,81 @@
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+gpu device=llvmpipe (LLVM 22.1.8, 256 bits) software=true driver=llvmpipe
+tree_scan_start path=/example/library
+tree_scan_done count=2 path=/example/library
+request id=2 first=1 count=1 hit=false bytes=0 edge=0
+decode page=1 elapsed_us=4627 inserted=true bytes=3110400 entries=1 evictions=0 edge=0 width=720 height=1080
+Displayed pages: [1]
+ready id=2 first=1 elapsed_us=4805 bytes=3110400 entries=1 evictions=0 edge=0
+decode page=2 elapsed_us=5075 inserted=true bytes=6220800 entries=2 evictions=0 edge=0 width=720 height=1080
+decode page=3 elapsed_us=4447 inserted=true bytes=9331200 entries=3 evictions=0 edge=0 width=720 height=1080
+ui_viewport width=827 height=740
+frame id=2 first=1 elapsed_us=66856
+request id=3 first=1 count=1 hit=true bytes=9331200 edge=0
+Displayed pages: [1]
+ready id=3 first=1 elapsed_us=83 bytes=9331200 entries=3 evictions=0 edge=0
+decode page=4 elapsed_us=4420 inserted=true bytes=12441600 entries=4 evictions=0 edge=0 width=720 height=1080
+decode page=5 elapsed_us=4382 inserted=true bytes=15552000 entries=5 evictions=0 edge=0 width=720 height=1080
+frame id=3 first=1 elapsed_us=20276
+request id=4 first=2 count=2 hit=true bytes=15552000 edge=0
+Displayed pages: [2, 3]
+ready id=4 first=2 elapsed_us=107 bytes=15552000 entries=5 evictions=0 edge=0
+frame id=4 first=2 elapsed_us=4215
+decode page=6 elapsed_us=5107 inserted=true bytes=18662400 entries=6 evictions=0 edge=0 width=720 height=1080
+decode page=7 elapsed_us=5772 inserted=true bytes=21772800 entries=7 evictions=0 edge=0 width=720 height=1080
+ui_viewport width=1072 height=740
+ui_viewport width=827 height=740
+ui_viewport width=825 height=740
+ui_viewport width=815 height=740
+ui_viewport width=805 height=740
+ui_viewport width=795 height=740
+ui_viewport width=785 height=740
+ui_viewport width=775 height=740
+ui_viewport width=765 height=740
+ui_viewport width=755 height=740
+ui_viewport width=745 height=740
+ui_viewport width=735 height=740
+ui_viewport width=725 height=740
+thumb_range epoch=1 pages=0..10
+thumb_start epoch=1 page=2
+thumb_ready epoch=1 page=2 elapsed_us=6003 width=85 height=128 entries=1 bytes=43520
+thumb_start epoch=1 page=1
+thumb_ready epoch=1 page=1 elapsed_us=4924 width=85 height=128 entries=2 bytes=87040
+thumb_start epoch=1 page=3
+thumb_ready epoch=1 page=3 elapsed_us=4803 width=85 height=128 entries=3 bytes=130560
+thumb_start epoch=1 page=4
+thumb_ready epoch=1 page=4 elapsed_us=5347 width=85 height=128 entries=4 bytes=174080
+thumb_start epoch=1 page=5
+thumb_ready epoch=1 page=5 elapsed_us=5305 width=85 height=128 entries=5 bytes=217600
+thumb_start epoch=1 page=6
+thumb_ready epoch=1 page=6 elapsed_us=4852 width=85 height=128 entries=6 bytes=261120
+thumb_start epoch=1 page=7
+thumb_ready epoch=1 page=7 elapsed_us=4973 width=85 height=128 entries=7 bytes=304640
+thumb_start epoch=1 page=8
+thumb_ready epoch=1 page=8 elapsed_us=6185 width=85 height=128 entries=8 bytes=348160
+thumb_start epoch=1 page=9
+thumb_ready epoch=1 page=9 elapsed_us=4388 width=85 height=128 entries=9 bytes=391680
+thumb_start epoch=1 page=10
+thumb_ready epoch=1 page=10 elapsed_us=5187 width=85 height=128 entries=10 bytes=435200
+request id=6 first=1 count=1 hit=false bytes=0 edge=0
+decode page=1 elapsed_us=4636 inserted=true bytes=3110400 entries=1 evictions=0 edge=0 width=720 height=1080
+Displayed pages: [1]
+ready id=6 first=1 elapsed_us=4841 bytes=3110400 entries=1 evictions=0 edge=0
+decode page=2 elapsed_us=5315 inserted=true bytes=6220800 entries=2 evictions=0 edge=0 width=720 height=1080
+decode page=3 elapsed_us=2456 inserted=true bytes=9331200 entries=3 evictions=0 edge=0 width=720 height=1080
+decode page=4 elapsed_us=3929 inserted=true bytes=12441600 entries=4 evictions=0 edge=0 width=720 height=1080
+decode page=5 elapsed_us=5853 inserted=true bytes=15552000 entries=5 evictions=0 edge=0 width=720 height=1080
+frame id=6 first=1 elapsed_us=33545
+request id=7 first=6 count=2 hit=false bytes=15552000 edge=0
+decode page=6 elapsed_us=2948 inserted=true bytes=18662400 entries=6 evictions=0 edge=0 width=720 height=1080
+decode page=7 elapsed_us=3405 inserted=true bytes=21772800 entries=7 evictions=0 edge=0 width=720 height=1080
+Displayed pages: [6, 7]
+ready id=7 first=6 elapsed_us=6625 bytes=21772800 entries=7 evictions=0 edge=0
+decode page=8 elapsed_us=4762 inserted=true bytes=24883200 entries=8 evictions=0 edge=0 width=720 height=1080
+decode page=9 elapsed_us=2910 inserted=true bytes=27993600 entries=9 evictions=0 edge=0 width=720 height=1080
+decode page=10 elapsed_us=3945 inserted=true bytes=31104000 entries=10 evictions=0 edge=0 width=720 height=1080
+frame id=7 first=6 elapsed_us=30153
+decode page=11 elapsed_us=4076 inserted=true bytes=34214400 entries=11 evictions=0 edge=0 width=720 height=1080
+ui_viewport width=1440 height=1000
+ui_viewport width=1440 height=920
+ui_viewport width=725 height=740

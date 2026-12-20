@@ -1,0 +1,31 @@
+358:gpu device=AMD Radeon RX 6600 XT (radeonsi, navi23, ACO, DRM 3.64, 7.3.0-15-generic) software=false driver=
+531:[03:59:51.441505] wl_data_device#20.data_offer(new id wl_data_offer#4278190080)
+532:[03:59:51.441518] wl_data_offer#4278190080.offer("application/x-gtk-local-dnd")
+533:[03:59:51.441522] wl_data_offer#4278190080.offer("text/plain;charset=utf-8")
+534:[03:59:51.441525] wl_data_offer#4278190080.offer("text/uri-list")
+537:[03:59:51.441533] wl_data_device#20.enter(18, wl_surface#24, 975.00000000, 290.50000000, wl_data_offer#4278190080)
+540:[03:59:51.441570]  -> wl_data_offer#4278190080.receive("text/uri-list", fd 33)
+616:[03:59:52.666649] wl_data_device#20.drop()
+620:[03:59:52.666680]  -> wl_data_offer#4278190080.finish()
+622:external_drop path=/tmp/jane-view-shelf-fixture/Library/01 Manga/Volume 2.cbz count=1
+635:Displayed pages: [1]
+675:[03:59:54.691245] wl_data_device#20.data_offer(new id wl_data_offer#4278190080)
+676:[03:59:54.691261] wl_data_offer#4278190080.offer("application/x-gtk-local-dnd")
+677:[03:59:54.691266] wl_data_offer#4278190080.offer("text/plain;charset=utf-8")
+678:[03:59:54.691269] wl_data_offer#4278190080.offer("text/uri-list")
+681:[03:59:54.691278] wl_data_device#20.enter(27, wl_surface#24, 975.00000000, 316.50000000, wl_data_offer#4278190080)
+684:[03:59:54.691320]  -> wl_data_offer#4278190080.receive("text/uri-list", fd 33)
+752:[03:59:55.915516] wl_data_device#20.drop()
+756:[03:59:55.915556]  -> wl_data_offer#4278190080.finish()
+758:external_drop path=/tmp/jane-view-shelf-fixture/Library/01 Manga/Volume 10.pdf count=1
+772:Displayed pages: [1]
+799:[03:59:57.939895] wl_data_device#20.data_offer(new id wl_data_offer#4278190080)
+800:[03:59:57.939909] wl_data_offer#4278190080.offer("application/x-gtk-local-dnd")
+801:[03:59:57.939914] wl_data_offer#4278190080.offer("text/plain;charset=utf-8")
+802:[03:59:57.939917] wl_data_offer#4278190080.offer("text/uri-list")
+805:[03:59:57.939925] wl_data_device#20.enter(36, wl_surface#24, 975.00000000, 264.50000000, wl_data_offer#4278190080)
+809:[03:59:57.939993]  -> wl_data_offer#4278190080.receive("text/uri-list", fd 34)
+877:[03:59:59.195583] wl_data_device#20.drop()
+881:[03:59:59.195614]  -> wl_data_offer#4278190080.finish()
+883:external_drop path=/tmp/jane-view-shelf-fixture/Library/01 Manga/Images count=1
+894:Displayed pages: [1]

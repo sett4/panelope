@@ -1,0 +1,5 @@
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+prepare /tmp/jane-view-shelf-fixture/Library/01 Manga/Volume 2.cbz
+prepare /tmp/jane-view-shelf-fixture/Library/01 Manga/Volume 10.pdf
+prepare /tmp/jane-view-shelf-fixture/Library/01 Manga/Images

@@ -8,22 +8,24 @@ Panelope（パネロペ）は Ubuntu 向けの軽快な漫画リーダー。名�
 
 | 資料 | 用途 |
 | --- | --- |
-| [requirements.md](requirements.md) | 機能要件、優先順位、操作仕様 |
-| [ui-design.md](ui-design.md) | UI デザイン方針とレイアウトの検討 |
-| [architecture.md](architecture.md) | 技術選定、モジュール構成、ドメインモデル、並行処理、永続化 |
+| [requirements.md](requirements.ja.md) | 機能要件、優先順位、操作仕様 |
+| [ui-design.md](ui-design.ja.md) | UI デザイン方針とレイアウトの検討 |
+| [architecture.md](architecture.ja.md) | 技術選定、モジュール構成、ドメインモデル、並行処理、永続化 |
 | [i18n.ja.md](i18n.ja.md) | 多言語化、ロケール、翻訳リソース、検証方針 |
-| [implementation-plan.md](implementation-plan.md) | 技術検証、実装順序、受け入れ条件、テスト計画 |
+| [implementation-plan.md](implementation-plan.ja.md) | 技術検証、実装順序、受け入れ条件、テスト計画 |
 
 ## 技術検証
 
-[GPUI 漫画リーダー PoC](../../poc/gpui-reader/README.md) で、Ubuntu 上の基本操作を検証した。[先読み・画像キャッシュの追加検証](../../poc/gpui-reader/validation/README.md) では実機 GPU でページ送りとメモリ使用量を確認した。[PDFの技術検証](../../poc/gpui-reader/validation/pdf/README.md) ではPDFiumによる閲覧、拡大時の再描画、スキャンPDFの先読みを確認した。[フォルダーツリー・本棚の技術検証](../../poc/gpui-reader/validation/bookshelf/README.md) では GPUI Kit の Tree による遅延探索、ブックの選択、2,500項目の表示・スクロールを確認した。さらに以下を実アプリまたは独立試作で検証した。
+[初期リリースの受け入れ検証](../validation/initial-release/README.ja.md)と[調査資料](../research/README.ja.md)も参照できる。
+
+[GPUI 漫画リーダー PoC](../../poc/gpui-reader/README.ja.md) で、Ubuntu 上の基本操作を検証した。[先読み・画像キャッシュの追加検証](../../poc/gpui-reader/validation/README.ja.md) では実機 GPU でページ送りとメモリ使用量を確認した。[PDFの技術検証](../../poc/gpui-reader/validation/pdf/README.ja.md) ではPDFiumによる閲覧、拡大時の再描画、スキャンPDFの先読みを確認した。[フォルダーツリー・本棚の技術検証](../../poc/gpui-reader/validation/bookshelf/README.ja.md) では GPUI Kit の Tree による遅延探索、ブックの選択、2,500項目の表示・スクロールを確認した。さらに以下を実アプリまたは独立試作で検証した。
 
 | 検証項目 | 資料 |
 | --- | --- |
-| ページサムネイルの仮想グリッド・キャッシュ | [サムネイル](../../poc/gpui-reader/validation/thumbnails/README.md) |
-| 外部ファイルの取り込み | [ドラッグ＆ドロップ](../../poc/gpui-reader/validation/drag-drop/README.md) |
-| 全画面・HiDPI・サイズ変更 | [全画面・HiDPI](../../poc/gpui-reader/validation/display/README.md) |
-| CBR・CB7 のページ単位読み込み | [RAR・7z](../../poc/gpui-reader/validation/archives/README.md) |
+| ページサムネイルの仮想グリッド・キャッシュ | [サムネイル](../../poc/gpui-reader/validation/thumbnails/README.ja.md) |
+| 外部ファイルの取り込み | [ドラッグ＆ドロップ](../../poc/gpui-reader/validation/drag-drop/README.ja.md) |
+| 全画面・HiDPI・サイズ変更 | [全画面・HiDPI](../../poc/gpui-reader/validation/display/README.ja.md) |
+| CBR・CB7 のページ単位読み込み | [RAR・7z](../../poc/gpui-reader/validation/archives/README.ja.md) |
 
 技術基盤の最終選定は検証結果を踏まえて行う。
 

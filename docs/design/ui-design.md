@@ -1,235 +1,237 @@
-# UI デザインガイド
+# UI design guide
 
-検討中のガイド。合意した内容を本実装の設計基準として更新する。
+English | [日本語](ui-design.ja.md)
 
-対象は Ubuntu 向けのデスクトップ漫画リーダー Panelope。機能の範囲は[要件](requirements.md)を参照する。
+This guide is under discussion. Update it as decisions become the design criteria for the actual application.
 
-## 設計原則の提案
+The target is Panelope, a desktop comic reader for Ubuntu. See the [requirements](requirements.md) for the feature scope.
 
-- 読書を中心に置く。ウィンドウ内で最も広い領域をページ表示に使う。
-- ブックを探す、読む、別のブックに移る、という一連の操作を短くする。
-- ページ送り、表示モード、読み方向、全画面をマウスとキーボードで操作できるようにする。
-- 頻繁に変更する読書設定は、その場で変更できるようにする。
-- UI の密度は操作頻度に合わせる。ページ表示以外の領域を閉じて読書に集中できるようにする。
+## Proposed design principles
 
-## レイアウト案
+- Center the experience on reading. Allocate the largest area of the window to displaying pages.
+- Minimize the steps to find a book, read it, and move to the next book.
+- Support mouse and keyboard controls for page turns, display mode, reading direction, and fullscreen.
+- Allow frequently changed reading settings to be changed in place.
+- Match UI density to the frequency of use. Allow users to close areas other than the page display and focus on reading.
 
-A のリーダー中心の一画面を基本レイアウトに採用する。寸法、補助パネルの詳細、表示切り替えの仕様は検討中。
+## Layout proposals
 
-### A. リーダー中心の一画面（採用）
+Adopt A, the reader-centered single-screen layout, as the base layout. Dimensions, auxiliary panel details, and the behavior of display switches remain under discussion.
+
+### A. Reader-centered single screen (adopted)
 
 ```text
 ┌─────────────────────────────────────────────┐
-│ 本棚  開く      ブック名            表示設定 │
+│ Shelf  Open      Book name   Display options│
 ├──────────┬──────────────────────────────────┤
-│ 本棚     │                                  │
-│          │           現在のページ           │
-│ 本・履歴 │                                  │
-│          │                                  │
+│ Shelf    │                                  │
+│          │          Current page            │
+│ Books /  │                                  │
+│ history  │                                  │
 ├──────────┴──────────────────────────────────┤
-│ ページ番号      ──────●────────       ズーム │
+│ Page number      ──────●────────       Zoom │
 └─────────────────────────────────────────────┘
 ```
 
-読書中も本棚で次のブックを探せる。本棚を閉じればページ表示に領域を割り当てられる。本棚とページ一覧は左のサイドパネルを共有し、縦型アイコンバーで切り替える。
+Users can find the next book in the shelf while reading. Closing the shelf allocates its space to the page display. The shelf and page list share the left sidebar and can be switched using a vertical icon bar.
 
-### B. 本棚とリーダーの画面切り替え（比較案）
+### B. Switch between the bookshelf and reader screens (alternative)
 
 ```text
 ┌─────────────────────┐    ┌─────────────────────┐
-│ 本棚    履歴    開く │    │ 戻る       ブック名 │
+│ Shelf  History Open │    │ Back      Book name │
 ├─────────────────────┤    ├─────────────────────┤
 │                     │    │                     │
-│ ブック一覧           │ →  │ 現在のページ        │
+│ Book list           │ →  │ Current page        │
 │                     │    │                     │
 │                     │    ├─────────────────────┤
-│                     │    │ ページ番号・操作    │
+│                     │    │ Page number / tools │
 └─────────────────────┘    └─────────────────────┘
 ```
 
-ブック探索に画面全体を利用できる。蔵書の一覧を重視する場合に適する。閲覧中に別のブックを開く際は、画面切り替えが必要になる。
+The entire screen is available for finding books, which suits users who prioritize browsing their collection. Opening another book while reading requires switching screens.
 
-### C. リーダーと複数の補助パネル（比較案）
+### C. Reader with multiple auxiliary panels (alternative)
 
 ```text
 ┌─────────────────────────────────────────────┐
-│ 本棚  開く      ブック名            表示設定 │
+│ Shelf  Open      Book name   Display options│
 ├────────┬─────────────────────────┬──────────┤
 │        │                         │          │
-│ 本棚   │      現在のページ       │ページ一覧│
+│ Shelf  │       Current page      │ Page list│
 │        │                         │          │
 ├────────┴─────────────────────────┴──────────┤
-│ ページ番号      ──────●────────       ズーム │
+│ Page number      ──────●────────       Zoom │
 └─────────────────────────────────────────────┘
 ```
 
-ブックとページの一覧を同時に参照できる。大きな画面では便利だが、ウィンドウが狭い場合は読書領域が圧迫される。
+Users can refer to the books and page lists simultaneously. This is convenient on a large screen, but on narrow windows it reduces the reading area.
 
-## サイドパネル（採用）
+## Sidebar (adopted)
 
-左端に縦型アイコンバーを置き、その右側に選択中のサイドパネルを表示する。VS Code に慣れた利用者が、用途の切り替えを直感的に行える操作体系を目指す。
+Place a vertical icon bar on the left edge, with the selected side panel to its right. The goal is to make switching tasks intuitive for users familiar with VS Code.
 
 ```text
 ┌──────────────────────────────────────┐
-│ ツールバー                           │
+│ Toolbar                              │
 ├───┬─────────────┬────────────────────┤
-│ □ │ 本棚        │                    │
+│ □ │ Shelf       │                    │
 │ ▤ │             │                    │
-│ ◷ │ ブック一覧  │     ページ表示     │
+│ ◷ │ Book list   │     Page display   │
 │ ☆ │             │                    │
 │   │             │                    │
 ├───┴─────────────┴────────────────────┤
-│ ページ操作・進捗                     │
+│ Page controls and progress           │
 └──────────────────────────────────────┘
 ```
 
-| パネル | 用途 | 要件上の優先度 |
+| Panel | Purpose | Requirements priority |
 | --- | --- | --- |
-| 本棚 | フォルダーやブックを探す | P0 |
-| ページ | 現在のブック内のページを探す | P0 |
-| 履歴 | 過去に開いたブックを開く、続きから読む | P0 |
-| ブックマーク | 登録したブックを探す | P0 |
+| Bookshelf | Find folders and books | P0 |
+| Pages | Find pages in the current book | P0 |
+| History | Open previously read books and resume reading | P0 |
+| Bookmarks | Find bookmarked books | P0 |
 
-表示するパネルは一度に一つとし、アイコンのクリックで切り替える。同じ領域を共有するため、パネルを追加しても読書領域の横幅は変わらない。サイドパネルは折りたたみ可能とする。
+Show one panel at a time and switch panels by selecting an icon. Because the panels share the same area, adding panels does not change the width available for reading. The sidebar is collapsible.
 
-サイドパネルとページ表示領域の境界をドラッグして、パネル幅を変更できる。パネルを閉じても直前の幅を保持し、再表示時に復元する。残りの領域に合わせてページ表示サイズを再計算する。
+Users can drag the boundary between the sidebar and page display to change the panel width. Retain the previous width when closing the panel and restore it when the panel reopens. Recalculate the page display size based on the remaining area.
 
-アイコンの並び順、各パネル内部のレイアウト、パネル幅の上下限は検討中。
+Icon order, layout within each panel, and minimum and maximum panel widths remain under discussion.
 
-## 本棚（ファイルツリー型を採用）
+## Bookshelf (file tree adopted)
 
-本棚はローカルのフォルダー階層をファイルツリーとして表示する。利用者はフォルダーを展開・折りたたみながら、画像フォルダーや漫画アーカイブ、PDF の位置を確認できる。閲覧中のブックをツリー上で識別できるようにする。
+The bookshelf displays a local folder hierarchy as a file tree. Users can expand and collapse folders to locate image folders, comic archives, and PDFs. The tree should identify the current book.
 
-ファイル名と階層による探索を本棚の基本とする。初期版では任意のフォルダーを一つだけ本棚のルートとして指定し、別のフォルダーへ切り替えられるようにする。複数ルートと Workspace は初期版の対象外とする。
+Browsing by file name and hierarchy is the basis of the bookshelf. The initial release lets users choose a single arbitrary folder as the bookshelf root and switch to another folder. Multiple roots and workspaces are outside the scope of the initial release.
 
-将来の複数ルート追加に備え、ルートフォルダーはツリーの起点として扱い、ブックの識別子や閲覧履歴にルートとの相対位置を使う設計は避ける。実装時に複数ルートの導入コストを抑えるための方針である。
+Treat the root folder as the starting point of the tree to prepare for adding multiple roots later. Avoid using positions relative to the root as book identifiers or in reading history. This reduces the implementation cost of adding multiple roots later.
 
-フォルダー自体をブックとして開く操作、ソートや検索の配置は検討中。
+Opening a folder itself as a book and the location of sorting and search controls remain under discussion.
 
-## 上下の操作バー（採用）
+## Top and bottom control bars (adopted)
 
-上部のツールバーはブックと表示形式に関する操作を担当する。下部の操作バーはページ移動、読書進捗、ズームを担当する。
+The top toolbar handles book and display format operations. The bottom control bar handles page navigation, reading progress, and zoom.
 
 ```text
 ┌────────────────────────────────────────────────────┐
-│ 開く              ブック名        表示設定  全画面 │
+│ Open              Book name   Display    Fullscreen│
 ├────────────────────────────────────────────────────┤
 │                                                    │
-│                    ページ表示                      │
+│                    Page display                    │
 │                                                    │
 ├────────────────────────────────────────────────────┤
-│ 前・次   12/180   ━━━━●━━━━━━       −  100%  +     │
+│ Prev / Next  12/180  ━━━━●━━━━━━    −  100%  +     │
 └────────────────────────────────────────────────────┘
 ```
 
-| 領域 | 役割 | 操作の例 |
+| Area | Role | Example operations |
 | --- | --- | --- |
-| 上部 | ブックと表示形式 | 開く、ブック名、単ページ・見開き、読み方向、全画面 |
-| 下部 | ページ移動、読書進捗、ズーム | 前後ページ、ページ番号、スライダー、自動ページ送り、倍率変更 |
+| Top | Book and display format | Open, book name, single page or spread, reading direction, fullscreen |
+| Bottom | Page navigation, reading progress, zoom | Previous/next page, page number, slider, auto advance, change zoom |
 
-頻繁なページ移動やズームは下部で完結できるようにする。操作の分類は採用済み。左右位置、アイコン、メニュー内の項目とスライダーの挙動は検討中。
+Keep frequent page-navigation and zoom actions within the bottom bar. The categorization of controls is decided. Their left and right placement, icons, menu items, and slider behavior remain under discussion.
 
-## ウィンドウと表示状態（採用）
+## Window and display states (adopted)
 
-通常のデスクトップウィンドウとして移動、サイズ変更、最大化、元のサイズへの復帰ができるようにする。ウィンドウの大きさに合わせてページ表示領域を再計算し、選択中のフィット設定を適用する。
+Support moving, resizing, maximizing, and restoring the window to its original size as in a normal desktop application. Recalculate the page display area based on window size and apply the selected fit setting.
 
-| 表示状態 | 縦型アイコンバー | サイドパネル | 上下の操作バー |
+| Display state | Vertical icon bar | Sidebar | Top and bottom control bars |
 | --- | --- | --- | --- |
-| 通常 | 表示 | 表示 | 常時表示 |
-| サイドパネルを閉じた状態 | 表示 | 非表示 | 常時表示 |
-| 全画面 | 非表示 | 非表示 | 必要時に表示 |
+| Normal | Visible | Visible | Always visible |
+| Sidebar collapsed | Visible | Hidden | Always visible |
+| Fullscreen | Hidden | Hidden | Shown when needed |
 
-操作バーの自動非表示は全画面時に適用する。通常ウィンドウではリサイズ後も上下の操作バーを表示する。全画面から戻るときは、直前の通常ウィンドウの寸法とサイドパネルの表示状態を復元する。
+Apply automatic hiding of control bars in fullscreen mode. In a normal window, keep both bars visible after resizing. Upon exiting fullscreen, restore the previous dimensions of the normal window and whether the sidebar was visible.
 
-最小ウィンドウ寸法、全画面中の操作バーの表示条件は検討中。
+Minimum window dimensions and the conditions for showing controls in fullscreen remain under discussion.
 
-[GPUI の技術検証](../../poc/gpui-reader/validation/display/README.md) では、X11 でウィンドウ縮小とページ表示の維持、X11 と GNOME Wayland で全画面への切り替えと通常表示への復帰を確認した。
+[GPUI technical validation](../../poc/gpui-reader/validation/display/README.md) confirmed that reducing the window dimensions preserved page display in X11. It also confirmed switching to and returning from fullscreen on X11 and GNOME Wayland.
 
-## 視覚デザイン（採用）
+## Visual design (adopted)
 
-コンパクトなデスクトップツール型のデザインを採用する。情報密度と操作性は VS Code を参考にしつつ、漫画リーダーとして必要な操作と表示内容に合わせて設計する。
+Adopt a compact desktop utility design. Use VS Code as a reference for information density and usability while tailoring the design to the operations and display content required by a comic reader.
 
-- ツールバーとアイコンはコンパクトに配置し、ページ表示領域を広く確保する。
-- UI の配色は無彩色を中心にする。選択中のパネル、フォーカス、現在ページをアクセントカラーで識別できるようにする。
-- ライトテーマとダークテーマを視覚設計の対象とする。
-- ページ表示領域には読書を妨げない単色背景を使用する。
-- タイポグラフィ、アイコンの種類、基本寸法、具体的なテーマ配色は検討中。
+- Keep toolbars and icons compact to maximize space for the page display.
+- Use predominantly neutral UI colors. An accent color should identify the selected panel, focused element, and current page.
+- Design for both light and dark themes.
+- Use a solid background in the page display area to avoid distracting the reader.
+- Typography, icon selection, base dimensions, and specific theme colors remain under discussion.
 
-## 設定画面（採用）
+## Settings screen (adopted)
 
-設定画面はアプリ全体の動作と新しいブックの既定値を変更する場所とする。読書中に頻繁に切り替える操作はリーダーのツールバーに置く。
+The settings screen changes application-wide behavior and defaults for new books. Place controls that users frequently change while reading in the reader's toolbars.
 
-### 画面構成
+### Screen structure
 
-縦型アイコンバーの最下部に歯車アイコンを配置し、設定画面を開く。専用のアプリ内画面としてリーダーの領域を切り替える。設定を閉じたときは、閲覧していたブック、ページ位置、サイドパネルの表示状態を復元する。
+Place a gear icon at the bottom of the vertical icon bar to open settings. Switch the reader area to a dedicated in-app screen. Closing settings restores the book, page position, and sidebar visibility from before settings were opened.
 
 ```text
 ┌──────────────────────────────────────────────────┐
-│ 設定                                    [閉じる] │
+│ Settings                                  [Close]│
 ├───┬──────────────┬───────────────────────────────┤
-│ □ │ カテゴリー   │ 外観                          │
+│ □ │ Categories   │ Appearance                    │
 │ ▤ │              │                               │
-│ ◷ │  一般        │ テーマ               [ダーク ▾]│
-│ ☆ │  外観        │ ページ背景色         [ 色選択 ]│
-│   │  閲覧        │                               │
-│   │  キー操作    │ 設定の説明                    │
+│ ◷ │  General     │ Theme                 [Dark ▾]│
+│ ☆ │  Appearance  │ Page background [Choose color]│
+│   │  Reading     │                               │
+│   │  Shortcuts   │ Setting description           │
 │   │              │                               │
 │ ⚙ │              │                               │
 └───┴──────────────┴───────────────────────────────┘
 ```
 
-左側にカテゴリー、右側に選択中の設定項目を表示する。カテゴリー一覧と設定内容は独立してスクロールできる。設定内容にはページ見出し、項目名、短い説明、選択用のコントロールを置く。設定が増えて探しにくくなった場合は検索欄を追加できる構成とする。
+Display categories on the left and the selected settings on the right. Allow independent scrolling of the category list and settings content. The settings content contains a page heading, setting names, short descriptions, and controls for selecting values. Use a structure that allows adding a search field if the growing number of settings makes them hard to find.
 
-### 設定候補
+### Candidate settings
 
-次の表は現在の要件に基づく候補。項目ごとの採用時期、初期値、選択肢は実装時に決める。
+The following candidates are based on the current requirements. Decide adoption timing, defaults, and options for each setting during implementation.
 
-| カテゴリー | 設定候補 |
+| Category | Candidate settings |
 | --- | --- |
-| 一般 | 起動時の前回ブック・ウィンドウ状態の個別復元 |
-| 外観 | ライト・ダークテーマ、ページ表示領域の背景色 |
-| 閲覧 | 新しいブックの読み方向、単ページ・見開き、フィット、表紙・横長ページの既定の扱い |
-| キー操作 | コマンドのショートカット設定（P1） |
+| General | Independently restore the previous book and window state on startup |
+| Appearance | Light and dark themes, background color of the page display area |
+| Reading | Default reading direction, single page or spread, fit, and handling of cover and landscape pages for new books |
+| Shortcuts | Configure keyboard shortcuts for commands (P1) |
 
-実装済みの設定があるカテゴリーから表示する。設定数が増えた場合は、本棚、履歴、詳細設定などのカテゴリー追加を検討できる。
+Start by showing categories that contain implemented settings. If the number of settings grows, consider adding categories such as bookshelf, history, and advanced settings.
 
-### 変更と保存の方針
+### Changes and persistence
 
-- チェックボックス、選択リスト、数値入力など、設定値に合ったコントロールを使う。
-- 有効な値は変更時に適用して保存する。数値などの自由入力は確定時に検証し、無効ならその項目に理由を表示する。
-- 既定値へ戻す操作を項目単位で提供する。
-- リーダーで変更した読み方向や表示モードは現在のブックに適用し、設定画面の既定値は新しく開くブックに適用する。保存済みのブックごとの設定は再読時に復元する。
-- アプリ全体の設定とブックごとの閲覧状態は[アーキテクチャの履歴と設定](architecture.md#履歴と設定)に従って保存する。
+- Use controls appropriate for each setting value, such as checkboxes, selection lists, and numeric inputs.
+- Apply and save valid values when they change. Validate free-form input such as numbers when confirmed, and show the reason next to the setting if the value is invalid.
+- Provide a way to restore defaults for each setting individually.
+- Changes to reading direction and display mode in the reader apply to the current book. The defaults in the settings screen apply to newly opened books. Restore saved per-book settings when reading a book again.
+- Persist application-wide settings and per-book reading state according to [History and settings in the architecture](architecture.md#history-and-settings).
 
-GPUI では既存のルートレイアウトを使い、左のアイコンバーとカテゴリー一覧、右の設定内容を組み立てる。GPUI Kit のボタン、選択コントロールなどを利用する候補とする。設定画面の実装、ショートカットによる起動、検索、テーマ調整は今後の検討対象。
+Use GPUI's existing root layout to compose the icon bar and category list on the left and settings content on the right. GPUI Kit's buttons and selection controls are candidates. Implementing the settings screen, opening it with a shortcut, adding search, and adjusting the theme remain future topics.
 
-## ワイヤーフレーム（GPUI 前提）
+## Wireframes (based on GPUI)
 
-各画面は 1120 × 720 の論理ピクセルを想定した配置案。ページの灰色の領域は漫画画像の代わりであり、色、寸法、ラベルの詳細は試作時に調整する。
+The layouts assume a screen measuring 1120 × 720 logical pixels. The gray area represents comic images. Colors, dimensions, and label details will be adjusted during prototyping.
 
-### 通常表示
+### Normal view
 
-![通常表示。本棚と右開きの見開き](wireframes/normal.png)
+![Normal view with the bookshelf and a right-to-left spread](wireframes/normal.png)
 
-上部にウィンドウのタイトル領域とツールバーを置く。中央は左からアイコンバー、本棚、ドラッグ可能な境界、リーダーの順に配置する。下部にページ移動とズームを置く。図では右開きのためページ 12 が右、ページ 13 が左にある。スライダーも右端から左端へ進む案を示す。
+Place the window title area and toolbar at the top. The center, from left to right, contains the icon bar, bookshelf, draggable boundary, and reader. Place page navigation and zoom at the bottom. In the figure, the reading direction is right to left, with page 12 on the right and page 13 on the left. The proposed slider also progresses from right to left.
 
-### サイドパネルを閉じた状態
+### Sidebar collapsed
 
-![サイドパネルを閉じた通常表示](wireframes/collapsed.png)
+![Normal view with the sidebar collapsed](wireframes/collapsed.png)
 
-アイコンバーと上下の操作バーは表示したまま、本棚の領域をリーダーに割り当てる。本棚を再表示すると最後の幅に戻る。
+Keep the icon bar and control bars visible while allocating the bookshelf area to the reader. Reopening the bookshelf restores its last width.
 
-### 全画面表示
+### Fullscreen view
 
-![全画面の読書状態](wireframes/fullscreen.png)
+![Fullscreen reading view](wireframes/fullscreen.png)
 
-![操作バーを表示した全画面](wireframes/fullscreen-controls.png)
+![Fullscreen with control bars visible](wireframes/fullscreen-controls.png)
 
-タイトル領域、アイコンバー、サイドパネルを隠す。操作バーを表示する際は上下に領域を確保し、残りの領域でページをフィットさせる。ページの一部が操作バーに隠れないようにする。操作バーは全画面の上下端にポインターを移動すると再表示する。
+Hide the title area, icon bar, and sidebar. When showing control bars, reserve space at the top and bottom and fit the page within the remaining area. This keeps the control bars from obscuring parts of the page. Moving the pointer to the top or bottom edge of the fullscreen view shows the bars again.
 
-### GPUI でのレイアウト構成
+### GPUI layout structure
 
-既存の [GPUI PoC](../../poc/gpui-reader/README.md) で検証済みの `Render`、`div()` の flex レイアウト、GPUI Kit の Tree を基に構成する。次の図は実装する要素の配置関係を示す。名前は説明用であり、Rust の型やモジュールを確定するものではない。
+Build on `Render`, the flex layout of `div()`, and GPUI Kit's Tree, validated in the existing [GPUI PoC](../../poc/gpui-reader/README.md). The diagram shows how the proposed elements are laid out. The names are descriptive and do not specify final Rust types or modules.
 
 ```text
 Window
@@ -245,33 +247,33 @@ Window
    └─ Bottom toolbar (flex_none)
 ```
 
-| 領域 | 論理 px の初期案 | GPUI の構成 |
+| Area | Proposed initial logical px | GPUI structure |
 | --- | --- | --- |
-| 上部・下部の操作バー | 高さ 40 | 固定高の行、ボタンとメニュー |
-| 縦型アイコンバー | 幅 48 | 固定幅の列、用途切り替え |
-| サイドパネル | 初期幅 240 | 幅を状態として保持。内容は残りの高さに合わせる |
-| リサイズ境界 | 幅 4 | GPUI のマウスイベントで幅を更新する |
-| ページ表示領域 | 残りの幅と高さ | 実際に割り当てられた領域にフィットして描画 |
+| Top and bottom control bars | Height 40 | Fixed-height rows, buttons and menus |
+| Vertical icon bar | Width 48 | Fixed-width column, switch between tasks |
+| Sidebar | Initial width 240 | Store width as state. Content fits the remaining height |
+| Resize handle | Width 4 | Update the width with GPUI mouse events |
+| Page display | Remaining width and height | Fit and render within the allocated area |
 
-タイトル領域はウィンドウの装飾に従う。全画面で操作バーを表示していない間は、リーダーをルート全体に広げる。操作バーの表示中はその高さを除いた領域をリーダーに割り当てる。パネルの開閉、ウィンドウサイズの変更、HiDPI の変更時は GPUI によって実際に割り当てられたリーダーの描画領域を使ってページを配置する。
+The title area follows window decorations. While fullscreen controls are hidden, expand the reader to fill the root. When control bars are visible, allocate the remaining area to the reader after subtracting their height. When panels open or close, the window changes size, or HiDPI scale changes, place pages within the actual reader drawing area allocated by GPUI.
 
-GPUI Kit の Tree は本棚に、既存 PoC の仮想グリッドはページサムネイルに利用する候補とする。履歴とブックマークは縦型アイコンバーから同じサイドパネル内に切り替えて表示する。狭いウィンドウでの最小幅、バー内のオーバーフロー、パネル幅の制限は実装試作で確認する。
+GPUI Kit's Tree is a candidate for the bookshelf, and the existing PoC's virtualized grid is a candidate for page thumbnails. Switch between history and bookmarks in the same sidebar using the vertical icon bar. Verify the minimum width on narrow windows, overflow within bars, and limits on panel width in the implementation prototype.
 
-## GPUI の操作可能なプロトタイプ
+## Interactive GPUI prototype
 
-[起動方法と実画面の検証結果](../../poc/gpui-reader/validation/ui-prototype/README.md) を参照する。ワイヤーフレームに基づいたダークテーマの UI を、既存の GPUI PoC 上で操作できるようにした。上部の操作バーはアイコン中心とし、各アイコンにツールチップを表示する。
+See the [launch instructions and validation on actual screens](../../poc/gpui-reader/validation/ui-prototype/README.md). The dark-themed UI based on the wireframes was made interactive in the existing GPUI PoC. The top control bar is icon-focused, with a tooltip for each icon.
 
-![GPUI プロトタイプの見開き表示](../../poc/gpui-reader/validation/ui-prototype/spread.png)
+![Spread view in the GPUI prototype](../../poc/gpui-reader/validation/ui-prototype/spread.png)
 
-## 議論する項目
+## Topics for discussion
 
-| 項目 | 検討内容 |
+| Topic | Questions |
 | --- | --- |
-| 本棚 | ブックを開く操作、ソート、検索 |
-| ページ移動 | スライダー、サムネイル、直接入力をどこから利用できるようにするか |
-| 全画面 | 操作バーを再表示する条件 |
-| 閲覧設定 | 各操作バー、メニュー、設定画面に置く個別の項目、設定画面の個別仕様 |
-| 視覚デザインの詳細 | 配色、余白、タイポグラフィ、アイコン、選択状態の具体値 |
-| 狭いウィンドウ | パネルの折りたたみと操作領域の優先順位 |
+| Bookshelf | How to open books, sorting, and search |
+| Page navigation | Where to make the slider, thumbnails, and direct input available |
+| Fullscreen | Conditions for showing control bars again |
+| Reading settings | Individual items in control bars, menus, and settings, and detailed specifications for the settings screen |
+| Visual design details | Specific colors, spacing, typography, icons, and selection states |
+| Narrow windows | Panel collapsing and priority of control areas |
 
-ワイヤーフレームを基にした GPUI 試作でブックを開く、ページを移動する、別のブックを開く、全画面で読むという操作を確認する。
+Use the GPUI prototype based on the wireframes to verify opening a book, turning pages, opening another book, and reading in fullscreen.

@@ -1,55 +1,57 @@
-# 初期リリースの受け入れ検証
+# Initial release acceptance testing
 
-Ubuntu 26.10 amd64 上で、ルート Cargo パッケージの Panelope 0.1.0 を用いて検証した。X11 は独立した Xvfb、Wayland は独立した GNOME headless セッションを使用した。X11 の画像検証ではソフトウェア Vulkan を使用した。
+English | [日本語](README.ja.md)
 
-## 確認した操作
+Testing used Panelope 0.1.0, the root Cargo package, on Ubuntu 26.10 amd64. X11 tests ran on an isolated Xvfb server. Wayland tests ran in an isolated GNOME headless session. X11 image tests used software Vulkan rendering.
 
-| 対象 | 結果 |
+## Verified operations
+
+| Area | Result |
 | --- | --- |
-| 画像フォルダー、CBZ、CBR、solid CB7、PDF | 先頭・末尾のページを描画 |
-| 単ページ・右開きの見開き | ページ 2・3 が右・左の順で表示 |
-| 横長の分割 | 右半分、左半分の順に描画。検証用の緑・赤画像で画素色を確認 |
-| 履歴、ブックマーク、読書進捗 | 再起動後にブック末尾の保存位置から再開 |
-| 自動ページ送り | 最終ページから15秒後に次のブックの先頭を描画 |
-| X11 Nautilus | CBZ、PDF、画像フォルダーをドロップして先頭ページを描画 |
-| Wayland | PDF を表示し、1.0、1.25、2.0 の各スケールで F11 と Esc を確認 |
-| Debian パッケージ | 展開済みのバイナリと同梱 PDFium を使用して PDF を描画 |
+| Image folders, CBZ, CBR, solid CB7, and PDF | Rendered the first and last pages |
+| Single page and right-to-left spread | Displayed pages 2 and 3 on the right and left, respectively |
+| Landscape splitting | Rendered the right half followed by the left half. Verified pixel colors with green and red test images |
+| History, bookmarks, and reading progress | Resumed at the saved position at the end of the book after restarting |
+| Automatic page advance | Rendered the first page of the next book 15 seconds after reaching the last page |
+| X11 Nautilus | Dropped a CBZ, PDF, and image folder and rendered the first page |
+| Wayland | Displayed a PDF and verified F11 and Esc at scale factors of 1.0, 1.25, and 2.0 |
+| Debian package | Rendered a PDF using the extracted binary and bundled PDFium |
 
-[見開き](spread.png) ・ [横長右半分](split-right.png) ・ [横長左半分](split-left.png) ・ [再開](resume-after.png) ・ [自動送り・次のブック](auto-next.png) ・ [設定](settings-appearance.png)
+[Spread](spread.png) · [Landscape right half](split-right.png) · [Landscape left half](split-left.png) · [Resume](resume-after.png) · [Auto advance to next book](auto-next.png) · [Settings](settings-appearance.png)
 
-X11 の [ドロップログ](x11-drop.log)、Wayland の [プロトコルログ](wayland.log)、[パッケージからの PDF 描画ログ](package-pdf.log)。
+[X11 drop log](x11-drop.log), [Wayland protocol log](wayland.log), and [PDF rendering log from the package](package-pdf.log).
 
-## 連続閲覧時のキャッシュ
+## Cache during continuous reading
 
-1200 × 1800 ピクセルの画像を200ページ含む CBZ を、リリースビルドのアプリで一ページずつ先頭から末尾まで進めた。ソフトウェア Vulkan、1024ピクセルの画像キャッシュ解像度での1回の測定。
+The release build read a 200-page CBZ containing 1200 × 1800-pixel images, advancing one page at a time from start to finish. This was a single run with software Vulkan and an image cache resolution of 1024 pixels.
 
-- 全200ページの描画をログで確認。
-- キャッシュ最大 265,768,960 バイト（253.5 MiB）。設定上限の256 MiB以内。
-- プロセス RSS は125ページ時点の865,880 KiBから200ページ時点の866,008 KiBまでほぼ一定となった。
+- The log confirmed that all 200 pages rendered.
+- The cache peaked at 265,768,960 bytes (253.5 MiB), within the configured limit of 256 MiB.
+- Process RSS was nearly constant, from 865,880 KiB at page 125 to 866,008 KiB at page 200.
 
-RSS にはソフトウェア描画、アプリ本体、画像キャッシュ以外の割り当ても含まれる。実GPUや長時間の大容量実資料におけるメモリ使用量の推定には使用していない。 [キャッシュログ](cache.log)
+RSS includes software rendering, the application, and allocations beyond the image cache. This measurement was not used to estimate memory use on a physical GPU or during extended reading of large real-world books. [Cache log](cache.log)
 
-## テスト
+## Tests
 
-`cargo test --locked` で自然順のフォルダーとZIPの画像同等性、選択画像からの開始、表紙・横長・末尾を含む見開き計画、分割の読み方向を確認した。
+`cargo test --locked` verified that folders in natural sort order and ZIP archives yield equivalent images, opening starts at the selected image, spread planning handles covers, landscape pages, and the end of a book, and splitting follows the reading direction.
 
-## 実際の漫画資料
+## Real-world comic files
 
-利用者が指定した漫画フォルダーから、次の5種類を読み取り専用で開いた。先頭・次・末尾のページ描画を確認した。
+The following five types were opened read-only from a comic folder specified by the user. The first, next, and last page rendered in each case.
 
-| 入力 | ページ数 |
+| Input | Pages |
 | --- | ---: |
 | ZIP | 186 |
 | RAR | 197 |
 | 7z | 178 |
 | PDF | 202 |
-| JPEG フォルダー | 205 |
+| JPEG folder | 205 |
 
-JPEG フォルダーでは画像名に対応する macOS の AppleDouble 補助ファイルが205個あり、最初の試行で画像デコードが失敗した。フォルダーとアーカイブ両方のページ列挙時に `._` および `__MACOSX` の補助ファイルを除外して再試行した。フォルダー内の205ページを順番に閲覧し、画像キャッシュは最大268,079,104バイトで256 MiB以内だった。プロセス RSS は125ページの781,892 KiBから200ページの820,668 KiBまで増加した。実GPUでの長時間とブック切替時のメモリに関しては引き続き確認する。
+The JPEG folder contained 205 macOS AppleDouble sidecar files corresponding to the image names, causing image decoding to fail on the first attempt. The test was repeated after filtering out `._` and `__MACOSX` sidecar files during page enumeration in both folders and archives. All 205 pages in the folder were read sequentially. The cache peaked at 268,079,104 bytes, within the 256 MiB limit. Process RSS grew from 781,892 KiB at page 125 to 820,668 KiB at page 200. Memory use during extended reading and book switching on a physical GPU remains subject to further validation.
 
-漫画画像、蔵書名、ファイルパスは検証資料に含めていない。
+The test materials omit comic images, library names, and file paths.
 
-## 設定とファイル選択
+## Settings and file selection
 
-- [ライトテーマ](settings-light.png) に切り替え、設定の保存を確認した。
-- GTK ファイル選択ポータルを使い、[ファイル選択](picker-file-result.png) と [フォルダー選択](picker-folder-result.png) の両方でページを描画した。隔離X11ではGNOMEポータルの描画が黒画面だったため、GTKポータルで操作を検証した。
+- Switched to the [light theme](settings-light.png) and verified that the setting was saved.
+- Used the GTK file picker portal to render pages after both [file selection](picker-file-result.png) and [folder selection](picker-folder-result.png). The GNOME portal appeared as a black window in isolated X11, so the operations were tested using the GTK portal.

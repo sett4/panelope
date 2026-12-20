@@ -129,12 +129,14 @@ Use `./scripts/build-deb.sh` for local Debian packages.
 ## Design
 
 - [Design documentation](docs/design/README.md)
-- [Requirements (Japanese)](docs/design/requirements.md)
-- [UI design (Japanese)](docs/design/ui-design.md)
+- [Requirements](docs/design/requirements.md)
+- [UI design](docs/design/ui-design.md)
 - [Internationalization design](docs/design/i18n.md)
-- [Technical prototypes (Japanese)](poc/gpui-reader/README.md)
+- [Technical prototypes](poc/gpui-reader/README.md)
+- [Research notes](docs/research/README.md)
+- [Initial release validation](docs/validation/initial-release/README.md)
 
-See [Contributing](CONTRIBUTING.md) for the project's documentation language policy. Older design documents are currently available in Japanese. Panelope uses Rust, GPUI, GPUI Kit, PDFium, and libarchive. The GPUI Linux 0.3.0 X11 drag-and-drop fix is vendored in `vendor/gpui_platform_linux`.
+See [Contributing](CONTRIBUTING.md) for the project's documentation language policy. Panelope uses Rust, GPUI, GPUI Kit, PDFium, and libarchive. The GPUI Linux 0.3.0 X11 drag-and-drop fix is vendored in `vendor/gpui_platform_linux`.
 
 ## License
 

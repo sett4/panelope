@@ -1,26 +1,28 @@
-# 外部ファイルのドラッグ＆ドロップ検証
+# External file drag and drop validation
 
-## 目的
+English | [日本語](README.ja.md)
 
-Ubuntu向け漫画リーダーが別アプリケーションのファイルパスを受け取り、既存のブックを開く処理でページを表示できるか確認する。
+## Objective
 
-## 結果
+Confirm that the Ubuntu comic reader can receive file paths from another application and display pages through the existing book-opening process.
 
-隔離したXvfb :103（1800×1000、ソフトウェア Vulkan）で独立したGTK4送信アプリケーションからGPUI 0.3.0のビューアまで、実際のマウスドラッグを行った。送信データは標準の `text/uri-list`（file URI）とした。
+## Results
 
-| ドロップした項目 | 結果 |
+We performed actual mouse drags from an independent GTK4 sender application to the GPUI 0.3.0 viewer in isolated Xvfb :103 (1800×1000, software Vulkan). The data was the standard `text/uri-list` format (file URI).
+
+| Dropped item | Result |
 | --- | --- |
-| 空白を含むCBZのファイルパス | 先頭ページ表示、ツリー選択反映 |
-| 空白を含むPDFのファイルパス | PDFiumによる先頭ページ描画、ツリー選択反映 |
-| 画像フォルダー | 画像ブックとして先頭ページ表示、ツリー選択反映 |
+| CBZ file path containing spaces | Displayed first page and reflected tree selection |
+| PDF file path containing spaces | Rendered first page using PDFium and reflected tree selection |
+| Image folder | Displayed first page as an image book and reflected tree selection |
 
-[CBZ](drop-1.png) / [PDF](drop-2.png) / [画像フォルダー](drop-3.png) の実画面。ログは [GPUI](x11.log) と [GTK送信側](source.log) に保存した。
+Actual screenshots of [CBZ](drop-1.png) / [PDF](drop-2.png) / [Image folder](drop-3.png). Logs are saved for [GPUI](x11.log) and the [GTK sender](source.log).
 
-![PDFを外部ドロップした結果](drop-2.png)
+![Result of dropping an external PDF](drop-2.png)
 
-## 実装方法
+## Implementation
 
-GPUIの外部ファイルドロップの値は `ExternalPaths` で、`paths()` から `PathBuf` のスライスを取得できる。Readerを構成するルートdivに `on_drop` を登録し、通常のファイルオープン処理を再利用する。複数ファイルをドロップした場合は先頭の1件を開く方針とした。
+GPUI provides `ExternalPaths` as the value of external file drops, with `paths()` returning a slice of `PathBuf`. Register `on_drop` on the root div that constructs Reader, reusing the normal file-opening process. If multiple files are dropped, the policy is to open the first.
 
 ```rust
 .on_drop(cx.listener(|reader, paths: &gpui::ExternalPaths, window, cx| {
@@ -30,19 +32,19 @@ GPUIの外部ファイルドロップの値は `ExternalPaths` で、`paths()` �
 }))
 ```
 
-GPUIのLinux実装では、X11のXDND、Waylandの `wl_data_device` がそれぞれURIを受け取って共通の `FileDropEvent` に変換している。検証したバージョンの一次ソースは、Cargoの `gpui-0.3.0/src/window.rs` と `gpui_platform_linux-0.3.0/src/linux/{x11,wayland}/client.rs`。
+In GPUI's Linux implementation, X11 XDND and Wayland `wl_data_device` each receive URIs and convert them into a common `FileDropEvent`. The primary sources for the tested version are Cargo's `gpui-0.3.0/src/window.rs` and `gpui_platform_linux-0.3.0/src/linux/{x11,wayland}/client.rs`.
 
-## 再現方法
+## Reproduction
 
-UbuntuでGPUI PoCをリリースビルドし、PDFiumを読み込めるようにしておく。画像4ページ入りのCBZ、PDF、画像フォルダーと、それらを含むルートフォルダーを用意する。
+Build the GPUI PoC in release mode under Ubuntu and ensure it can load PDFium. Prepare a CBZ, PDF, and image folder with four image pages, together with a root folder containing them.
 
-実行には GTK4 の Python GI バインディング、Xvfb、XTest、xwininfo、ffmpeg が必要。既存のアプリと分離したXvfbで実行する。
+The test requires GTK4 Python GI bindings, Xvfb, XTest, xwininfo, and ffmpeg. Run it in an Xvfb server isolated from existing applications.
 
 ```bash
-# 端末1
+# Terminal 1
 Xvfb :103 -screen 0 1800x1000x24 -nolisten tcp -ac
 
-# 端末2（リポジトリルート）
+# Terminal 2 (repository root)
 export DISPLAY=:103
 export PDFIUM_LIB_PATH="$PWD/poc/gpui-reader/vendor/pdfium/lib/libpdfium.so"
 /usr/bin/python3 poc/gpui-reader/validation/drag-drop/check_x11.py \
@@ -51,33 +53,33 @@ export PDFIUM_LIB_PATH="$PWD/poc/gpui-reader/vendor/pdfium/lib/libpdfium.so"
   "/path/to/library/Volume 10.pdf" /path/to/library/Images
 ```
 
-スクリプトは送信側GTKウィンドウとビューアを並べ、XTestで実際のドラッグを行う。各ドロップイベントと新しい先頭ページ描画をログで照合し、スクリーンショットを取得する。
+The script places the GTK sender window and viewer side by side and performs actual drags using XTest. It checks each drop event and the resulting new first-page render in the logs, and takes screenshots.
 
-## Nautilus（Ubuntu標準のファイルマネージャー）での追加検証
+## Additional validation with Nautilus (Ubuntu's default file manager)
 
-隔離したGNOME headless Waylandセッションと、別のXvfb :108 セッションでNautilus本体を起動した。D-Bus、HOME、XDG設定は独立した一時ディレクトリとし、実ユーザーのデスクトップに入力は送っていない。
+We launched Nautilus itself in an isolated GNOME headless Wayland session and a separate Xvfb :108 session. D-Bus, HOME, and XDG settings used separate temporary directories, and no input was sent to the real user's desktop.
 
-| 送信元とウィンドウ基盤 | CBZ | PDF | 画像フォルダー |
+| Sender and window backend | CBZ | PDF | Image folder |
 | --- | --- | --- | --- |
-| Nautilus / GNOME Wayland / GPUI 0.3.0標準 | 成功 | 成功 | 成功 |
-| Nautilus / X11 / GPUI 0.3.0標準 | 受信できず | 未実施 | 未実施 |
-| Nautilus / X11 / URI-list限定の診断ビルド | 成功 | 成功 | 成功 |
+| Nautilus / GNOME Wayland / stock GPUI 0.3.0 | Pass | Pass | Pass |
+| Nautilus / X11 / stock GPUI 0.3.0 | Not received | Not tested | Not tested |
+| Nautilus / X11 / URI-list-only diagnostic build | Pass | Pass | Pass |
 
-Waylandでは仮想マウスの実際のドラッグに対して、Nautilus自身が `wl_data_device.start_drag` を呼び出し、受信側が `text/uri-list` を選び、`wl_data_device.drop` と外部パス受信、先頭ページ描画が3件とも記録された。受信・送信プロトコルの抜粋を [受信ログ](nautilus-wayland-receiver.log)、[送信ログ](nautilus-wayland-sender.log) に保存した。Waylandの画面キャプチャは独立セッションで許可されなかったため、プロトコルとページ描画のログを証拠とした。
+On Wayland, actual drags from a virtual mouse caused Nautilus itself to call `wl_data_device.start_drag`. The receiver selected `text/uri-list`, and `wl_data_device.drop`, external path receipt, and first-page rendering were logged for all three items. The protocol excerpts for both sides were saved in the [receiver log](nautilus-wayland-receiver.log) and [sender log](nautilus-wayland-sender.log). Wayland screen capture was denied in the isolated session, so the test used protocol and page-rendering logs as evidence.
 
-X11では[Nautilusのドラッグ中のスクリーンショット](nautilus-before-actual-drop.png) のように、ファイルを選択し、コピーカーソルでビューアへ移動したが標準依存関係でコールバックが呼ばれなかった（[未修正ログ](nautilus-unpatched.log)）。GTK4の型付きFileListのみを渡す初回試作でも同様だった。
+On X11, we selected a file and moved the copy cursor to the viewer, as shown in the [Nautilus screenshot during dragging](nautilus-before-actual-drop.png). With stock dependencies, the callback was never invoked ([unpatched log](nautilus-unpatched.log)). The same happened in the initial prototype that passed only GTK4's typed FileList.
 
-GPUIのX11バックエンドにおける `xdnd_is_atom_supported` はTEXT、STRING、UTF8_STRING、TEXT_PLAINなどを受け入れ、最初に一致した形式を選ぶ。その後のSelectionNotify処理は選択データをURIの行として解析する。診断用の独立したクレートコピーでは受け入れる形式を `text/uri-list` に限定した。Nautilusが提示した2種類のアトムのうちURI-list（246、当該セッションの識別値）が2番目であること、URIが返り、3件ともドロップとページ表示が成功することを[診断ログ](nautilus-patched.log)で確認した。
+The `xdnd_is_atom_supported` function in GPUI's X11 backend accepts TEXT, STRING, UTF8_STRING, TEXT_PLAIN, and other formats and selects the first matching one. The following SelectionNotify handler parses the selected data as URI lines. In a separate crate copy for diagnosis, we restricted the accepted format to `text/uri-list`. The [diagnostic log](nautilus-patched.log) confirmed that URI-list (246, the identifier in that session) was the second of the two atoms offered by Nautilus, the URI was returned, and all three drops and page displays succeeded.
 
-![X11診断ビルドでNautilusからPDFを開いた画面](nautilus-pdf-patched.png)
+![PDF opened from Nautilus using the X11 diagnostic build](nautilus-pdf-patched.png)
 
-[CBZの結果](nautilus-cbz-patched.png) / [画像フォルダーの結果](nautilus-folder-patched.png)
+[CBZ result](nautilus-cbz-patched.png) / [Image folder result](nautilus-folder-patched.png)
 
-診断に使ったソース変更は [ログ追加込みパッチ](x11-uri-diagnostic.patch) と [URI-list限定パッチ](x11-uri-only.patch) に記録した。配布するPoCの依存関係には適用していない。X11に正式対応する場合は、URI-listを優先して従来の有効な形式を必要に応じてフォールバックさせる修正をGPUI側で検討する。
+The diagnostic source changes are recorded in a [patch including additional logging](x11-uri-diagnostic.patch) and a [URI-list-only patch](x11-uri-only.patch). Neither was applied to the distributed PoC dependencies. For formal X11 support, GPUI should consider prioritizing URI-list and falling back to formerly valid formats as needed.
 
-### 追加検証の再現
+### Reproducing additional tests
 
-同じ構造の検証用の `Library/01 Manga/Images/`、`Volume 2.cbz`、`Volume 10.pdf` を作る。以下のスクリプトは座標を固定しているため、同じNautilus一覧形式と画面サイズで実行する。WaylandではGNOME Shell headlessとMutter RemoteDesktop APIが必要。X11ではXvfb、Nautilus、XTest、ffmpegが必要。
+Prepare `Library/01 Manga/Images/`, `Volume 2.cbz`, and `Volume 10.pdf` in the same test layout. The scripts use fixed coordinates, so use the same Nautilus list view and screen size. Wayland requires GNOME Shell headless and the Mutter RemoteDesktop API. X11 requires Xvfb, Nautilus, XTest, and ffmpeg.
 
 ```bash
 export PDFIUM_LIB_PATH="$PWD/poc/gpui-reader/vendor/pdfium/lib/libpdfium.so"
@@ -87,8 +89,8 @@ bash poc/gpui-reader/validation/drag-drop/run_nautilus_x11.sh \
   "$PWD/poc/gpui-reader/target/release/panelope-poc" /path/to/Library /tmp/nautilus-x11
 ```
 
-X11の後者は標準依存関係では失敗を再現する。診断パッチを適用した `gpui_platform_linux` の別コピーをCargoの `[patch.crates-io]` で指定してビルドした実行ファイルを与えると、成功を再現できる。
+The latter X11 test reproduces the failure with stock dependencies. To reproduce success, provide a binary built with a separate copy of `gpui_platform_linux` containing the diagnostic patch, specified in Cargo's `[patch.crates-io]`.
 
-## 現時点の制約
+## Current limitations
 
-Ubuntu GNOME Waylandでの外部ドロップは確認できた。X11では実際のNautilusとの相互運用に修正が必要である。複数項目、ネットワーク上のURI、ドラッグのキャンセル、エラーファイルの一通りの検証は保留。
+External drops were confirmed on Ubuntu GNOME Wayland. X11 interoperability with real Nautilus requires a fix. Comprehensive validation of multiple items, network URIs, drag cancellation, and invalid files remains pending.

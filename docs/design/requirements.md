@@ -1,70 +1,72 @@
-# 要件と機能範囲
+# Requirements and feature scope
 
-Panelope の機能要件と初期リリースの範囲。細かな操作仕様は実装時に検討する。
+English | [日本語](requirements.ja.md)
 
-## 目標と範囲
+Panelope's functional requirements and scope for the initial release. Detailed interaction specifications will be considered during implementation.
 
-Ubuntu 上で NeeView の代替として日常的に使える、軽快な漫画リーダーを作る。開発者自身の日常的な読書体験を基準に、機能と操作性を決める。
+## Goals and scope
 
-手元の漫画フォルダーや漫画アーカイブを開き、自然な順番と読み方向で読み進め、別の巻への移動や前回の続きからの再開ができるようにする。数百ページあるブックでも UI が画像処理を待って固まらないようにする。
+Build a lightweight comic reader that can serve as an everyday alternative to NeeView on Ubuntu. The developer's own daily reading experience guides the features and usability.
 
-| 優先度 | 機能 | 理由 |
+Users should be able to open local comic folders and archives, read in natural page order and the appropriate reading direction, move between volumes, and resume reading where they left off. Image processing should not freeze the UI even for books with hundreds of pages.
+
+| Priority | Feature | Rationale |
 | --- | --- | --- |
-| P0 | フォルダー、画像ファイル、ZIP・CBZ | 基本的な漫画の入力 |
-| P0 | JPEG、PNG、WebP、自然順ソート | 一般的な漫画形式と正しいページ順 |
-| P0 | 単ページ・見開き、右開き・左開き、表紙単独、横長単独・分割、見開きの組み合わせ補正 | 漫画ごとに適切な表示 |
-| P0 | ページ送り、戻る、任意ページ、先頭・末尾、全画面 | 読むための操作 |
-| P0 | 自動ページ送り（15秒間隔） | 操作せずにページを読み進める |
-| P0 | 全体・幅・高さフィット、原寸、拡大・縮小、ドラッグ移動 | 画像サイズに応じた閲覧 |
-| P0 | 前後ブック移動、フォルダー・ブック一覧 | 漫画の巻を連続して読む |
-| P0 | 履歴、閲覧位置の保存と任意の再開、ブックごとの表示設定とアプリ全体の既定値 | 閲覧状態に応じて読み始められる |
-| P0 | 非同期デコード、先読み、メモリ上限、キャンセル | 連続したページ移動の快適さ |
-| P0 | RAR・CBR、7z・CB7 | 日常的に利用する漫画アーカイブへの対応 |
-| P0 | PDF のページ表示、拡大、見開き、閲覧位置復元 | PDF 形式の漫画を同じ操作で読む |
-| P0 | ページリスト、サムネイル、ブック単位のブックマーク | 目的のページや本を探す |
-| P0 | ブックごとの読書進捗の記録・表示 | 何巻まで読んだかを確認する |
-| P1 | キー設定、自動ページ送りの間隔設定、履歴検索 | 操作性と検索性を拡大 |
-| P2 | 画像回転、ルーペ、マウスカーソルを中心としたズーム | 必要に応じて閲覧操作を拡充 |
-| P2 | 入れ子アーカイブ、動画、プレイリスト、画像補正、スクリプト、ドッキング、テーマ編集 | 必要性を確認して追加 |
+| P0 | Folders, image files, ZIP and CBZ | Basic comic input |
+| P0 | JPEG, PNG, WebP, and natural sorting | Common comic formats and correct page order |
+| P0 | Single pages and spreads, right-to-left and left-to-right reading, separate cover, separate or split landscape pages, and spread offset correction | Appropriate display for each comic |
+| P0 | Next and previous pages, arbitrary page selection, first and last pages, and fullscreen | Reading controls |
+| P0 | Automatic page advance (15-second interval) | Read pages without manual input |
+| P0 | Fit to window, width, or height, actual size, zoom, and drag to pan | Reading at different image sizes |
+| P0 | Previous and next books, folder and book lists | Continuous reading across comic volumes |
+| P0 | History, saved reading position, explicit resume, per-book display settings, and application-wide defaults | Start reading with the appropriate state |
+| P0 | Asynchronous decoding, prefetching, memory limits, and cancellation | Responsive consecutive page turns |
+| P0 | RAR, CBR, 7z, and CB7 | Support everyday comic archives |
+| P0 | PDF page display, zoom, spreads, and restoration of reading position | Read PDF comics with the same controls |
+| P0 | Page list, thumbnails, and per-book bookmarks | Find the desired page or book |
+| P0 | Record and display reading progress per book | See how many volumes have been read |
+| P1 | Key settings, configurable automatic page interval, and history search | Expand controls and search |
+| P2 | Image rotation, magnifier, and pointer-centered zoom | Expand reading controls as needed |
+| P2 | Nested archives, video, playlists, image correction, scripts, docking, and theme editing | Add after establishing a need |
 
-P0 は初期リリースの必須機能、P1 は次に追加する候補、P2 は必要性に応じて検討する機能とする。
+P0 features are required for the initial release. P1 features are candidates for the next additions. P2 features will be considered as needed.
 
-PDF は漫画の閲覧を主な用途とし、各ページを画像や漫画アーカイブと共通の操作で表示する。テキスト選択、本文検索、注釈といった文書リーダー固有の機能は初期版の対象外とする。
+The main purpose of PDF support is reading comics. Display each page with the same controls used for images and comic archives. Document-reader features such as text selection, text search, and annotations are outside the initial scope.
 
-## ブックを開く
+## Opening books
 
-- 画像フォルダー、漫画アーカイブ、PDF をブックとして開く。
-- 画像ファイルを直接開いた場合は、その画像があるフォルダーをブックとして開き、選択した画像から読み始める。
-- ファイル選択、フォルダー選択、外部からのドラッグ＆ドロップ、本棚からの選択でブックを開ける。
+- Open image folders, comic archives, and PDFs as books.
+- When an image file is opened directly, open its containing folder as a book and start at that image.
+- Open books through file pickers, folder pickers, external drag and drop, and bookshelf selection.
 
-## ブック間の移動
+## Navigation between books
 
-- 次・前のブックへ移動できる。ブックはファイル名の自然順で並べる。
-- 最終ページを表示したときは、現在のページがブックの末尾であることを利用者に示す。
-- 最終ページからさらに次のページへの移動を操作すると、次のブックを開く。
+- Move to the next or previous book. Books are sorted by file name in natural order.
+- Indicate to the user when the current page is the last page of the book.
+- Open the next book when the user advances beyond the last page.
 
-## 本棚・履歴・ブックマーク
+## Bookshelf, history, and bookmarks
 
-- 本棚のフォルダーツリーからローカルのブックを探して開く。
-- ページ一覧のサムネイルを選択して目的のページへ移動する。
-- 履歴から以前開いたブックを再度開ける。
-- ブック単位でブックマークに登録できる。ページ単位のしおりは初期版の対象外とする。
-- ブックごとに読書進捗を記録し、本棚と履歴で未読・読書中・読了を識別できるようにする。最終ページに到達したブックを読了として記録する。
+- Browse the bookshelf's folder tree to find and open local books.
+- Select a thumbnail from the page list to jump to the desired page.
+- Reopen previously opened books from history.
+- Bookmark entire books. Individual page bookmarks are outside the initial scope.
+- Record reading progress for each book and distinguish unread, reading, and completed books in the bookshelf and history. Record a book as completed when the reader reaches its last page.
 
-## 閲覧状態と設定の保存
+## Saving reading state and settings
 
-- ブックごとに読み方向、単ページ・見開きなどの表示設定を保存する。アプリ全体の既定値を設定でき、新しいブックにはその値を適用する。
-- ブックごとの閲覧位置を保存する。通常は先頭ページから開き、明示的な再開操作で保存した位置から読めるようにする。
-- 最後に開いたブックとウィンドウの状態を保存する。アプリ起動時にそれぞれを復元するか設定で選択できるようにする。初期値は復元しないものとする。
+- Save display settings such as reading direction and single-page or spread mode for each book. Allow application-wide defaults and apply them to new books.
+- Save the reading position for each book. Open books from the first page by default and offer an explicit action to resume from the saved position.
+- Save the last opened book and window state. Allow users to choose independently whether each is restored on startup. Both restoration options are disabled by default.
 
-## 最小画面構成
+## Minimum screen layout
 
-- 中央に画像表示領域。表示に合わせて明暗を選べる単色背景。
-- ブック一覧はサイドパネルに配置し、読書中は閉じられる。
-- ページ番号と全体数、ページジャンプ、読み方向、表示モードを読書中に確認・変更できる。
-- 全画面ではコンテンツを最大化し、操作パネルを必要な時だけ表示する。
-- ファイル選択、フォルダー選択、外部からのドロップは共通のブックオープン処理を使う。
+- Place the image display area in the center with a solid background that can be light or dark to suit the display.
+- Place the book list in a side panel that can be closed during reading.
+- Allow users to check and change the page number and total count, page jump, reading direction, and display mode while reading.
+- In fullscreen mode, maximize the content and show the control panels only when needed.
+- Use the same book-opening process for file selection, folder selection, and external drops.
 
-初期の操作案は右開き時の左矢印を次、右矢印を前とし、左開き時は逆にする。Home・End は先頭・末尾、F11 は全画面、Esc は全画面解除。ホイールは通常時ページ送り、Ctrl＋ホイールはズーム、ドラッグは拡大時の移動に割り当てる。ボタンとキーボードは同じコマンドを呼び出す。
+The initial interaction proposal assigns the left arrow to the next page and the right arrow to the previous page for right-to-left reading, reversing them for left-to-right reading. Home and End go to the first and last pages. F11 enters fullscreen, and Esc exits it. The mouse wheel normally turns pages, Ctrl+wheel zooms, and dragging pans when zoomed in. Buttons and keyboard shortcuts invoke the same commands.
 
-自動ページ送りは開始・停止を操作できるようにし、15秒間隔で次の表示ページへ移動する。見開き表示では次の見開きへ進む。最終ページを15秒表示した後は次のブックへ移動し、次のブックがなければ停止する。送り間隔のカスタマイズとキー割り当ての編集は初期版の対象外とする。
+Automatic page advance can be started and stopped. It moves to the next displayed page every 15 seconds, or to the next spread in spread mode. After displaying the last page for 15 seconds, it moves to the next book and stops if no next book exists. Customizing the interval and editing key bindings are outside the initial scope.

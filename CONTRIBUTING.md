@@ -10,7 +10,7 @@ Use the following conventions when updating documentation.
 - A Japanese translation uses the same file name with the `.ja.md` suffix, for example, `README.ja.md`.
 - Link the language versions to each other.
 
-Existing Japanese design and research documents are being migrated to English.
+The existing design, research, and validation documents have English and Japanese versions. Update both when a change affects a translated document.
 
 ## Development
 

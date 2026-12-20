@@ -1,55 +1,57 @@
-# Panelope の実装計画
+# Panelope implementation plan
 
-[要件](requirements.md) と [アーキテクチャ](architecture.md) を基に、実装と受け入れ試験の順序を定める。
+English | [日本語](implementation-plan.ja.md)
 
-## 最初の技術検証
+Based on the [requirements](requirements.md) and [architecture](architecture.md), define the order of implementation and acceptance testing.
 
-> 初期計画。後続のGPUI PoCでの実施済み項目と追加検証は [技術検証一覧](README.md#技術検証) を参照。
+## Initial technical validation
 
-本実装に先立ち、同じ画像のフォルダーと CBZ を用意した小さな試作で確認する。
+> Initial plan. For work completed during the subsequent GPUI PoC and additional validation, see the [technical validation list](README.md#technical-validation).
 
-1. GTK4 ウィンドウで画像一枚と見開きを表示できる。
-2. 4000×6000 程度の画像をズーム・パン・ページ送りできる。
-3. 200ページ程度の CBZ を全展開せずにページ移動できる。
-4. 連続ページ送りでも UI が応答し、別ブックへの切替後に古い画像が表示されない。
-5. 画像キャッシュと開いているファイルの数が規定の範囲に収まる。
-6. 対象 Ubuntu で Wayland、必要なら X11、ファイルドロップ、全画面動作を確認する。
+Before implementing the application, validate a small prototype with a folder and a CBZ containing the same images.
 
-現時点ではこれらを試作・測定していない。ファイル選択と16ページ程度の連続移動も確認する。実際の Ubuntu バージョンと GTK の最低サポート版、画像ライブラリの依存バージョンは試作を通して固定する。
+1. Display a single image and a spread in a GTK4 window.
+2. Zoom, pan, and navigate images approximately 4000×6000 pixels in size.
+3. Navigate a CBZ with approximately 200 pages without extracting the entire archive.
+4. Keep the UI responsive during consecutive page turns and prevent stale images from appearing after switching to another book.
+5. Keep image caches and the number of open files within specified limits.
+6. Verify Wayland, X11 if required, file drops, and fullscreen operation on the target Ubuntu release.
 
-## 実装の順序と受け入れ条件
+These items had not yet been prototyped or measured at this stage. Also verify file selection and approximately 16 consecutive page turns. Determine the actual Ubuntu version, minimum supported GTK version, and image library dependency versions through prototyping.
 
-| 段階 | 実装 | 完了条件 |
+## Implementation sequence and acceptance criteria
+
+| Stage | Implementation | Acceptance criteria |
 | --- | --- | --- |
-| 1 | BookSource、自然順ソート | 同じ画像をフォルダーと CBZ に入れ、同じ順序・画像で閲覧可能 |
-| 2 | ReaderController、画像デコード、単ページビュー | 開く、次・前、先頭・末尾、ページジャンプが操作可能 |
-| 3 | FramePlanner、左右配置、表紙、横長、表示切り替え、組み合わせ補正 | 見開き試験の期待結果と一致し、前後移動でページが抜けない |
-| 4 | フィット、ズーム、ドラッグ、全画面 | ウィンドウサイズ変更や拡大後も画像位置を自然に操作できる |
-| 5 | 先読み、キャンセル、容量制御 | 高速ページ送りや別ブックへの切替で古い画像が描画されない |
-| 6 | 本棚、ページ一覧、履歴、ブックマーク、読書進捗、永続化 | 巻移動、通常の先頭からの閲覧、明示的な再開、設定復元が可能 |
-| 7 | RAR・7z、PdfSource、PDF 描画 | 対応する全ファイル形式を共通の閲覧操作で開ける |
-| 8 | 自動ページ送り | 15秒間隔でページを送り、最終ページから次のブックへ進める |
-| 9 | 実資料で動作確認 | 小さい本、数百ページの本、破損画像、異なる画像比率を含む本を確認 |
+| 1 | BookSource and natural sorting | A folder and CBZ containing the same images can be read with the same order and image content |
+| 2 | ReaderController, image decoding, and single-page view | Open, next, previous, first, last, and page jump controls work |
+| 3 | FramePlanner, left/right placement, covers, landscape pages, display mode changes, and spread correction | Matches the expected spread test results without skipping pages during forward or backward navigation |
+| 4 | Fit, zoom, drag, and fullscreen | Image position remains easy to control after resizing the window or zooming |
+| 5 | Prefetching, cancellation, and capacity control | No stale images are rendered during rapid page turns or after switching books |
+| 6 | Bookshelf, page list, history, bookmarks, reading progress, and persistence | Move between volumes, start reading from the first page by default, explicitly resume reading, and restore settings |
+| 7 | RAR, 7z, PdfSource, and PDF rendering | Open all supported file formats with the same reading controls |
+| 8 | Automatic page advance | Advance at 15-second intervals and go from the last page to the next book |
+| 9 | Test with real material | Test small books, books with hundreds of pages, corrupted images, and books containing different aspect ratios |
 
-## テスト計画
+## Test plan
 
-| 対象 | 入力と期待結果 |
+| Subject | Input and expected result |
 | --- | --- |
-| 自然順 | p1.jpg、p10.jpg、p2.jpg が p1、p2、p10 になる |
-| コンテナ同等性 | 同じ画像群のフォルダーと ZIP でページ列と画像内容が一致 |
-| 表紙単独 | ページ1が単独で、2と3が見開きになる |
-| 横長単独 | 横長画像の前後の縦長ページが横長画像に誤って結合されない |
-| 奇数ページ | 末尾の一枚が表示される |
-| 左右配置 | RTL と LTR で見開きの左右配置だけが反転する |
-| 分割表示 | 1枚の横長画像が読み方向どおりに二回表示される |
-| モード変更 | 見開きから単ページへ切り替えても読んでいた画像を表示 |
-| 競合 | A を開いて直ちに B を開く。A の遅い結果が B に現れない |
-| エラー | 空のブック、破損ZIP、破損画像、削除されたブックで正常に通知 |
-| 履歴 | 通常は先頭から開き、明示的な再開時にはソート変更後も保存した PageId から読める |
-| 読書進捗 | 最終ページに到達したブックが読了として表示される |
-| 自動ページ送り | 15秒間隔で次のフレームへ進む。最終ページから次のブックへ進み、次のブックがない場合は停止する |
-| リソース | ブック切替を繰り返しても開いているストリームやメモリが増え続けない |
-| PDF | 漫画 PDF を内部ページ順に描画し、見開きと拡大に対応する。壊れた PDF やパスワードが必要な PDF は状態を通知する |
-| UI 応答 | 大きな画像のデコード中もウィンドウへの入力が処理される |
+| Natural order | p1.jpg, p10.jpg, and p2.jpg are ordered as p1, p2, p10 |
+| Container equivalence | A folder and ZIP with the same images have identical page sequences and image content |
+| Separate cover | Page 1 is displayed alone, followed by pages 2 and 3 as a spread |
+| Separate landscape page | Portrait pages before and after a landscape image are not incorrectly paired with it |
+| Odd page count | Display the single remaining page at the end |
+| Left/right placement | Switching between RTL and LTR reverses only the left/right placement within a spread |
+| Split display | Display one landscape image twice, each half in reading order |
+| Mode change | Switching from spread to single-page mode keeps the image being read visible |
+| Race condition | Open A and immediately open B. A delayed result from A does not appear in B |
+| Error handling | Provide appropriate notifications for empty books, corrupted ZIPs, corrupted images, and deleted books |
+| History | Normally open from the first page. When explicitly resuming, use the saved PageId even after sorting changes |
+| Reading progress | Display books as completed when their last page is reached |
+| Automatic page advance | Advance to the next frame at 15-second intervals. Advance from the last page to the next book and stop when no next book exists |
+| Resources | Repeated book switches do not cause open streams or memory to grow indefinitely |
+| PDF | Render comic PDFs in their internal page order and support spreads and zoom. Notify the user of corrupted or password-protected PDFs |
+| UI responsiveness | Process window input while decoding large images |
 
-性能の確認時には冷キャッシュと温キャッシュを分け、最初の画面表示までの時間、ページ操作から描画までの時間、ピークメモリを記録する。測定用のブック構成と画像サイズ、ハードウェア条件も記録する。
+During performance validation, distinguish cold-cache and warm-cache runs. Record time to initial display, time from page input to rendering, and peak memory. Also record the test book composition, image sizes, and hardware conditions.

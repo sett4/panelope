@@ -1,41 +1,43 @@
-# ページサムネイルの技術検証
+# Page thumbnail validation
 
-## 目的
+English | [日本語](README.ja.md)
 
-数百ページの漫画を読みながら、可視範囲のサムネイルだけを生成・表示し、任意ページに移動できるか確認する。
+## Objective
 
-![300ページのCBZを211ページまで移動](selected.png)
+Confirm that readers of comics with hundreds of pages can generate and display only visible thumbnails and move to arbitrary pages.
 
-## 実装
+![Navigated to page 211 of a 300-page CBZ](selected.png)
 
-- GPUI の `uniform_list` で2列のサムネイルグリッドを構成し、行単位で仮想化する。
-- 画像の最大辺を128pxとし、画像フォルダー、CBZ、PDFで既存の Book を利用する。PDFium はサムネイル寸法で直接描画する。
-- 閲覧ページと先読みを処理した後、可視サムネイルを選ぶ。同時デコードは1件とし、完了ごとに閲覧ページを優先し直す。
-- サムネイルの結果は現在のブックの世代と可視範囲を照合する。ブック切替時にキャッシュを破棄してテクスチャを解放する。
-- 画像キャッシュは64点、RGBA画素データ最大4 MiBとした。キャッシュが満杯の場合は可視範囲外の古い結果を破棄する。画面に収まるサムネイルが64点を超える場合、残りはスクロール後に読み込む。
+## Implementation
 
-上部の Pages ボタンでパネルの表示を切り替え、サムネイルをクリックして移動する。
+- GPUI's `uniform_list` creates a two-column thumbnail grid and virtualizes it by row.
+- Limit image edge length to 128px. Reuse the existing Book for image folders, CBZ files and PDFs. PDFium renders directly at thumbnail dimensions.
+- Select visible thumbnails after processing the reading page and prefetch requests. Decode only one item at a time, and reevaluate reading-page priority after each completion.
+- Compare thumbnail results against the current book generation and visible range. When switching books, discard the cache and release textures.
+- The image cache holds 64 items, with a maximum of 4 MiB of RGBA pixel data. If the cache is full, discard old results outside the visible range. If there are more than 64 thumbnails that fit on the screen, load the rest after scrolling.
 
-## 実測結果
+The Pages button at the top toggles the panel, and clicking a thumbnail navigates to that page.
 
-Ubuntu、GPUI 0.3.0、リリースビルド、Xvfb 1280×900、llvmpipeでの操作検証を試作と統合バイナリで各1回実施し、同じ件数・キャッシュ上限を確認した。以下は統合バイナリの実行結果（[ログ](x11.log)）。
+## Measurement results
 
-| 項目 | 結果 |
+One interaction test each was performed on the prototype and integrated binary using Ubuntu, GPUI 0.3.0, release builds, Xvfb 1280×900, and llvmpipe. Both produced the same counts and cache limits. The following are results from the integrated binary ([log](x11.log)).
+
+| Item | Result |
 | --- | --- |
-| 300ページ CBZ を開き Pages を表示 | 初期可視範囲10ページのみ生成、残りは未生成 |
-| ホイールを200回操作 | 218件のサムネイルを生成し、211ページを選択して本文を表示 |
-| キャッシュ上限 | 64枚、画素データ最大2,785,280 B（約2.66 MiB） |
-| 40ページ PDF へ切替 | ページ1から新しいサムネイル表示、回転ページも確認 |
-| 12ページの画像フォルダーへ切替 | 本文・サムネイル更新を確認 |
-| Pages を閉じる | 閲覧内容を維持して再配置 |
+| Open a 300-page CBZ and show Pages | Generated only the 10 initially visible pages, with the rest ungenerated |
+| Scroll 200 times with the wheel | Generated 218 thumbnails, selected page 211, and displayed its main content |
+| Cache limit | 64 images, peak pixel data 2,785,280 B (approximately 2.66 MiB) |
+| Switch to 40-page PDF | Displayed new thumbnails from page 1, including rotated pages |
+| Switch to 12-page image folder | Confirmed updates to both main content and thumbnails |
+| Close Pages | Repositioned the content without losing the current page |
 
-上記のキャッシュバイト数は `width × height × 4` の合計で、プロセスRSSや実際のGPUメモリ使用量ではない。入力は800×1200の番号付き合成JPEG、表示された番号と選択状態を画面で確認した。実画像のデコード時間や高速スクロール時の追従性、長時間メモリ使用量について性能比較は実施していない。
+These cache byte counts represent the sum of `width × height × 4`, rather than process RSS or actual GPU memory usage. The input was numbered 800×1200 synthetic JPEGs. The displayed numbers and selection state were confirmed visually. We have not performed performance comparisons of decoding actual images, responsiveness during fast scrolling, or long-term memory use.
 
-[初期表示](initial.png) · [PDF](pdf.png) · [画像フォルダー](folder.png) · [パネルを閉じた状態](hidden.png)
+[Initial view](initial.png) · [PDF](pdf.png) · [Image folder](folder.png) · [Panel closed](hidden.png)
 
-## 再現
+## Reproduction
 
-リポジトリルートでリリースビルドしてから、隔離 Xvfb を用意する。Python 3、Pillow、DejaVu Sans、XTest、ffmpeg、xwininfo が必要。
+Build in release mode from the repository root, then start an isolated Xvfb instance. Requires Python 3, Pillow, DejaVu Sans, XTest, ffmpeg, and xwininfo.
 
 ```sh
 mise exec -- cargo build --release --locked --manifest-path poc/gpui-reader/Cargo.toml
@@ -45,8 +47,8 @@ DISPLAY=:104 python3 poc/gpui-reader/validation/thumbnails/check_x11.py "$(mktem
 kill "$display_pid"
 ```
 
-実機で通常起動する場合、任意のブックを開いて Pages ボタンを押す。
+To run normally on physical hardware, open any book and press the Pages button.
 
-## 判断
+## Decision
 
-GPUI による仮想グリッドと既存デコード処理を組み合わせたサムネイル表示が成立した。本実装に進む際は画像デコーダが縮小読み込みを提供する場合の利用、サムネイルの優先制御とキャンセル、キャッシュの再利用、幅やGPUスケールに応じた解像度の調整を検討する。
+Combining GPUI's virtual grid with the existing decode process worked for thumbnail display. During production implementation, consider using reduced-size decoding where the image decoder supports it, thumbnail prioritization and cancellation, cache reuse, and resolution adjustment based on width or GPU scale.

@@ -1,77 +1,79 @@
-# GPUI 先読み・画像キャッシュの検証
+# GPUI prefetch and image cache validation
 
-Ubuntu 上の実機 GPU で、先読みが漫画のページ送りを改善するか、ページキャッシュの上限を守れるかを検証した。
+English | [日本語](README.ja.md)
 
-## 実装
+Tests on a physical GPU under Ubuntu investigated whether prefetching improves comic page turns and whether the page cache stays within its limit.
 
-- UI スレッドがブックごとのデコード済み画像キャッシュを所有する。
-- 最新の表示フレームに必要なページを先にデコードする。次に進行方向の次フレーム、逆方向の一つ前のフレーム、進行方向の二つ先のフレームを順に準備する。
-- CPU デコードは同時に一ページ。ブックが切り替わった場合は旧ブックの結果を破棄する。移動後に不要になった結果も破棄する。
-- キャッシュはデコード済み BGRA 画素の合計サイズで上限256 MiBを管理する。現在表示に必要なページと優先度の高いページを保護し、不要なページを LRU で解放する。GPU テクスチャの解放は GPUI に要求する。
+## Implementation
 
-## 測定条件
+- The UI thread owns the decoded-image cache for each book.
+- Decode pages needed for the latest requested frame first. Then prepare the next frame in the reading direction, the preceding frame in the reverse direction, and the frame two steps ahead in the reading direction, in that order.
+- Decode one page at a time on the CPU. Discard results for the previous book after switching books and results that become obsolete after navigation.
+- Manage a 256 MiB limit based on the total size of decoded BGRA pixels. Protect pages needed by the current frame and high-priority pages, and evict unnecessary pages using LRU. Request that GPUI release their GPU textures.
 
-| 項目 | 条件 |
+## Measurement conditions
+
+| Item | Conditions |
 | --- | --- |
-| OS / 描画 | Ubuntu、Wayland、Vulkan |
-| GPU | AMD Radeon RX 6600 XT (RADV NAVI23)、GPUI の GPU 識別結果でソフトウェア描画ではないことを確認 |
-| ビルド | Rust 1.100.0、GPUI 0.3.0、Cargo release |
-| 入力 | 40ページの合成漫画画像、各2400×3600のJPEG、CBZ約88.69 MiB |
-| キャッシュ | 両方式とも256 MiB、ブック再読み込み時にアプリの画像キャッシュをクリア |
-| OS ファイルキャッシュ | 測定開始前に同じアーカイブを読み込んで温めた |
-| 操作 | 先読みなし・ありを交互に各5試行。各試行で順方向20回、逆方向8回、5ms間隔の連続移動12回 |
-| 通常ページ送り | フレーム完了通知の180ms後に次の要求を送る |
-| スレッド | デコードワーカー1、両方式で同じバイナリ |
-| メモリ取得 | /proc の VmRSS・VmHWM と DRM クライアントの fdinfo を50msごとに取得 |
+| OS / rendering | Ubuntu, Wayland, Vulkan |
+| GPU | AMD Radeon RX 6600 XT (RADV NAVI23), confirmed through GPUI device identification that software rendering was not in use |
+| Build | Rust 1.100.0, GPUI 0.3.0, Cargo release |
+| Input | 40 pages of synthetic comic images, each a 2400×3600 JPEG, CBZ approximately 88.69 MiB |
+| Cache | 256 MiB for both modes, with the application image cache cleared whenever the book was reopened |
+| OS file cache | Warmed by reading the same archive before measurement |
+| Operation | Five alternating trials each with prefetching disabled and enabled. Each trial used 20 forward moves, 8 backward moves, and 12 rapid moves at 5 ms intervals |
+| Normal page turns | Send the next request 180 ms after the frame completion notification |
+| Threads | One decode worker, same binary for both modes |
+| Memory collection | Sample /proc VmRSS and VmHWM and DRM client fdinfo every 50 ms |
 
-操作は GPUI のウィンドウ内で ReaderController と同じページ移動処理を呼ぶ診断モードを使用した。要求から全ページの画像が揃うまでと、GPUI の描画フレーム完了コールバックまでを別々に測った。ディスプレイの物理的な画素表示時刻を取得したものではない。
+The diagnostic mode invoked the same page navigation process as ReaderController inside a GPUI window. Time from the request until all page images were ready was measured separately from time until the GPUI frame completion callback. Physical pixel presentation time on the display was not measured.
 
-## 測定結果
+## Measurement results
 
-| 指標 | 先読みなし | 先読みあり |
+| Metric | Prefetch disabled | Prefetch enabled |
 | --- | ---: | ---: |
-| 順方向の成功フレーム | 100/100 | 100/100 |
-| 順方向のデコード済みキャッシュヒット | 0/100 | 100/100 |
-| 画像準備までの中央値 | 51.4 ms | 0.023 ms |
-| フレーム完了までの中央値（各試行の中央値の中央値） | 85.2 ms | 50.0 ms |
-| フレーム完了時間の各試行中央値の範囲 | 83.5–94.8 ms | 49.6–51.4 ms |
-| 逆方向のキャッシュヒット | 30/40 | 40/40 |
-| デコード済みキャッシュの最大サイズ | 230.7 MiB | 230.7 MiB |
+| Successful forward frames | 100/100 | 100/100 |
+| Forward decoded-cache hits | 0/100 | 100/100 |
+| Median time until images ready | 51.4 ms | 0.023 ms |
+| Median time until frame completion (median of trial medians) | 85.2 ms | 50.0 ms |
+| Range of trial medians for frame completion time | 83.5–94.8 ms | 49.6–51.4 ms |
+| Backward cache hits | 30/40 | 40/40 |
+| Peak decoded cache size | 230.7 MiB | 230.7 MiB |
 
-先読みありの順方向のフレーム完了時間は、この読み方と画像サイズでは約41%短くなった。画像準備までの時間が短縮したことで同期的なデコード待ちが解消している。準備後にもフレーム処理とコールバック待ちが残り、GPU転送・描画・スケジューリングの個別の内訳は計測していない。
+With prefetching enabled, forward frame completion time was about 41% shorter for this reading pattern and image size. Reducing image preparation time eliminated synchronous waits for decoding. Frame processing and callback latency remained after preparation. Individual GPU upload, rendering, and scheduling times were not measured.
 
-5ms間隔の移動を10試行すべてで行い、全試行が正しい最終ページ25を表示した。別ブックへの切り替えでは旧ブックの処理結果を破棄し、切り替え先の先頭ページを表示した。デコードエラーは記録されていない。
+All 10 trials included navigation at 5 ms intervals, and all displayed the correct final page, 25. When switching books, the reader discarded results from the previous book and displayed the first page of the new one. No decode errors were recorded.
 
-## メモリ
+## Memory
 
-| 項目 | 最大観測値（全10試行の同一プロセス） |
+| Item | Maximum observed value (same process across all 10 trials) |
 | --- | ---: |
-| デコード済みページキャッシュ | 230.7 MiB（7ページ） |
-| プロセス RSS（サンプル最大） | 757.4 MiB |
-| プロセス RSS（OS のピーク値） | 770.1 MiB |
-| DRM の resident VRAM | 201.6 MiB |
+| Decoded page cache | 230.7 MiB (7 pages) |
+| Process RSS (sample maximum) | 757.4 MiB |
+| Process RSS (OS peak) | 770.1 MiB |
+| DRM resident VRAM | 201.6 MiB |
 
-256 MiBはキャッシュが保持するデコード済み画素のみを対象とする。デコーダの一時バッファ、GPUI の内部メモリ、GPU アトラスなどは含まない。RSS・VRAM はプロセス全体の最大観測値であり、両者を単純に合算したり、先読みのオン・オフごとのメモリ差と解釈したりできない。長時間のメモリ推移や解像度別のメモリ最適化は次の検証対象とする。
+The 256 MiB cap applies only to decoded pixels held in the cache. It excludes decoder scratch buffers, GPUI internal memory, GPU atlases, and other allocations. RSS and VRAM are maximum observations for the entire process. They cannot be simply added or interpreted as memory differences between prefetch modes. Long-term memory trends and memory optimization by resolution remain future validation topics.
 
-## 追加の動作確認
+## Additional functional tests
 
-- キャッシュ導入後もフォルダーと CBZ の見開きで、左右の画素色が期待した読み方向と一致することを隔離 Xvfb 環境のキャプチャで確認した。
-- 拡大後のドラッグで画像の表示領域が移動し、フィット操作で元に戻ることを確認した。
-- Xvfb は DRI3 を利用できず、GPUI が llvmpipe を選んだ。この補助検証と上記の実機 GPU 計測は別である。
+- After implementing the cache, screenshots from an isolated Xvfb environment confirmed that the pixel colors on the left and right of folder and CBZ spreads matched the expected reading direction.
+- Dragging after zoom moved the image viewport, and fitting restored the original view.
+- Xvfb could not use DRI3, so GPUI selected llvmpipe. This auxiliary validation is separate from the physical GPU measurements above.
 
-ファイル選択ダイアログと全画面の詳細確認、実機 GPU の長時間メモリ計測は残っている。
+Detailed tests of the file picker and fullscreen, and long-term memory measurements on a physical GPU, remain outstanding.
 
-## 再現方法
+## Reproduction
 
-リポジトリルートから release ビルドを行い、診断スクリプトを起動する。合成画像の生成には Python の Pillow と NumPy が必要。
+Build in release mode from the repository root and run the diagnostic script. Generating synthetic images requires Python Pillow and NumPy.
 
 ```bash
 mise exec -- cargo build --locked --release --manifest-path poc/gpui-reader/Cargo.toml
 python3 poc/gpui-reader/verify.py --output-dir /tmp/panelope-validation --trials 10
 ```
 
-測定は実際のウィンドウを開いて自動操作する。任意の別ブックの切り替えを検証するには `--switch /path/to/book.cbz` を追加する。この環境では X11 の開発パッケージ不足を既存ランタイムライブラリへの一時的なリンクで回避した。
+The measurement opens a real window and automates its operation. Add `--switch /path/to/book.cbz` to test switching to another book. In this environment, missing X11 development packages were bypassed with temporary links to existing runtime libraries.
 
-- [測定データ](result.json)
-- [実行ログ](navigation.log)
-- [検証用スクリプト](../verify.py)
+- [Measurement data](result.json)
+- [Run log](navigation.log)
+- [Validation script](../verify.py)

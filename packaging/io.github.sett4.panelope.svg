@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="8" y="8" width="112" height="112" rx="24" fill="#26354a"/>
-  <path d="M18 32 Q42 25 61 40 V100 Q42 85 18 92 Z" fill="#f9f4eb"/>
-  <path d="M110 32 Q86 25 67 40 V100 Q86 85 110 92 Z" fill="#f9f4eb"/>
-  <path d="M26 43 L53 47 V69 L26 62 Z M26 69 L53 76 V87 L26 81 Z M75 47 L102 42 V61 L75 67 Z M75 74 L102 68 V81 L75 87 Z" fill="#526f99"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+<rect x="55" y="55" width="1144" height="1144" rx="268" fill="#030f29"/>
+<g fill="#507efa">
+<path d="M243 275V255A100 100 0 0 1 343 155H617V275Z"/>
+<path d="M652 155H927Q1062 155 1062 290V428H866Q805 294 652 275Z"/>
+<path d="M878 466H1062V578H884Q886 518 878 466Z"/>
+<path d="M880 616H1062V886H930A75 75 0 0 0 855 961V1096H532L742 809Q852 751 880 616Z"/>
+<path d="M489 1088V840H608Q646 840 676 832Z"/>
+</g>
+<path fill="white" fill-rule="evenodd" d="M243 313H606C742 313 846 418 846 556S742 802 606 802H448V1096H243Z M448 469H560A87 87 0 0 1 560 643H448Z"/>
+<path fill="#ffce30" d="M892 1090V962A39 39 0 0 1 931 923H1062Q1062 936 1051 947L904 1094Q892 1101 892 1090Z"/>
 </svg>

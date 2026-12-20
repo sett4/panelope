@@ -5,6 +5,7 @@ Comment=Comic reader
 Comment[ja]=漫画リーダー
 Exec=panelope %f
 Icon=io.github.sett4.panelope
+StartupWMClass=io.github.sett4.panelope
 Terminal=false
 Categories=Graphics;Viewer;
 MimeType=application/vnd.comicbook+zip;application/vnd.comicbook-rar;application/zip;application/vnd.rar;application/x-7z-compressed;application/pdf;

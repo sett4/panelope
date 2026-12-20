@@ -1,9 +1,56 @@
+# Rust / Cargo
+# Based on the Rust template from gibo.
+target/
+*.rs.bk
+*.pdb
+mutants.out*/
+
+# Python verification scripts
+__pycache__/
+*.py[codz]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Downloaded PDFium binaries
+**/vendor/pdfium/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.aws/
+.claude/settings.local.json
+
+# OS-generated files (Linux, macOS, Windows)
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+nohup.out
+.DS_Store
+__MACOSX/
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.stackdump
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
-
-/target/
-/vendor/pdfium/

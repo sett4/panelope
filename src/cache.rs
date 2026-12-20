@@ -104,6 +104,13 @@ impl PageCache {
         candidates.sort_unstable_by_key(|(index, last_used, _)| (*last_used, *index));
         let reclaimable: usize = candidates.iter().map(|(_, _, size)| *size).sum();
         if self.bytes + bytes > CACHE_LIMIT_BYTES + reclaimable {
+            tracing::debug!(
+                event = "cache_rejected",
+                cache = "page",
+                cache_bytes = self.bytes,
+                entries = self.entries.len(),
+                attempted_bytes = bytes
+            );
             return false;
         }
         for (index, _, _) in candidates {
@@ -113,8 +120,15 @@ impl PageCache {
             let entry = self.entries.remove(&index).expect("cache candidate exists");
             self.bytes -= entry.page.bytes();
             self.evictions += 1;
-            if let Err(error) = window.drop_image(entry.page.image) {
-                eprintln!("Texture release: {error}");
+            tracing::debug!(
+                event = "cache_evicted",
+                cache = "page",
+                cache_bytes = self.bytes,
+                entries = self.entries.len(),
+                evictions = self.evictions
+            );
+            if window.drop_image(entry.page.image).is_err() {
+                tracing::warn!(event = "texture_release_failed");
             }
         }
 
@@ -127,17 +141,31 @@ impl PageCache {
                 last_used: self.clock,
             },
         );
+        tracing::debug!(
+            event = "cache_inserted",
+            cache = "page",
+            cache_bytes = self.bytes,
+            entries = self.entries.len(),
+            evictions = self.evictions
+        );
         true
     }
 
     pub fn clear(&mut self, window: &mut Window) {
         for (_, entry) in self.entries.drain() {
-            if let Err(error) = window.drop_image(entry.page.image) {
-                eprintln!("Texture release: {error}");
+            if window.drop_image(entry.page.image).is_err() {
+                tracing::warn!(event = "texture_release_failed");
             }
         }
         self.bytes = 0;
         self.clock = 0;
         self.evictions = 0;
+        tracing::debug!(
+            event = "cache_cleared",
+            cache = "page",
+            cache_bytes = 0_u64,
+            entries = 0_u64,
+            evictions = 0_u64
+        );
     }
 }

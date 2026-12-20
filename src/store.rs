@@ -84,9 +84,14 @@ pub struct Settings {
     pub light: bool,
     pub white_background: bool,
     pub autoplay_seconds: u64,
+    pub diagnostics: serde_json::Value,
 }
 
 impl Settings {
+    pub fn load() -> Self {
+        load_json(StorePaths::resolve().settings.as_deref(), "settings")
+    }
+
     pub fn autoplay_interval(&self) -> u64 {
         self.autoplay_seconds.clamp(1, 600)
     }
@@ -103,6 +108,7 @@ impl Default for Settings {
             light: false,
             white_background: false,
             autoplay_seconds: 15,
+            diagnostics: serde_json::json!({}),
         }
     }
 }
@@ -191,7 +197,7 @@ struct StorePaths {
     session: Option<PathBuf>,
 }
 
-fn xdg_path(variable: &str, fallback: &str, filename: &str) -> Option<PathBuf> {
+pub(crate) fn xdg_path(variable: &str, fallback: &str, filename: &str) -> Option<PathBuf> {
     let base = std::env::var_os(variable)
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
@@ -214,20 +220,31 @@ impl StorePaths {
     }
 }
 
-fn load_json<T: serde::de::DeserializeOwned + Default>(path: Option<&Path>) -> T {
+fn load_json<T: serde::de::DeserializeOwned + Default>(
+    path: Option<&Path>,
+    kind: &'static str,
+) -> T {
     let Some(path) = path else {
         return T::default();
     };
     match fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|err| {
-            eprintln!("Cannot read {}: {err}", path.display());
+        Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|_| {
+            report_load_failure(kind, "parse");
             T::default()
         }),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => T::default(),
-        Err(err) => {
-            eprintln!("Cannot read {}: {err}", path.display());
+        Err(_) => {
+            report_load_failure(kind, "read");
             T::default()
         }
+    }
+}
+
+fn report_load_failure(kind: &'static str, error_kind: &'static str) {
+    if kind == "settings" {
+        eprintln!("Cannot load application settings: {error_kind}");
+    } else {
+        tracing::warn!(event = "stored_data_load_failed", kind, error_kind);
     }
 }
 
@@ -243,15 +260,21 @@ fn save_json(path: Option<&Path>, data: &impl Serialize) -> anyhow::Result<()> {
 }
 
 impl Store {
-    pub fn load() -> Self {
-        Self::load_from(StorePaths::resolve())
+    pub fn load(settings: Settings) -> Self {
+        Self::load_with_settings(StorePaths::resolve(), settings)
     }
 
+    #[cfg(test)]
     fn load_from(paths: StorePaths) -> Self {
+        let settings = load_json(paths.settings.as_deref(), "settings");
+        Self::load_with_settings(paths, settings)
+    }
+
+    fn load_with_settings(paths: StorePaths, settings: Settings) -> Self {
         Self {
-            settings: load_json(paths.settings.as_deref()),
-            library: load_json(paths.library.as_deref()),
-            session: load_json(paths.session.as_deref()),
+            settings,
+            library: load_json(paths.library.as_deref(), "library"),
+            session: load_json(paths.session.as_deref(), "session"),
             paths,
         }
     }
@@ -305,6 +328,7 @@ mod tests {
         assert!(settings.restore_book);
         assert_eq!(settings.autoplay_interval(), 15);
         assert_eq!(settings.language, crate::i18n::Language::System);
+        assert_eq!(settings.diagnostics, serde_json::json!({}));
     }
 
     #[test]

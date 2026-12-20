@@ -14,6 +14,7 @@ New design documents use English as the primary language. Where a Japanese trans
 | [UI design](ui-design.md) | Interface design and layout |
 | [Architecture](architecture.md) | Technology choices, modules, domain model, concurrency, and persistence |
 | [Internationalization](i18n.md) | Language selection, translation resources, and verification |
+| [Logs and metrics](observability.md) | Current diagnostics, structured logging, performance measurements, and verification |
 | [Implementation plan](implementation-plan.md) | Technical validation, implementation sequence, acceptance criteria, and tests |
 
 ## Technical validation

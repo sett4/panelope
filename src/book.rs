@@ -154,6 +154,16 @@ impl Book {
         ))
     }
 
+    pub fn input_format(&self) -> &'static str {
+        match self.pages.first().map(|page| &page.source) {
+            Some(PageSource::File(_)) => "folder",
+            Some(PageSource::ZipEntry(_)) => "zip",
+            Some(PageSource::ArchiveEntry(_)) => crate::diagnostics::input_format(&self.path),
+            Some(PageSource::PdfPage(_)) => "pdf",
+            None => "unknown",
+        }
+    }
+
     pub fn len(&self) -> usize {
         self.pages.len()
     }

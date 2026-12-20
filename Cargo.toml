@@ -6,6 +6,10 @@ license = "Apache-2.0"
 
 [dependencies]
 anyhow = "1"
+flate2 = "1"
+tracing = "0.1"
+log = "0.4"
+getrandom = "0.4"
 rust-i18n = "4.2.4"
 sys-locale = "0.3.2"
 serde = { version = "1", features = ["derive"] }

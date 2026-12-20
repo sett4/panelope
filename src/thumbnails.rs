@@ -26,17 +26,28 @@ pub struct Thumbnails {
     images: HashMap<usize, LoadedPage>,
     age: VecDeque<usize>,
     failed: HashSet<usize>,
+    evictions: u64,
 }
 
 impl Thumbnails {
     pub fn reset(&mut self, window: &mut Window) {
         for (_, page) in self.images.drain() {
-            let _ = window.drop_image(page.image);
+            if window.drop_image(page.image).is_err() {
+                tracing::warn!(event = "texture_release_failed");
+            }
         }
         self.age.clear();
         self.failed.clear();
         self.rows = 0..0;
         self.scroll = UniformListScrollHandle::new();
+        self.evictions = 0;
+        tracing::debug!(
+            event = "cache_cleared",
+            cache = "thumbnail",
+            cache_bytes = 0_u64,
+            entries = 0_u64,
+            evictions = 0_u64
+        );
     }
 
     fn visible_pages(&self, len: usize) -> Range<usize> {
@@ -50,20 +61,44 @@ impl Thumbnails {
         }
     }
 
-    fn insert(&mut self, page: LoadedPage, window: &mut Window, len: usize) {
+    fn insert(&mut self, page: LoadedPage, window: &mut Window, len: usize) -> bool {
         if self.images.len() >= CACHE_ITEMS {
             let visible = self.visible_pages(len);
             if let Some(position) = self.age.iter().position(|index| !visible.contains(index)) {
                 let index = self.age.remove(position).unwrap();
                 if let Some(old) = self.images.remove(&index) {
-                    let _ = window.drop_image(old.image);
+                    self.evictions += 1;
+                    if window.drop_image(old.image).is_err() {
+                        tracing::warn!(event = "texture_release_failed");
+                    }
+                    tracing::debug!(
+                        event = "cache_evicted",
+                        cache = "thumbnail",
+                        cache_bytes = self.bytes(),
+                        entries = self.images.len(),
+                        evictions = self.evictions
+                    );
                 }
             } else {
-                return;
+                tracing::debug!(
+                    event = "cache_rejected",
+                    cache = "thumbnail",
+                    cache_bytes = self.bytes(),
+                    entries = self.images.len()
+                );
+                return false;
             }
         }
         self.age.push_back(page.key.index);
         self.images.insert(page.key.index, page);
+        tracing::debug!(
+            event = "cache_inserted",
+            cache = "thumbnail",
+            cache_bytes = self.bytes(),
+            entries = self.images.len(),
+            evictions = self.evictions
+        );
+        true
     }
 
     fn bytes(&self) -> usize {
@@ -137,40 +172,75 @@ impl Reader {
             edge: Some(EDGE),
         };
         self.decoding = true;
-        if self.trace {
-            eprintln!("thumb_start epoch={epoch} page={}", index + 1);
-        }
+        let operation =
+            crate::diagnostics::Operation::start("thumbnail_decode", epoch, book.input_format());
         let task = cx.background_executor().spawn(async move {
+            let queue_wait_us = operation.elapsed_us();
             let start = Instant::now();
-            (LoadedPage::decode(&book, key), start.elapsed())
+            let result = LoadedPage::decode(&book, key);
+            (result, start.elapsed(), queue_wait_us, operation)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let (result, elapsed) = task.await;
+            let (result, elapsed, queue_wait_us, operation) = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 this.decoding = false;
                 let len = this.book.as_ref().map_or(0, |book| book.len());
-                if this.book_epoch == epoch && this.thumbnails.visible && this.thumbnails.visible_pages(len).contains(&index) {
+                if this.book_epoch == epoch
+                    && this.thumbnails.visible
+                    && this.thumbnails.visible_pages(len).contains(&index)
+                {
                     match result {
                         Ok(page) => {
                             let dimensions = (page.width, page.height);
-                            this.thumbnails.insert(page, window, len);
-                            if this.trace {
-                                eprintln!("thumb_ready epoch={epoch} page={} elapsed_us={} width={} height={} entries={} bytes={}", index + 1, elapsed.as_micros(), dimensions.0, dimensions.1, this.thumbnails.images.len(), this.thumbnails.bytes());
-                            }
+                            let inserted = this.thumbnails.insert(page, window, len);
+                            tracing::debug!(
+                                event = "thumb_ready",
+                                inserted,
+                                operation_id = operation.id,
+                                book_epoch = epoch,
+                                page = index + 1,
+                                elapsed_us = elapsed.as_micros() as u64,
+                                queue_wait_us,
+                                width = dimensions.0,
+                                height = dimensions.1,
+                                entries = this.thumbnails.images.len(),
+                                cache_bytes = this.thumbnails.bytes()
+                            );
+                            operation.finish(if inserted { "ok" } else { "error" });
                         }
                         Err(error) => {
+                            let error_kind = crate::diagnostics::error_kind(&error);
                             this.thumbnails.failed.insert(index);
-                            eprintln!("thumb_error page={} error={error:#}", index + 1);
+                            tracing::warn!(event = "thumbnail_decode_failed", error_kind);
+                            tracing::debug!(
+                                event = "thumb_error",
+                                error_kind,
+                                operation_id = operation.id,
+                                book_epoch = epoch,
+                                page = index + 1,
+                                elapsed_us = elapsed.as_micros() as u64,
+                                queue_wait_us
+                            );
+                            operation.finish("error");
                         }
                     }
-                } else if this.trace {
-                    eprintln!("thumb_discard epoch={epoch} page={}", index + 1);
+                } else {
+                    tracing::debug!(
+                        event = "thumb_discard",
+                        operation_id = operation.id,
+                        book_epoch = epoch,
+                        page = index + 1,
+                        elapsed_us = elapsed.as_micros() as u64,
+                        queue_wait_us
+                    );
+                    operation.finish("discarded");
                 }
                 // Recheck full-sized pages before starting another thumbnail.
                 this.start_decode(window, cx);
                 cx.notify();
             });
-        }).detach();
+        })
+        .detach();
     }
 
     pub fn render_thumbnails(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -226,12 +296,12 @@ impl Reader {
                                                 return;
                                             }
                                             reader.thumbnails.rows = rows;
-                                            if reader.trace {
-                                                eprintln!(
-                                                    "thumb_range epoch={epoch} pages={:?}",
-                                                    reader.thumbnails.visible_pages(count)
-                                                );
-                                            }
+                                            tracing::debug!(
+                                                event = "thumb_range",
+                                                book_epoch = epoch,
+                                                count =
+                                                    reader.thumbnails.visible_pages(count).count()
+                                            );
                                             reader.start_decode(window, cx);
                                         });
                                     });

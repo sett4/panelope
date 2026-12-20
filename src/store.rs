@@ -82,6 +82,13 @@ pub struct Settings {
     pub restore_window: bool,
     pub light: bool,
     pub white_background: bool,
+    pub autoplay_seconds: u64,
+}
+
+impl Settings {
+    pub fn autoplay_interval(&self) -> u64 {
+        self.autoplay_seconds.clamp(1, 600)
+    }
 }
 
 impl Default for Settings {
@@ -94,6 +101,7 @@ impl Default for Settings {
             restore_window: false,
             light: false,
             white_background: false,
+            autoplay_seconds: 15,
         }
     }
 }
@@ -294,7 +302,21 @@ mod tests {
         let settings: Settings = serde_json::from_str(r#"{"restore_book":true}"#).unwrap();
         assert!(settings.restore_library);
         assert!(settings.restore_book);
+        assert_eq!(settings.autoplay_interval(), 15);
         assert_eq!(settings.language, crate::i18n::Language::System);
+    }
+
+    #[test]
+    fn autoplay_interval_survives_settings_round_trip() {
+        for (seconds, expected) in [(0, 1), (7, 7), (600, 600), (601, 600)] {
+            let settings = Settings {
+                autoplay_seconds: seconds,
+                ..Settings::default()
+            };
+            let loaded: Settings =
+                serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+            assert_eq!(loaded.autoplay_interval(), expected);
+        }
     }
 
     #[test]

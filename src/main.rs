@@ -434,17 +434,24 @@ impl Reader {
         if self.book.is_none() && !self.autoplay {
             return;
         }
-        self.auto_epoch += 1;
         self.autoplay = !self.autoplay;
+        self.restart_autoplay(window, cx);
+    }
+
+    fn restart_autoplay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.auto_epoch += 1;
         cx.notify();
         if !self.autoplay {
             return;
         }
         let epoch = self.auto_epoch;
+        let interval = self.ui.store.settings.autoplay_interval();
         let executor = cx.background_executor().clone();
         cx.spawn_in(window, async move |this, cx| {
             loop {
-                executor.timer(std::time::Duration::from_secs(15)).await;
+                executor
+                    .timer(std::time::Duration::from_secs(interval))
+                    .await;
                 let result = this.update_in(cx, |reader, window, cx| {
                     if !reader.autoplay || reader.auto_epoch != epoch {
                         return false;
@@ -758,6 +765,7 @@ impl Reader {
                 self.ui.hide_overlay();
                 window.toggle_fullscreen();
             }
+            "escape" if self.ui.close_autoplay_menu() => cx.notify(),
             "escape" if window.is_fullscreen() => {
                 self.ui.hide_overlay();
                 window.toggle_fullscreen();

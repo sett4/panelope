@@ -14,6 +14,13 @@ use std::{
 
 const REPOSITORY: &str = "https://github.com/sett4/panelope/releases/download/";
 const LATEST_RELEASE: &str = "https://api.github.com/repos/sett4/panelope/releases/latest";
+const AUTO_CHECK_INTERVAL_SECONDS: u64 = 3 * 24 * 60 * 60;
+
+pub fn automatic_check_due(last_attempt: Option<u64>, now: u64) -> bool {
+    last_attempt
+        .and_then(|last| now.checked_sub(last))
+        .is_none_or(|elapsed| elapsed >= AUTO_CHECK_INTERVAL_SECONDS)
+}
 
 #[derive(Clone, Debug)]
 pub struct UpdateRelease {
@@ -284,6 +291,18 @@ pub fn restart(path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn automatic_checks_are_due_every_three_days() {
+        let last = 1_000_000;
+        let three_days = 3 * 24 * 60 * 60;
+        assert!(automatic_check_due(None, last));
+        assert!(!automatic_check_due(Some(last), last));
+        assert!(!automatic_check_due(Some(last), last + three_days - 1));
+        assert!(automatic_check_due(Some(last), last + three_days));
+        assert!(automatic_check_due(Some(last), last + three_days + 1));
+        assert!(automatic_check_due(Some(last), last - 1));
+    }
 
     #[test]
     fn selects_only_a_newer_stable_x86_64_appimage() {

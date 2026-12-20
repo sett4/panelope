@@ -189,7 +189,7 @@ impl Reader {
                 }
             }
         }
-        reader.check_update(window, cx);
+        reader.check_update(ui::UpdateCheck::Automatic, window, cx);
         reader
     }
 

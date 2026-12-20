@@ -43,6 +43,11 @@ enum Setting {
     Split,
 }
 
+pub enum UpdateCheck {
+    Automatic,
+    Manual,
+}
+
 enum UpdateState {
     Unsupported,
     Idle,
@@ -1023,12 +1028,30 @@ impl Reader {
         cx.notify();
     }
 
-    pub fn check_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn check_update(&mut self, kind: UpdateCheck, window: &mut Window, cx: &mut Context<Self>) {
         if !matches!(
             self.ui.update,
             UpdateState::Idle | UpdateState::Current | UpdateState::Failed
         ) {
             return;
+        }
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .map(|elapsed| elapsed.as_secs());
+        if let Some(now) = now {
+            if matches!(kind, UpdateCheck::Automatic)
+                && !crate::update::automatic_check_due(
+                    self.ui.store.session.last_update_check_unix_seconds,
+                    now,
+                )
+            {
+                return;
+            }
+            self.ui.store.session.last_update_check_unix_seconds = Some(now);
+            if let Err(error) = self.ui.store.save_session() {
+                eprintln!("Cannot save update check time: {error:#}");
+            }
         }
         self.ui.update = UpdateState::Checking;
         cx.notify();
@@ -1167,7 +1190,7 @@ impl Reader {
                         .child(action)
                         .on_click(cx.listener(move |s, _, window, cx| match &s.ui.update {
                             UpdateState::Idle | UpdateState::Current | UpdateState::Failed => {
-                                s.check_update(window, cx)
+                                s.check_update(UpdateCheck::Manual, window, cx)
                             }
                             UpdateState::Available(_) => s.install_update(window, cx),
                             UpdateState::Installed(_) | UpdateState::RestartFailed(_) => {

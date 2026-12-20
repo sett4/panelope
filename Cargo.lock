@@ -4792,15 +4792,19 @@ name = "panelope"
 version = "0.2.1"
 dependencies = [
  "anyhow",
+ "flate2",
+ "getrandom 0.4.4",
  "gpui",
  "gpui-kit",
  "gpui_platform",
  "image",
+ "log",
  "pdfium-render",
  "rust-i18n",
  "serde",
  "serde_json",
  "sys-locale",
+ "tracing",
  "zip",
 ]
 

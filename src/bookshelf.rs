@@ -175,7 +175,10 @@ impl Bookshelf {
                 return Some((self.nodes[index].path.clone(), contents.has_images));
             }
             Err(error) => {
-                eprintln!("Bookshelf scan failed: {error}");
+                tracing::warn!(
+                    event = "bookshelf_scan_failed",
+                    error_kind = crate::diagnostics::error_kind(&error)
+                );
                 ScanState::Failed
             }
         };
@@ -322,8 +325,8 @@ impl Reader {
         let path = absolute(&path);
         if self.ui.store.session.library_root.as_ref() != Some(&path) {
             self.ui.store.session.library_root = Some(path.clone());
-            if let Err(error) = self.ui.store.save_session() {
-                eprintln!("Cannot save bookshelf root: {error:#}");
+            if self.ui.store.save_session().is_err() {
+                tracing::error!(event = "bookshelf_root_save_failed");
             }
         }
         self.show_library_root(path, auto_open, window, cx);
@@ -365,28 +368,32 @@ impl Reader {
             return;
         };
         self.bookshelf.rebuild(cx);
-        if self.trace {
-            eprintln!("tree_scan_start path={}", path.display());
-        }
         let epoch = self.book_epoch;
+        let operation = crate::diagnostics::Operation::start("directory_scan", epoch, "folder");
         let task = cx
             .background_executor()
-            .spawn(async move { scan_directory(&path) });
+            .spawn(async move { (scan_directory(&path), operation) });
         cx.spawn_in(window, async move |reader, cx| {
-            let result = task.await;
+            let (result, operation) = task.await;
             let _ = reader.update_in(cx, |reader, window, cx| {
                 if reader.bookshelf.index(&id).is_none() {
+                    operation.finish("discarded");
                     return;
                 }
                 let count = result
                     .as_ref()
                     .map_or(0, |contents| contents.children.len());
                 let loaded = reader.bookshelf.finish_load(&id, result);
+                tracing::debug!(
+                    event = "tree_scan_done",
+                    operation_id = operation.id,
+                    book_epoch = epoch,
+                    count,
+                    elapsed_us = operation.elapsed_us()
+                );
+                operation.finish(if loaded.is_some() { "ok" } else { "error" });
                 reader.bookshelf.rebuild(cx);
                 if let Some((path, has_images)) = loaded {
-                    if reader.trace {
-                        eprintln!("tree_scan_done count={} path={}", count, path.display());
-                    }
                     if auto_open && reader.book_epoch == epoch && has_images {
                         reader.open(path, window, cx);
                     }
@@ -463,13 +470,13 @@ impl Reader {
                     }
                 }
                 Ok(Ok(None)) => (),
-                Ok(Err(error)) => {
-                    eprintln!("Bookshelf picker failed: {error:#}");
+                Ok(Err(_)) => {
+                    tracing::error!(event = "bookshelf_picker_failed");
                     reader.error = Some(ReaderError::Picker);
                     cx.notify();
                 }
-                Err(error) => {
-                    eprintln!("Bookshelf picker failed: {error:#}");
+                Err(_) => {
+                    tracing::error!(event = "bookshelf_picker_failed");
                     reader.error = Some(ReaderError::Picker);
                     cx.notify();
                 }

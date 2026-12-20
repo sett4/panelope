@@ -96,8 +96,8 @@ impl ReaderUi {
             .retain(|existing| existing != &path);
         self.store.library.history.insert(0, path.clone());
         self.store.session.last_book = Some(path);
-        if let Err(error) = self.store.save_session() {
-            eprintln!("Cannot save session: {error:#}");
+        if self.store.save_session().is_err() {
+            tracing::error!(event = "session_save_failed");
         }
     }
 }
@@ -247,8 +247,8 @@ impl Reader {
         } else {
             self.ui.store.library.bookmarks.push(path.clone());
         }
-        if let Err(error) = self.ui.store.save_library() {
-            eprintln!("Cannot save library: {error:#}");
+        if self.ui.store.save_library().is_err() {
+            tracing::error!(event = "library_save_failed");
         }
         cx.notify();
     }
@@ -788,8 +788,8 @@ impl Reader {
         let seconds = seconds.clamp(1, 600);
         if self.ui.store.settings.autoplay_seconds != seconds {
             self.ui.store.settings.autoplay_seconds = seconds;
-            if let Err(error) = self.ui.store.save_settings() {
-                eprintln!("Cannot save settings: {error:#}");
+            if self.ui.store.save_settings().is_err() {
+                tracing::error!(event = "settings_save_failed");
             }
             self.restart_autoplay(window, cx);
         }
@@ -956,8 +956,8 @@ impl Reader {
             }
             Setting::Split => defaults.layout.split = !reset && !defaults.layout.split,
         }
-        if let Err(error) = self.ui.store.save_settings() {
-            eprintln!("Cannot save settings: {error:#}");
+        if self.ui.store.save_settings().is_err() {
+            tracing::error!(event = "settings_save_failed");
         }
         cx.notify();
     }
@@ -1214,8 +1214,8 @@ impl Reader {
         let window_state = crate::store::WindowState::capture(window);
         if self.ui.store.session.window != Some(window_state) {
             self.ui.store.session.window = Some(window_state);
-            if let Err(error) = self.ui.store.save_session() {
-                eprintln!("Cannot save window state: {error:#}");
+            if self.ui.store.save_session().is_err() {
+                tracing::error!(event = "window_state_save_failed");
             }
         }
         let previous_viewport = self.ui.viewport;
@@ -1227,13 +1227,11 @@ impl Reader {
                         let _ = reader.update(cx, |reader, cx| {
                             if reader.ui.viewport != Some(bounds.size) {
                                 reader.ui.viewport = Some(bounds.size);
-                                if reader.trace {
-                                    eprintln!(
-                                        "ui_viewport width={} height={}",
-                                        bounds.size.width.as_f32(),
-                                        bounds.size.height.as_f32()
-                                    );
-                                }
+                                tracing::debug!(
+                                    event = "ui_viewport",
+                                    width = bounds.size.width.as_f32(),
+                                    height = bounds.size.height.as_f32()
+                                );
                                 cx.notify();
                             }
                         });
@@ -1242,15 +1240,18 @@ impl Reader {
             },
             move |bounds, _, window, _| {
                 for (page, image_bounds) in Self::page_layout(&pages, rtl, zoom, fit, pan, bounds) {
-                    if let Err(error) = window.paint_image(
-                        bounds,
-                        image_bounds,
-                        gpui::Corners::default(),
-                        page.image.clone(),
-                        0,
-                        false,
-                    ) {
-                        eprintln!("page paint failed: {error:#}");
+                    if window
+                        .paint_image(
+                            bounds,
+                            image_bounds,
+                            gpui::Corners::default(),
+                            page.image.clone(),
+                            0,
+                            false,
+                        )
+                        .is_err()
+                    {
+                        tracing::error!(event = "page_paint_failed");
                     }
                 }
             },
@@ -1378,13 +1379,7 @@ impl Reader {
             )
             .on_drop(cx.listener(|s, paths: &ExternalPaths, w, cx| {
                 if let Some(path) = paths.paths().first() {
-                    if s.trace {
-                        eprintln!(
-                            "external_drop path={} count={}",
-                            path.display(),
-                            paths.paths().len()
-                        );
-                    }
+                    tracing::debug!(event = "external_drop", count = paths.paths().len());
                     s.open(path.clone(), w, cx)
                 }
             }))

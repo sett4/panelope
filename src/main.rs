@@ -3,8 +3,10 @@ mod book;
 mod bookshelf;
 mod cache;
 mod catalog;
+mod diagnostics;
 mod frame;
 mod i18n;
+mod metrics;
 mod pdf;
 mod store;
 mod thumbnails;
@@ -92,10 +94,10 @@ struct Reader {
     render_edge: Option<u32>,
     forward: bool,
     prefetch: bool,
-    trace: bool,
+    frame_operation: Option<diagnostics::Operation>,
+    open_operation: Option<diagnostics::Operation>,
     request_started: Instant,
     trace_frame: bool,
-    last_frame: u64,
     opening: bool,
     open_cancel: Arc<AtomicBool>,
     auto_epoch: u64,
@@ -113,14 +115,14 @@ impl Reader {
         store: store::Store,
     ) -> Self {
         window.set_window_title("Panelope");
-        let trace = std::env::var_os("PANELOPE_TRACE").is_some();
-        if trace {
-            if let Some(gpu) = window.gpu_specs() {
-                eprintln!(
-                    "gpu device={} software={} driver={}",
-                    gpu.device_name, gpu.is_software_emulated, gpu.driver_name
-                );
-            }
+        tracing::info!(event = "backend", backend = cx.compositor_name());
+        if let Some(gpu) = window.gpu_specs() {
+            tracing::info!(
+                event = "gpu",
+                device = gpu.device_name.as_str(),
+                software = gpu.is_software_emulated,
+                driver = gpu.driver_name.as_str()
+            );
         }
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
@@ -156,10 +158,10 @@ impl Reader {
             render_edge: None,
             forward: true,
             prefetch: std::env::var("PANELOPE_PREFETCH").as_deref() != Ok("0"),
-            trace,
+            frame_operation: None,
+            open_operation: None,
             request_started: Instant::now(),
             trace_frame: false,
-            last_frame: 0,
             opening: false,
             open_cancel: Arc::new(AtomicBool::new(false)),
             auto_epoch: 0,
@@ -204,14 +206,16 @@ impl Reader {
                     }
                 }
                 Ok(Ok(None)) => (),
-                Ok(Err(error)) => {
-                    eprintln!("File picker failed: {error:#}");
+                Ok(Err(_)) => {
+                    tracing::error!(event = "file_picker_failed");
                     this.error = Some(ReaderError::Picker);
+                    this.fail_frame();
                     cx.notify();
                 }
-                Err(error) => {
-                    eprintln!("File picker failed: {error:#}");
+                Err(_) => {
+                    tracing::error!(event = "file_picker_failed");
                     this.error = Some(ReaderError::Picker);
+                    this.fail_frame();
                     cx.notify();
                 }
             });
@@ -230,8 +234,16 @@ impl Reader {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.frame_operation.take();
+        self.open_operation.take();
         self.request += 1;
         self.book_epoch += 1;
+        let format = diagnostics::input_format(&path);
+        self.open_operation = Some(diagnostics::Operation::start(
+            "book_open",
+            self.book_epoch,
+            format,
+        ));
         self.adjacent_pending = false;
         self.open_cancel.store(true, Ordering::Relaxed);
         self.open_cancel = Arc::new(AtomicBool::new(false));
@@ -250,15 +262,37 @@ impl Reader {
         self.trace_frame = false;
         cx.notify();
 
-        let task = cx
-            .background_executor()
-            .spawn(async move { Book::open(&path, &canceled) });
+        let enumeration =
+            diagnostics::Operation::start("book_enumeration", self.book_epoch, format);
+        let task = cx.background_executor().spawn(async move {
+            let queue_wait_us = enumeration.elapsed_us();
+            let started = Instant::now();
+            let result = Book::open(&path, &canceled);
+            (
+                result,
+                enumeration,
+                started.elapsed().as_micros() as u64,
+                queue_wait_us,
+            )
+        });
         cx.spawn_in(window, async move |this, cx| {
-            let result = task.await;
+            let (result, enumeration, elapsed_us, queue_wait_us) = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 if this.request != request {
+                    enumeration.finish("discarded");
                     return;
                 }
+                tracing::debug!(
+                    event = "book_enumerated",
+                    operation_id = enumeration.id,
+                    book_epoch = this.book_epoch,
+                    elapsed_us,
+                    queue_wait_us,
+                    input_format = result
+                        .as_ref()
+                        .map_or(format, |(book, _)| book.input_format())
+                );
+                enumeration.finish(if result.is_ok() { "ok" } else { "error" });
                 this.opening = false;
                 match result {
                     Ok((book, start)) => {
@@ -308,7 +342,13 @@ impl Reader {
                         this.request_frame(window, cx);
                     }
                     Err(error) => {
-                        eprintln!("Open failed: {error:#}");
+                        tracing::error!(
+                            event = "book_open_failed",
+                            error_kind = diagnostics::error_kind(&error)
+                        );
+                        if let Some(operation) = this.open_operation.take() {
+                            operation.finish("error");
+                        }
                         this.error = Some(ReaderError::Open);
                     }
                 }
@@ -339,8 +379,8 @@ impl Reader {
             record.spread_offsets.clone_from(&self.spread_offsets);
             record.fit = self.fit_mode;
         }
-        if let Err(err) = self.ui.store.save_library() {
-            eprintln!("Cannot save reading history: {err:#}");
+        if self.ui.store.save_library().is_err() {
+            tracing::error!(event = "history_save_failed");
         }
     }
 
@@ -464,9 +504,10 @@ impl Reader {
                         reader.auto_epoch += 1;
                     }
                     Ok(None) => (),
-                    Err(error) => {
-                        eprintln!("Adjacent book failed: {error:#}");
+                    Err(_) => {
+                        tracing::error!(event = "adjacent_book_failed");
                         reader.error = Some(ReaderError::Adjacent);
+                        reader.fail_frame();
                     }
                 }
                 cx.notify();
@@ -635,17 +676,32 @@ impl Reader {
         }
         self.attempted.clear();
         let current = self.current_keys();
+        self.frame_operation.take();
         let hit = current.iter().all(|&index| self.cache.contains(index));
-        if self.trace {
-            eprintln!(
-                "request id={} first={} count={} hit={} bytes={} edge={}",
-                self.request,
-                self.cursor + 1,
-                current.len(),
+        let format = self
+            .book
+            .as_ref()
+            .map_or("unknown", |book| book.input_format());
+        let unchanged = self
+            .pages
+            .iter()
+            .map(|page| page.key)
+            .eq(current.iter().copied());
+        if !current.is_empty() && !unchanged {
+            let operation = diagnostics::Operation::start("frame_ready", self.book_epoch, format);
+            tracing::debug!(
+                event = "request",
+                operation_id = operation.id,
+                id = self.request,
+                book_epoch = self.book_epoch,
+                input_format = format,
+                first = self.cursor + 1,
+                count = current.len(),
                 hit,
-                self.cache.bytes(),
-                self.render_edge.unwrap_or(0)
+                cache_bytes = self.cache.bytes(),
+                edge = self.render_edge.unwrap_or(0)
             );
+            self.frame_operation = Some(operation);
         }
         self.refresh_visible();
         self.start_decode(window, cx);
@@ -673,26 +729,34 @@ impl Reader {
             .filter_map(|index| self.cache.get(index))
             .collect();
         if !self.pages.is_empty() {
-            eprintln!(
-                "Displayed pages: {:?}",
-                self.pages
-                    .iter()
-                    .map(|p| p.key.index + 1)
-                    .collect::<Vec<_>>()
-            );
-            if self.trace {
-                eprintln!(
-                    "ready id={} first={} elapsed_us={} bytes={} entries={} evictions={} edge={}",
-                    self.request,
-                    self.cursor + 1,
-                    self.request_started.elapsed().as_micros(),
-                    self.cache.bytes(),
-                    self.cache.len(),
-                    self.cache.evictions(),
-                    self.render_edge.unwrap_or(0)
+            if let Some(operation) = self.frame_operation.take() {
+                tracing::debug!(
+                    event = "ready",
+                    operation_id = operation.id,
+                    id = self.request,
+                    book_epoch = self.book_epoch,
+                    first = self.cursor + 1,
+                    elapsed_us = self.request_started.elapsed().as_micros() as u64,
+                    cache_bytes = self.cache.bytes(),
+                    entries = self.cache.len(),
+                    evictions = self.cache.evictions(),
+                    edge = self.render_edge.unwrap_or(0)
                 );
-                self.trace_frame = true;
+                operation.finish("ok");
             }
+            if let Some(operation) = self.open_operation.take() {
+                operation.finish("ok");
+            }
+            self.trace_frame = true;
+        }
+    }
+
+    fn fail_frame(&mut self) {
+        if let Some(operation) = self.frame_operation.take() {
+            operation.finish("error");
+        }
+        if let Some(operation) = self.open_operation.take() {
+            operation.finish("error");
         }
     }
 
@@ -715,12 +779,20 @@ impl Reader {
         self.attempted.insert(index);
         self.decoding = true;
 
+        let purpose = if self.current_keys().contains(&index) {
+            "visible"
+        } else {
+            "prefetch"
+        };
+        let operation = diagnostics::Operation::start("decode", epoch, book.input_format());
         let task = cx.background_executor().spawn(async move {
+            let queue_wait_us = operation.elapsed_us();
             let started = Instant::now();
-            (LoadedPage::decode(&book, index), started.elapsed())
+            let result = LoadedPage::decode(&book, index);
+            (result, started.elapsed(), queue_wait_us, operation)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let (result, duration) = task.await;
+            let (result, duration, queue_wait_us, operation) = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 this.decoding = false;
                 // Only the active book owns this cache. A result from an older
@@ -738,32 +810,82 @@ impl Reader {
                                 let inserted = this.cache.insert(page, &protected_keys, window);
                                 if !inserted && rank < this.frame_count() {
                                     this.error = Some(ReaderError::Cache);
+                                    tracing::error!(
+                                        event = "cache_registration_failed",
+                                        error_kind = "capacity"
+                                    );
+                                    this.fail_frame();
                                 }
-                                if this.trace {
-                                    eprintln!("decode page={} elapsed_us={} inserted={} bytes={} entries={} evictions={} edge={} width={} height={}", index.index+1, duration.as_micros(), inserted, this.cache.bytes(), this.cache.len(), this.cache.evictions(), index.edge.unwrap_or(0), dimensions.0, dimensions.1);
-                                }
+                                tracing::debug!(
+                                    event = "decode",
+                                    operation_id = operation.id,
+                                    book_epoch = epoch,
+                                    purpose,
+                                    page = index.index + 1,
+                                    elapsed_us = duration.as_micros() as u64,
+                                    queue_wait_us,
+                                    inserted,
+                                    cache_bytes = this.cache.bytes(),
+                                    entries = this.cache.len(),
+                                    evictions = this.cache.evictions(),
+                                    edge = index.edge.unwrap_or(0),
+                                    width = dimensions.0,
+                                    height = dimensions.1
+                                );
+                                operation.finish(if inserted { "ok" } else { "error" });
                             }
                             Err(error) => {
+                                let error_kind = diagnostics::error_kind(&error);
                                 if rank < this.frame_count() {
-                                    eprintln!("Page decode failed: {error:#}");
+                                    tracing::error!(event = "page_decode_failed", error_kind);
                                     this.error = Some(ReaderError::Decode);
+                                    this.fail_frame();
+                                } else {
+                                    tracing::warn!(event = "prefetch_failed", error_kind);
                                 }
-                                if this.trace {
-                                    eprintln!("decode_error page={} error={error:#}", index.index+1);
-                                }
+                                tracing::debug!(
+                                    event = "decode_error",
+                                    error_kind,
+                                    operation_id = operation.id,
+                                    book_epoch = epoch,
+                                    purpose,
+                                    page = index.index + 1,
+                                    elapsed_us = duration.as_micros() as u64,
+                                    queue_wait_us
+                                );
+                                operation.finish("error");
                             }
                         }
-                    } else if this.trace {
-                        eprintln!("discard page={} reason=obsolete", index.index+1);
+                    } else {
+                        tracing::debug!(
+                            event = "discard",
+                            operation_id = operation.id,
+                            book_epoch = epoch,
+                            reason = "obsolete",
+                            purpose,
+                            elapsed_us = duration.as_micros() as u64,
+                            queue_wait_us
+                        );
+                        operation.finish("discarded");
                     }
-                } else if this.trace {
-                    eprintln!("discard page={} reason=book_changed", index.index+1);
+                } else {
+                    tracing::debug!(
+                        event = "discard",
+                        operation_id = operation.id,
+                        book_epoch = epoch,
+                        reason = "book_changed",
+                        purpose,
+                        elapsed_us = duration.as_micros() as u64,
+                        queue_wait_us
+                    );
+                    operation.finish("discarded");
                 }
                 this.refresh_visible();
                 this.start_decode(window, cx);
                 cx.notify();
             });
-        }).detach();
+        })
+        .detach();
     }
 
     fn change_zoom(&mut self, factor: f32, window: &mut Window, cx: &mut Context<Self>) {
@@ -938,12 +1060,12 @@ impl Render for Reader {
             window.on_next_frame(move |_, cx| {
                 let _ = reader.update(cx, |reader, _| {
                     if reader.request == request {
-                        reader.last_frame = request;
-                        eprintln!(
-                            "frame id={} first={} elapsed_us={}",
-                            request,
+                        tracing::debug!(
+                            event = "frame",
+                            id = request,
                             first,
-                            started.elapsed().as_micros()
+                            book_epoch = reader.book_epoch,
+                            elapsed_us = started.elapsed().as_micros() as u64
                         );
                     }
                 });
@@ -974,12 +1096,33 @@ impl Render for Reader {
 }
 
 fn main() {
-    let path = std::env::args_os().nth(1).map(PathBuf::from);
+    let mut args = std::env::args_os().skip(1);
+    let path = args.next().map(PathBuf::from);
+    let settings = store::Settings::load();
+    if path.as_deref() == Some(std::path::Path::new("--summarize-logs")) {
+        let mut paths: Vec<_> = args.map(PathBuf::from).collect();
+        if paths.is_empty()
+            && let Some(directory) = diagnostics::configured_directory(&settings.diagnostics)
+        {
+            paths.push(directory);
+        }
+        match metrics::summarize(paths) {
+            Ok(report) => println!("{}", serde_json::to_string_pretty(&report).unwrap()),
+            Err(_) => {
+                eprintln!(
+                    "Cannot summarize diagnostic logs. Provide readable JSON Lines or gzip files, or a log directory."
+                );
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    let _diagnostics = diagnostics::init(&settings.diagnostics);
+    let saved = store::Store::load(settings);
     gpui_platform::application()
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx: &mut App| {
             gpui_kit::init(cx);
-            let saved = store::Store::load();
             saved.settings.language.apply();
             gpui_kit::component::Theme::change(
                 if saved.settings.light {

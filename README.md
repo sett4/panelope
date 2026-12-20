@@ -60,6 +60,7 @@ Panelope supports Japanese and English. It follows the system language by defaul
 | --- | --- |
 | Previous or next page | Left or right arrow (follows reading direction) |
 | Next or previous page | Space, Page Down or Page Up |
+| Adjust spread by one page | Shift + page navigation key, arrow button or scroll |
 | First or last page | Home or End |
 | Single page or spread | V |
 | Auto advance (configurable interval) | A |

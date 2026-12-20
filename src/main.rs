@@ -77,6 +77,7 @@ struct Reader {
     frame_cursor: usize,
     frames: Vec<Vec<frame::Position>>,
     layout: frame::Layout,
+    spread_offsets: Vec<usize>,
     mode: Mode,
     rtl: bool,
     zoom: f32,
@@ -140,6 +141,7 @@ impl Reader {
             frame_cursor: 0,
             frames: Vec::new(),
             layout: frame::Layout::default(),
+            spread_offsets: Vec::new(),
             mode: Mode::Single,
             rtl: true,
             zoom: 1.0,
@@ -270,11 +272,15 @@ impl Reader {
                             Mode::Single
                         };
                         this.layout = defaults.layout;
+                        this.spread_offsets.clear();
                         this.fit_mode = defaults.fit;
                         let mut part = frame::Part::Whole;
                         if let Some(record) = this.ui.store.library.records.get(&path) {
                             this.rtl = record.rtl;
                             this.layout = record.layout;
+                            this.spread_offsets = record.spread_offsets.clone();
+                            this.spread_offsets.sort_unstable();
+                            this.spread_offsets.dedup();
                             this.fit_mode = record.fit;
                             this.mode = if record.spread {
                                 Mode::Spread
@@ -330,6 +336,7 @@ impl Reader {
             record.completed |= completed;
             record.part = self.frames[self.frame_cursor][0].part;
             record.layout = self.layout;
+            record.spread_offsets.clone_from(&self.spread_offsets);
             record.fit = self.fit_mode;
         }
         if let Err(err) = self.ui.store.save_library() {
@@ -340,7 +347,13 @@ impl Reader {
     fn rebuild_frames(&mut self, page: usize) {
         let Some(book) = &self.book else { return };
         let landscape: Vec<_> = (0..book.len()).map(|i| book.landscape(i)).collect();
-        self.frames = frame::plan(&landscape, self.mode == Mode::Spread, self.rtl, self.layout);
+        self.frames = frame::plan(
+            &landscape,
+            self.mode == Mode::Spread,
+            self.rtl,
+            self.layout,
+            &self.spread_offsets,
+        );
         self.select_page(page);
     }
 
@@ -370,8 +383,18 @@ impl Reader {
         self.frames.get(self.frame_cursor).map_or(0, Vec::len)
     }
 
-    fn navigate(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn navigate(
+        &mut self,
+        forward: bool,
+        shift: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.book.is_none() {
+            return;
+        }
+        if shift && self.mode == Mode::Spread {
+            self.shift_page(forward, window, cx);
             return;
         }
         let next = if forward {
@@ -390,6 +413,28 @@ impl Reader {
         }
     }
 
+    fn shift_page(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((index, position)) = frame::shift_target(&self.frames, self.frame_cursor, forward)
+        else {
+            return;
+        };
+        self.forward = forward;
+        if self.frames[index][0] == position && !self.spread_offsets.contains(&position.page) {
+            self.select_frame(index);
+        } else {
+            let book = self.book.as_ref().unwrap();
+            let landscape: Vec<_> = (0..book.len()).map(|i| book.landscape(i)).collect();
+            frame::flip_run(
+                &landscape,
+                self.layout,
+                &mut self.spread_offsets,
+                position.page,
+            );
+            self.rebuild_frames(position.page);
+        }
+        self.request_frame(window, cx);
+    }
+
     fn move_book(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(book) = &self.book else { return };
         if self.adjacent_pending {
@@ -397,7 +442,7 @@ impl Reader {
         }
         let path = book.path.clone();
         let epoch = self.book_epoch;
-        let frame = self.frame_cursor;
+        let position = (self.frame_cursor, self.cursor);
         self.adjacent_pending = true;
         let task = cx
             .background_executor()
@@ -409,7 +454,7 @@ impl Reader {
                     return;
                 }
                 reader.adjacent_pending = false;
-                if reader.frame_cursor != frame {
+                if (reader.frame_cursor, reader.cursor) != position {
                     return;
                 }
                 match next {
@@ -462,7 +507,7 @@ impl Reader {
                         return false;
                     }
                     if !reader.opening && reader.book.is_some() && !reader.pages.is_empty() {
-                        reader.navigate(true, window, cx);
+                        reader.navigate(true, false, window, cx);
                     }
                     true
                 });
@@ -753,10 +798,12 @@ impl Reader {
             return;
         }
         match event.keystroke.key.as_str() {
-            "left" => self.navigate(self.rtl, window, cx),
-            "right" => self.navigate(!self.rtl, window, cx),
-            "space" | "pagedown" => self.navigate(true, window, cx),
-            "pageup" => self.navigate(false, window, cx),
+            "left" => self.navigate(self.rtl, event.keystroke.modifiers.shift, window, cx),
+            "right" => self.navigate(!self.rtl, event.keystroke.modifiers.shift, window, cx),
+            "space" | "pagedown" => {
+                self.navigate(true, event.keystroke.modifiers.shift, window, cx)
+            }
+            "pageup" => self.navigate(false, event.keystroke.modifiers.shift, window, cx),
             "a" => self.toggle_autoplay(window, cx),
             "v" => self.toggle_mode(window, cx),
             "home" => self.jump(false, window, cx),
@@ -788,7 +835,7 @@ impl Reader {
         if event.modifiers.control {
             self.change_zoom(if delta > 0. { 1.1 } else { 1. / 1.1 }, window, cx);
         } else {
-            self.navigate(delta < 0., window, cx);
+            self.navigate(delta < 0., event.modifiers.shift, window, cx);
         }
     }
 

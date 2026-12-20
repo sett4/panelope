@@ -112,19 +112,31 @@ The AppImage script downloads linuxdeploy to `target/tools/` on first use. Set `
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
 ./scripts/build-flatpak.sh
-flatpak install --user target/packages/Panelope-0.1.0-x86_64.flatpak
+flatpak install --user target/packages/Panelope-0.2.1-x86_64.flatpak
 flatpak run io.github.sett4.panelope
 ```
 
 ### GitHub Releases
 
-Pushing a version tag matching `Cargo.toml` on `main` triggers GitHub Actions to build and publish both formats with SHA-256 checksums.
+Prepare the next release on a working branch with mise.
+
+```sh
+mise run release:prepare 0.2.1
+```
+
+Use the desired version without the `v` prefix. The task updates `Cargo.toml` and `Cargo.lock` and runs formatting checks and tests. Review the changes and merge the version update into `main` through a pull request.
+
+After the merge, publish the matching tag from an up-to-date, clean `main`.
 
 ```sh
 git switch main
-git tag v0.1.0
-git push origin v0.1.0
+git pull --ff-only
+mise run release 0.2.1
 ```
+
+The publish task checks the version and branch, runs checks, and pushes an annotated tag. GitHub Actions builds and publishes both formats with SHA-256 checksums. Check the [release workflow](https://github.com/sett4/panelope/actions/workflows/release.yml) for the result.
+
+If the tag already points to a different commit, the task stops. Choose a new version or resolve the existing release before retrying. A retry after a successful tag push reports that the tag already exists on the same commit. If the build failed after the push, rerun the failed workflow in GitHub Actions.
 
 Use `./scripts/build-deb.sh` for local Debian packages.
 

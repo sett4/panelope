@@ -114,19 +114,31 @@ Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
 ./scripts/build-flatpak.sh
-flatpak install --user target/packages/Panelope-0.1.0-x86_64.flatpak
+flatpak install --user target/packages/Panelope-0.2.1-x86_64.flatpak
 flatpak run io.github.sett4.panelope
 ```
 
 ### GitHub Releases
 
-`Cargo.toml` のバージョンと一致する `v` 付きタグを `main` のコミットに付けて GitHub に push すると、GitHub Actions が AppImage と Flatpak を生成し、SHA-256 チェックサムとともに GitHub Releases に添付します。
+作業ブランチで mise を使って次のリリースを準備します。
+
+```sh
+mise run release:prepare 0.2.1
+```
+
+バージョンは `v` を付けずに指定します。このタスクで `Cargo.toml` と `Cargo.lock` を更新し、フォーマットチェックとテストを実行します。変更内容を確認し、PR を通してバージョン更新を `main` にマージします。
+
+マージ後、最新の `main` に切り替え、作業ツリーに変更がない状態でタグを公開します。
 
 ```sh
 git switch main
-git tag v0.1.0
-git push origin v0.1.0
+git pull --ff-only
+mise run release 0.2.1
 ```
+
+公開タスクはバージョンとブランチの状態を検証し、チェックを実行した後、注釈付きタグを GitHub に push します。GitHub Actions が AppImage と Flatpak を生成し、SHA-256 チェックサムとともに GitHub Releases に添付します。[リリースワークフロー](https://github.com/sett4/panelope/actions/workflows/release.yml) で実行結果を確認できます。
+
+既存タグが別のコミットを指している場合、タスクは停止します。新しいバージョンを選ぶか、既存リリースを整理してから再実行してください。同じコミットにタグを push 済みの場合は、その旨を表示します。タグの push 後にビルドが失敗した場合は、GitHub Actions で失敗したワークフローを再実行してください。
 
 Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカル生成できます。
 

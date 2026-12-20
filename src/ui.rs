@@ -1365,6 +1365,9 @@ impl Reader {
         let top = self.top_bar(title, window, cx);
         let bottom = self.bottom_bar(cx);
         let display_bar = self.display_bar(cx);
+        let light = self.ui.store.settings.light;
+        let background = if light { 0xf1f3f5 } else { 0x202224 };
+        let foreground = if light { 0x252b33 } else { TEXT };
         let root = div()
             .id("ui")
             .track_focus(&self.focus)
@@ -1387,18 +1390,21 @@ impl Reader {
             .relative()
             .flex()
             .flex_col()
-            .bg(rgb(if self.ui.store.settings.light {
-                0xf1f3f5
-            } else {
-                0x202224
-            }))
-            .text_color(rgb(if self.ui.store.settings.light {
-                0x252b33
-            } else {
-                TEXT
-            }))
+            .bg(rgb(background))
+            .text_color(rgb(foreground))
             .when(Self::needs_title_bar(window), |el| {
-                el.child(TitleBar::new().child(div().text_sm().child("Panelope")))
+                let (bar_background, bar_foreground) = match (light, window.is_window_active()) {
+                    (true, true) => (0xfafbfc, foreground),
+                    (false, true) => (0x2b2d2f, foreground),
+                    (true, false) => (background, 0x68717a),
+                    (false, false) => (background, 0x9ca3ab),
+                };
+                el.child(
+                    TitleBar::new()
+                        .bg(rgb(bar_background))
+                        .text_color(rgb(bar_foreground))
+                        .child(div().text_sm().child("Panelope")),
+                )
             });
         if self.ui.settings && !full {
             root.child(

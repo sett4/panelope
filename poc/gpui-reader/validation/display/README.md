@@ -1,43 +1,45 @@
-# 全画面・HiDPIの技術検証
+# Fullscreen and HiDPI validation
 
-GPUI 0.3.0のウィンドウ操作と描画倍率の変更が、PDF表示を維持したままUbuntuで動作するか確認した。GPUIの `Window::toggle_fullscreen()`、`Window::viewport_size()`、`Window::scale_factor()` と既存のPDF解像度更新処理で検証できた。リーダー本体への追加変更は不要だった。
+English | [日本語](README.ja.md)
+
+We tested whether GPUI 0.3.0 window operations and rendering scale changes work on Ubuntu while maintaining PDF display. The tests used GPUI's `Window::toggle_fullscreen()`, `Window::viewport_size()`, and `Window::scale_factor()` with the existing PDF resolution update process. The reader itself required no additional changes.
 
 ## X11
 
-2560×1800 pxの隔離Xvfbとllvmpipe、全画面要求に応答する最小EWMHウィンドウマネージャーを使用した。既存のmixed.pdfを開き、XTestでF11とEscを送信して、実ウィンドウの物理寸法・PDF表示・リサイズを観測した。サムネイルとドラッグ＆ドロップを追加した統合版でも再検証した。
+We used isolated Xvfb at 2560×1800 px, llvmpipe, and a minimal EWMH window manager that responds to fullscreen requests. The test opened the existing mixed.pdf, sent F11 and Esc using XTest, and observed physical window dimensions, PDF display, and resizing. The test was repeated with the integrated build containing thumbnails and drag and drop.
 
-| 設定倍率 | 初期ウィンドウ | F11 全画面 | Esc 復帰 | 縮小 |
+| Scale | Initial window | F11 fullscreen | Esc restore | Resized |
 | --- | --- | --- | --- | --- |
 | 100% | 1120×820 | 2560×1800 | 1120×820 | 900×640 |
 | 200% | 2240×1640 | 2560×1800 | 2240×1640 | 1800×1280 |
 
-各操作後も先頭ページを維持し、サイドバーを含む表示領域に収まった。PDFのレンダー辺長は100%時に1024→2560→1024 px、200%時は初期2048 pxから縮小後1536 pxへ変わった。辺長は512 px刻みの解像度バケットであり、全画面と初期ウィンドウが同じバケットに収まる場合もある。
+After each operation, the viewer retained the first page and fit it in the available display area, including the sidebar. The PDF render edge length changed 1024→2560→1024 px at 100% and from 2048 px initially to 1536 px after resizing at 200%. Edge lengths are resolution buckets in 512 px increments, so fullscreen and the initial window can use the same bucket.
 
-![200%の全画面](scale2-fullscreen.png)
+![Fullscreen at 200%](scale2-fullscreen.png)
 
-[100%初期](scale1-initial.png) · [100%全画面](scale1-fullscreen.png) · [100%復帰](scale1-restored.png) · [100%縮小](scale1-resize.png)
+[100% initial](scale1-initial.png) · [100% fullscreen](scale1-fullscreen.png) · [100% restored](scale1-restored.png) · [100% resized](scale1-resize.png)
 
-[200%初期](scale2-initial.png) · [200%復帰](scale2-restored.png) · [200%縮小](scale2-resize.png)
+[200% initial](scale2-initial.png) · [200% restored](scale2-restored.png) · [200% resized](scale2-resize.png)
 
-保存画像は実ウィンドウのキャプチャを最大1280×900に縮小したもの。物理寸法は [x11-result.log](x11-result.log)、PDF描画要求とフレームは [scale1.log](scale1.log) と [scale2.log](scale2.log) に記録した。
+Saved images are captures of the actual windows scaled down to a maximum of 1280×900. Physical dimensions are recorded in [x11-result.log](x11-result.log), and PDF render requests and frames are recorded in [scale1.log](scale1.log) and [scale2.log](scale2.log).
 
 ## Wayland
 
-実機上のGNOME Shell（Mutter）を専用Waylandソケット・専用D-Busセッション・一時設定ディレクトリを指定してheadless起動した。仮想モニターは2560×1800 px、描画デバイスはAMD Radeon RX 6600 XT。既存のPoCバイナリで、独立したリモート入力セッションからF11とEscを送信した。倍率変更はMutterのDisplayConfig APIで実行した。
+We launched GNOME Shell (Mutter) headless on physical hardware with a dedicated Wayland socket, dedicated D-Bus session, and temporary configuration directory. The virtual monitor was 2560×1800 px, with an AMD Radeon RX 6600 XT rendering device. The test sent F11 and Esc to the existing PoC binary from an isolated remote input session. Scale changes were applied through Mutter's DisplayConfig API.
 
-| 設定倍率 | preferred_scale | 全画面の論理寸法 | Esc復帰の論理寸法 | 通常表示時のPDF辺長 |
+| Scale | preferred_scale | Fullscreen logical size | Esc restored logical size | PDF edge length in normal view |
 | --- | --- | --- | --- | --- |
 | 100% | 120 | 2560×1800 | 1080×780 | 1024 px |
 | 125% | 150 | 2048×1440 | 1080×780 | 1536 px |
 | 200% | 240 | 1280×900 | 1080×780 | 2048 px |
 
-3倍率とも、クライアントからの `xdg_toplevel.set_fullscreen` と `unset_fullscreen` に対してコンポジターが各寸法を設定したことをWaylandプロトコルで確認した。倍率変更後はPDFの解像度要求とフレーム完了ログも確認できた。倍率は120分率で通知される。
+At all three scales, the Wayland protocol confirmed that the compositor configured the corresponding dimensions in response to the client's `xdg_toplevel.set_fullscreen` and `unset_fullscreen` requests. PDF resolution requests and frame completion logs were also confirmed after scale changes. Scale is communicated in units of 1/120.
 
-証拠は [wayland-result.log](wayland-result.log) と [wayland-events.log](wayland-events.log) を参照。GNOMEのスクリーンショットDBus APIはアクセスを拒否したため、Waylandの目視キャプチャは未取得。Wayland側はプロトコル・描画ログによる検証、X11側は描画された画面を含む検証を行った。
+See [wayland-result.log](wayland-result.log) and [wayland-events.log](wayland-events.log) for evidence. The GNOME screenshot D-Bus API refused access, so no visual Wayland screenshots were obtained. Wayland validation relied on protocol and rendering logs. X11 validation also included the rendered screen.
 
-## 再現手順
+## Reproduction
 
-既存のリリースバイナリとPDFテストデータを使用する。X11スクリプトはPython3、python-xlib、Pillow、XTest対応のXvfbを必要とする。テスト専用の未使用ディスプレイ番号を使う。
+Use the existing release binary and PDF test data. The X11 script requires Python 3, python-xlib, Pillow, and Xvfb with XTest support. Use an unused display number dedicated to the test.
 
 ```bash
 Xvfb :107 -screen 0 2560x1800x24 -nolisten tcp -ac &
@@ -51,7 +53,7 @@ python3 poc/gpui-reader/validation/display/check_x11.py \
   --out /tmp/panelope-display-x11
 ```
 
-Waylandの検証はGNOME Shellのheadlessモード、GNOME MutterのRemoteDesktop・DisplayConfig D-Bus API、Python3のPyGObject、およびdbus-run-sessionを必要とする。専用環境を起動するスクリプトを使う。既存のデスクトップへの入力は発生しない。
+The Wayland validation requires GNOME Shell headless mode, GNOME Mutter RemoteDesktop and DisplayConfig D-Bus APIs, Python 3 PyGObject, and dbus-run-session. Use the script that starts a dedicated environment. It does not send input to the existing desktop.
 
 ```bash
 poc/gpui-reader/validation/display/check_wayland.sh \
@@ -60,8 +62,8 @@ poc/gpui-reader/validation/display/check_wayland.sh \
   /tmp/panelope-display-wayland
 ```
 
-## 判断
+## Decision
 
-GPUIの既存APIで、通常表示・全画面表示の往復と倍率に応じたPDF再描画を実現できる。X11とGNOME Waylandの両方で確認できたため、技術基盤採用を妨げる結果はなかった。
+GPUI's existing APIs support switching between windowed and fullscreen modes and rerendering PDFs based on the scale. This was confirmed on both X11 and GNOME Wayland. No result prevented adopting the technology.
 
-実モニター間を移動する際の倍率変更、複数モニター、全画面時に操作パネルを隠す挙動、画像の比率が異なる場合のレイアウト、他のWaylandコンポジターは本実装の検証対象。今回のWaylandテストは仮想モニターの倍率変更と実コンポジターの動作に限る。
+Scale changes during moves between physical monitors, multiple monitors, hiding controls in fullscreen, layouts with differing image aspect ratios, and other Wayland compositors remain topics for production validation. This Wayland test covered only virtual-monitor scale changes and real compositor behavior.

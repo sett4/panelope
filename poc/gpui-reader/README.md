@@ -1,10 +1,12 @@
 # Panelope GPUI PoC
 
-Rust + GPUI で Ubuntu 向け漫画リーダーの基本操作を実現できるか確認するための独立した試作。
+English | [日本語](README.ja.md)
 
-![CBZ の見開き表示](screenshots/spread-rtl.png)
+An independent proof of concept to determine whether Rust and GPUI can support the core operations of a comic reader for Ubuntu.
 
-## 起動方法
+![Two-page CBZ spread](screenshots/spread-rtl.png)
+
+## Launch
 
 ```bash
 mise install
@@ -12,71 +14,71 @@ cd poc/gpui-reader
 mise exec -- cargo run --locked -- /path/to/book.cbz
 ```
 
-引数には本棚のルートフォルダー、画像ファイル、画像フォルダー、ZIP・CBZ、PDFを指定できる。フォルダーに直属の画像があればブックとしても開く。引数を省略した場合はホームディレクトリを本棚に表示する。
+The argument may be a bookshelf root folder, image file, image folder, ZIP or CBZ archive, or PDF. A folder containing images directly is also opened as a book. Without an argument, the bookshelf displays the home directory.
 
-この PoC は GPUI 0.3.0、GPUI Kit 1.0.0 と Rust 1.100.0 を使用する。Rust のバージョンはリポジトリルートの [mise.toml](../../mise.toml) で管理する。mise をシェルで有効化済みなら `cargo run` を直接使用できる。
+This PoC uses GPUI 0.3.0, GPUI Kit 1.0.0, and Rust 1.100.0. The Rust version is managed in [mise.toml](../../mise.toml) at the repository root. You can run `cargo run` directly if mise is already active in your shell.
 
-Ubuntu で X11 バックエンドを含めてビルドするには、xcb、xkbcommon、xkbcommon-x11、FreeType の開発ライブラリが必要になる。この環境では libxkbcommon-x11 のランタイムライブラリが既に存在したため、一時ディレクトリにリンク用のシンボリックリンクを用意してビルドした。標準の開発用パッケージ `libxkbcommon-x11-dev` があれば、その回避策は不要になる。
+Building with the X11 backend on Ubuntu requires development libraries for xcb, xkbcommon, xkbcommon-x11, and FreeType. The libxkbcommon-x11 runtime library was already installed in this environment, so the build used a linker symlink in a temporary directory. The standard development package `libxkbcommon-x11-dev` eliminates that workaround.
 
-PDF閲覧にはPDFiumのネイティブライブラリが必要。初回はリポジトリルートから `./poc/gpui-reader/setup-pdfium.sh` を実行する。既存の検証環境には導入済み。
+Reading PDFs requires the native PDFium library. On the first run, execute `./poc/gpui-reader/setup-pdfium.sh` from the repository root. It is already installed in the existing validation environment.
 
-## 新しい UI のプロトタイプ
+## New UI prototype
 
-[UI デザインガイドに基づく操作可能な試作](validation/ui-prototype/README.md) を `PANELOPE_UI_PROTOTYPE=1` で起動できる。
+Launch the [interactive prototype based on the UI design guide](validation/ui-prototype/README.md) with `PANELOPE_UI_PROTOTYPE=1`.
 
-## 操作
+## Controls
 
-| 操作 | 内容 |
+| Control | Action |
 | --- | --- |
-| Shelf | 本棚を表示・非表示 |
-| Pages | ページサムネイルの表示切替・クリックでページ移動 |
-| 外部ファイルのドロップ | CBZ・PDF・画像フォルダーを開く |
-| Root… / Up | 本棚のルート選択 / 親フォルダーへ移動 |
-| 本棚のフォルダー / CBZ・PDF | 展開・折りたたみ / ブックを開く |
-| 本棚の Open | 選択した画像フォルダーまたはファイルを開く |
-| Open file / Open folder | 入力元を選択 |
-| Previous / Next | 前後のフレームへ移動 |
-| Single / Spread | 単ページ、見開きの切り替え |
-| RTL / LTR | 読み方向を変更 |
-| − / ＋ / 100% | 拡大縮小、画面フィット |
-| 左右キー、Space、PageUp / PageDown | ページ移動 |
-| Home / End | 先頭、末尾 |
-| Ctrl＋ホイール | ズーム |
-| ドラッグ | 拡大時の画像移動 |
-| F11 / Esc | 全画面切り替え、解除 |
+| Shelf | Show or hide the bookshelf |
+| Pages | Toggle page thumbnails and click one to navigate |
+| Drop external files | Open CBZ, PDF, or an image folder |
+| Root… / Up | Select the bookshelf root / move to the parent folder |
+| Bookshelf folder / CBZ or PDF | Expand or collapse / open a book |
+| Bookshelf Open | Open the selected image folder or file |
+| Open file / Open folder | Select an input source |
+| Previous / Next | Move to the previous or next frame |
+| Single / Spread | Switch between single-page and spread views |
+| RTL / LTR | Change reading direction |
+| − / ＋ / 100% | Zoom out, zoom in, or fit to the window |
+| Left/right arrows, Space, PageUp / PageDown | Navigate pages |
+| Home / End | First or last page |
+| Ctrl+scroll | Zoom |
+| Drag | Pan a zoomed image |
+| F11 / Esc | Toggle or exit fullscreen |
 
-## 実装範囲
+## Implementation scope
 
-- JPEG、PNG、WebP、フォルダー、ZIP・CBZ のページ取り込みと自然順ソート。
-- GPUI Kit の Tree による本棚、非同期のディレクトリ探索、閲覧中ブックの表示。
-- 2列の仮想グリッドによるページサムネイル。可視範囲だけを生成し、64枚のキャッシュで管理する。
-- GPUI ExternalPaths による外部ファイルのドラッグ＆ドロップ。
-- PDFiumによるPDFのページ順表示。画像・文字・ベクターとページ回転に対応し、拡大に応じて再描画する。
-- 単ページと見開き。見開きでは表紙を単独で表示し、以降を二枚ずつ組み合わせる。
-- ワーカーで画像をデコードし、GPUI の RenderImage へ変換する。
-- ブックと描画要求を識別し、古いブックや不要な先読みの結果を破棄する。同時に一ページだけデコードする。
-- 周辺フレームを先読みし、デコード済みページのキャッシュを256 MiBに制限する。
-- テクスチャの最大辺を4096ピクセルに抑え、キャッシュから外れたテクスチャを解放する。
-- 一枚の入力を64 MiBに制限する。画像デコーダにも寸法と割り当て上限を指定する。
+- Load JPEG, PNG, WebP, folders, and ZIP or CBZ archives with natural ordering.
+- Bookshelf using GPUI Kit Tree, asynchronous directory scanning, and an indicator for the open book.
+- Page thumbnails in a virtual two-column grid. Generate only thumbnails in the visible range and manage them in a 64-image cache.
+- External file drag and drop using GPUI ExternalPaths.
+- Render PDF pages in page order using PDFium. Support images, text, vectors, and page rotation, and rerender when zoom changes.
+- Single-page and spread views. The spread view displays the cover alone, then combines pages in pairs.
+- Decode images on a worker and convert them to GPUI RenderImage objects.
+- Identify books and render requests, and discard results for old books or obsolete prefetch requests. Decode one page at a time.
+- Prefetch neighboring frames with a 256 MiB decoded-page cache.
+- Limit the longest side of textures to 4096 pixels and release evicted textures.
+- Limit each input to 64 MiB and set dimension and memory allocation limits for the image decoder.
 
-この段階ではパスワード付きPDF、RAR・7z、横長画像の見開き判定、履歴の永続化をビューアに実装していない。RAR・7z は独立した Rust + libarchive の技術検証済み。
+At this stage, the viewer does not implement password-protected PDFs, RAR or 7z archives, spread detection for landscape images, or persistent history. RAR and 7z have been validated separately using Rust and libarchive.
 
-## 検証結果
+## Validation results
 
-| 項目 | 確認結果 |
+| Item | Result |
 | --- | --- |
-| Rust 1.100.0 / GPUI 0.3.0 | ビルド成功 |
-| Wayland / X11 | ウィンドウ起動、CBZ のページ読み込みを確認 |
-| フォルダー / CBZ | 同じテスト画像群を同じ自然順で表示 |
-| 見開き | 二枚が表示され、RTLとLTRの切り替えで物理配置が反転 |
-| ズーム | 100%から125%への表示拡大を画面で確認 |
-| 大きな画像 | 4000×6000 JPEG をデコードし、縮小して表示 |
-| 長いブック | 200ページの CBZ を開き、先頭から末尾へ移動し、先頭へ戻れることを確認 |
+| Rust 1.100.0 / GPUI 0.3.0 | Build succeeded |
+| Wayland / X11 | Confirmed window launch and CBZ page loading |
+| Folder / CBZ | Displayed the same test images in the same natural order |
+| Spread | Displayed two pages and reversed their physical positions when switching RTL and LTR |
+| Zoom | Visually confirmed enlargement from 100% to 125% |
+| Large image | Decoded and displayed a scaled-down 4000×6000 JPEG |
+| Long book | Opened a 200-page CBZ, moved from first to last page, and returned to the first page |
 
-見開き、ズーム、高解像度、長いブックの操作確認は隔離した Xvfb とソフトウェア Vulkan 環境で実施した。追加検証では実機の Radeon RX 6600 XT で先読みあり・なしの比較とメモリ取得を実施した。ドラッグ操作も別途確認した。メモリの長時間測定とファイル選択ダイアログの詳細確認は今後の検証対象。全画面とスケールは追加の技術検証を参照。
+Spread, zoom, high-resolution, and long-book operations were tested in isolated Xvfb and software Vulkan environments. Subsequent validation used a physical Radeon RX 6600 XT to compare prefetching on and off and collect memory measurements. Dragging was also tested separately. Long-term memory measurements and detailed file picker tests remain future work. See the additional technical validation for fullscreen and scaling.
 
-結果と再現方法は [先読み・画像キャッシュの検証](validation/README.md) 、[PDFの技術検証](validation/pdf/README.md)、[フォルダーツリー・本棚の技術検証](validation/bookshelf/README.md) を参照。
+See [Prefetch and image cache validation](validation/README.md), [PDF validation](validation/pdf/README.md), and [Bookshelf and folder tree validation](validation/bookshelf/README.md) for results and reproduction instructions.
 
-追加の技術検証は [サムネイル](validation/thumbnails/README.md)、[ドラッグ＆ドロップ](validation/drag-drop/README.md)、[全画面・HiDPI](validation/display/README.md)、[RAR・7z](validation/archives/README.md) に記録した。
+Additional validation is available for [Thumbnails](validation/thumbnails/README.md), [Drag and drop](validation/drag-drop/README.md), [Fullscreen and HiDPI](validation/display/README.md), and [RAR and 7z](validation/archives/README.md).
 
-設計資料は [docs/design/README.md](../../docs/design/README.md)。
+See [docs/design/README.md](../../docs/design/README.md) for design documentation.

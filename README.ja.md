@@ -131,10 +131,12 @@ Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカ�
 ## 技術資料
 
 - [設計資料一覧](docs/design/README.ja.md)
-- [Requirements](docs/design/requirements.md)
+- [Requirements](docs/design/requirements.ja.md)
 - [多言語化設計](docs/design/i18n.ja.md)
-- [UI デザインガイド](docs/design/ui-design.md)
-- [先行技術検証](poc/gpui-reader/README.md)
+- [UI デザインガイド](docs/design/ui-design.ja.md)
+- [先行技術検証](poc/gpui-reader/README.ja.md)
+- [調査資料](docs/research/README.ja.md)
+- [初期リリースの検証](docs/validation/initial-release/README.ja.md)
 
 本実装は Rust、GPUI、GPUI Kit、PDFium、libarchive を使います。GPUI Linux 0.3.0 の X11 ドロップ修正を `vendor/gpui_platform_linux` に同梱しています。
 

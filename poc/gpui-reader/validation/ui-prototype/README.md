@@ -1,10 +1,12 @@
-# GPUI UI プロトタイプ
+# GPUI UI prototype
 
-[UI デザインガイド](../../../../docs/design/ui-design.md) のワイヤーフレームを操作できるようにした試作。GPUI 0.3.0 と GPUI Kit 1.0.0、既存 PoC のファイルツリー、ページ描画、サムネイル処理を利用する。
+English | [日本語](README.ja.md)
 
-## 起動
+An interactive prototype of the wireframes from the [UI design guide](../../../../docs/design/ui-design.md). It uses GPUI 0.3.0, GPUI Kit 1.0.0, and the file tree, page rendering, and thumbnail processing from the existing PoC.
 
-リポジトリのルートから実行する。
+## Launch
+
+Run from the repository root.
 
 ```bash
 PANELOPE_UI_PROTOTYPE=1 mise exec -- cargo run --release --locked \
@@ -12,36 +14,36 @@ PANELOPE_UI_PROTOTYPE=1 mise exec -- cargo run --release --locked \
   'poc/gpui-reader/validation/ui-prototype/demo/Sample 01.cbz'
 ```
 
-`demo/` には操作確認用のオリジナルの図形ページを収録した CBZ が2冊ある。引数を手元の漫画ファイルに変更してもよい。従来の技術検証用 UI は環境変数を指定せずに起動できる。
+The `demo/` directory contains two CBZ books with original geometric pages for interaction testing. The argument can be replaced with a local comic file. Launch the original technical validation UI without setting the environment variable.
 
-## 操作
+## Controls
 
-- 左端のアイコンから本棚、ページ、履歴、ブックマークを切り替える。同じアイコンをもう一度クリックするとパネルが閉じる。
-- パネルの右端をドラッグするとパネル幅が変わる。
-- 上部のアイコンからファイル・フォルダー選択、ブックマーク、単ページ・見開き、読み方向、全画面を操作する。アイコンにツールチップを表示する。
-- 下部の矢印、スライダー、キーボードでページ移動する。スライダーの向きは読み方向に追従する。
-- 下部の拡大縮小ボタンとフィットを操作する。F11 で全画面へ切り替え、Esc で戻る。全画面では上下端にポインターを移すと操作バーが表示され、ページはバーを除いた領域にフィットする。
+- Use the left-side icons to switch between the bookshelf, pages, history, and bookmarks. Click the same icon again to close the panel.
+- Drag the right edge of a panel to resize it.
+- Use the top icons to choose files or folders, bookmark a book, switch between single-page and spread views, change reading direction, and toggle fullscreen. The icons show tooltips.
+- Navigate pages with the bottom arrows, slider, and keyboard. The slider direction follows the reading direction.
+- Use the bottom zoom and fit buttons. Enter fullscreen with F11 and return with Esc. In fullscreen, moving the pointer to the top or bottom edge shows the control bars, and the page fits the space excluding the bars.
 
-履歴、ブックマーク、パネル幅は試作の起動中に保持する。テーマはダークテーマのみ。初期の最小ウィンドウ寸法は 560 × 380 論理 px とした。永続化、ライトテーマ、最終的な寸法・配色は本実装の検討対象とする。
+The prototype retains history, bookmarks, and panel width while running. Only the dark theme is available. The initial minimum window size is 560 × 380 logical px. Persistence, a light theme, and final dimensions and colors are topics for the production implementation.
 
-## 実画面の検証
+## On-screen validation
 
-隔離した X11 環境で実際に GPUI を起動し、XTest によるマウス・キーボード操作で画面をキャプチャした。実機の Ubuntu デスクトップ上でもプロトタイプが AMD Radeon RX 6600 XT で初回ページを描画したことをログで確認した。
+GPUI was actually launched in an isolated X11 environment, and screens were captured after mouse and keyboard interaction using XTest. Logs also confirmed that the prototype rendered its first page on the physical Ubuntu desktop with an AMD Radeon RX 6600 XT.
 
-| 操作 | 実画面 |
+| Operation | Screenshot |
 | --- | --- |
-| 本棚と見開き | [spread.png](spread.png) |
-| パネルの折りたたみ | [collapsed.png](collapsed.png) |
-| パネルの幅変更と再表示 | [resized.png](resized.png)、[restored.png](restored.png) |
-| ページサムネイル | [pages.png](pages.png) |
-| 履歴 | [history.png](history.png) |
-| 次のブックとブックマーク | [second-book.png](second-book.png)、[bookmarks.png](bookmarks.png) |
-| スライダーによるページジャンプ | [seek.png](seek.png) |
-| 全画面と操作バー | [fullscreen.png](fullscreen.png)、[fullscreen-controls.png](fullscreen-controls.png) |
+| Bookshelf and spread | [spread.png](spread.png) |
+| Collapse the panel | [collapsed.png](collapsed.png) |
+| Resize and reopen the panel | [resized.png](resized.png), [restored.png](restored.png) |
+| Page thumbnails | [pages.png](pages.png) |
+| History | [history.png](history.png) |
+| Next book and bookmarks | [second-book.png](second-book.png), [bookmarks.png](bookmarks.png) |
+| Page jump with slider | [seek.png](seek.png) |
+| Fullscreen and control bars | [fullscreen.png](fullscreen.png), [fullscreen-controls.png](fullscreen-controls.png) |
 
-ページのフィット計算には GPUI が割り当てた描画領域の矩形を使用する。X11 では通常表示と全画面で操作バーを表示した状態のページ下端を確認し、全画面ではバーの高さを除いた領域に合わせて見開きの幅も縮小することを確認した。
+The page fit calculation uses the rendering rectangle allocated by GPUI. The X11 test checked the bottom edge of the page both in normal view and in fullscreen with the control bars visible. In fullscreen, spread width also shrank to fit the area excluding bar height.
 
-検証ログは [x11.log](x11.log)。再現には Xvfb、Python 3、python-xlib、Pillow、および llvmpipe の Vulkan ICD が必要。専用の未使用ディスプレイ番号を使用する。
+See [x11.log](x11.log) for validation logs. Reproduction requires Xvfb, Python 3, python-xlib, Pillow, and the llvmpipe Vulkan ICD. Use a dedicated, unused display number.
 
 ```bash
 Xvfb :108 -screen 0 1440x1000x24 -nolisten tcp -ac &

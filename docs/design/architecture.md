@@ -1,53 +1,55 @@
-# Panelope の技術基盤とアーキテクチャ
+# Panelope technology and architecture
 
-> 初期比較に基づくGTK4前提の設計案。後続の[GPUI技術検証](README.md#技術検証)により、現在はGPUI + GPUI Kitが本実装の有力候補となった。UI基盤に依存しないドメイン設計は引き続き参照できる。
+English | [日本語](architecture.ja.md)
 
-## 推奨構成
+> This proposal assumes GTK4, based on the initial comparison. Subsequent [GPUI technical validation](README.md#technical-validation) made GPUI + GPUI Kit a strong candidate for the actual implementation. The domain design remains useful independently of the UI framework.
 
-Ubuntu を主な利用環境とし、数百ページの漫画を快適に読むローカルデスクトップアプリを作るなら **Rust + GTK4** を第一候補とする。
+## Recommended stack
 
-| 領域 | 採用候補 |
+For a local desktop application that runs primarily on Ubuntu and makes comics of several hundred pages comfortable to read, the first candidate is **Rust + GTK4**.
+
+| Area | Candidate |
 | --- | --- |
-| 言語・ビルド | Rust stable、Cargo |
-| デスクトップ UI | GTK4 (gtk4-rs)、必要に応じて libadwaita |
-| 画像描画 | GTK Widget の snapshot、GDK Texture |
-| 画像読み込み | image crate、JPEG・PNG・WebP を有効化 |
-| ZIP・CBZ | zip crate、エントリ単位の読み込み |
-| PDF | PDFium + pdfium-render（GPUI PoCで検証済み） |
-| RAR・7z | libarchive（[独立した技術検証](../../poc/gpui-reader/validation/archives/README.md)済み） |
-| 非同期処理 | 固定数のワーカーと容量制限つきチャネル |
-| 設定 | serde による JSON、XDG_CONFIG_HOME |
-| 履歴 | JSON、XDG_DATA_HOME |
-| セッション | JSON、XDG_STATE_HOME |
-| サムネイル | 必要になった時点でディスクキャッシュ、XDG_CACHE_HOME |
-| 配布 | 開発中は Cargo、GitHub Releases では AppImage と Flatpak バンドルを配布 |
+| Language and build | Rust stable, Cargo |
+| Desktop UI | GTK4 (gtk4-rs), libadwaita if needed |
+| Image rendering | GTK widget snapshot, GDK Texture |
+| Image loading | image crate with JPEG, PNG, and WebP enabled |
+| ZIP and CBZ | zip crate, loading individual entries |
+| PDF | PDFium + pdfium-render (validated in the GPUI PoC) |
+| RAR and 7z | libarchive ([independent technical validation](../../poc/gpui-reader/validation/archives/README.md) completed) |
+| Asynchronous work | Fixed number of workers and bounded channels |
+| Settings | JSON using serde, XDG_CONFIG_HOME |
+| History | JSON, XDG_DATA_HOME |
+| Session | JSON, XDG_STATE_HOME |
+| Thumbnails | On-demand disk cache, XDG_CACHE_HOME |
+| Distribution | Cargo during development, AppImage and Flatpak bundles on GitHub Releases |
 
-現時点では設定・読書記録・セッションを JSON で保存する。高度な検索や複数プロセスからの同時更新が必要になった段階で SQLite を検討する。
+Settings, reading records, and sessions are currently stored as JSON. Consider SQLite if advanced searches or concurrent updates from multiple processes become necessary.
 
-根拠となる公式資料は [gtk4-rs の GTK4 ガイド](https://gtk-rs.org/gtk4-rs/git/book/)、[GTK の描画 API](https://docs.gtk.org/gtk4/method.Snapshot.append_texture.html)、[zip::ZipArchive](https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html)、[image::Limits](https://docs.rs/image/latest/image/struct.Limits.html)、[rusqlite](https://docs.rs/rusqlite/latest/rusqlite/)、[XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/)。
+The supporting official references are the [GTK4 guide for gtk4-rs](https://gtk-rs.org/gtk4-rs/git/book/), [GTK rendering API](https://docs.gtk.org/gtk4/method.Snapshot.append_texture.html), [zip::ZipArchive](https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html), [image::Limits](https://docs.rs/image/latest/image/struct.Limits.html), [rusqlite](https://docs.rs/rusqlite/latest/rusqlite/), and [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/).
 
-## 他の技術との比較
+## Comparison with other technologies
 
-機能の実現可能性や配布、実装コストを考慮した設計上の判断。性能測定による順位ではない。
+This design judgment considers feature feasibility, distribution, and implementation cost. It does not rank the technologies by measured performance.
 
-| 技術 | 利点 | 留意点 |
+| Technology | Advantages | Considerations |
 | --- | --- | --- |
-| Rust + GTK4 | Ubuntu との親和性、画像バッファの所有権と並列処理を一言語で管理 | GTK 固有の UI と Rust の習得コスト |
-| Python + PySide6 | Qt Graphics View のズーム・回転・配置機能により試作が早い | Python と Qt の所有権境界や配布の確認が必要 |
-| Rust + Tauri + TypeScript | Web UI の開発経験を使える。Rust で読み込みを管理可能 | WebView と Rust の画像受け渡し、両側のキャッシュやメモリ管理 |
-| C++ + Qt6 | 豊富な描画 API、ネイティブな GUI ツールキット | C++ の開発とメモリ管理の負担 |
+| Rust + GTK4 | Good integration with Ubuntu. One language for image buffer ownership and parallel processing | Learning GTK-specific UI patterns and Rust |
+| Python + PySide6 | Rapid prototyping with Qt Graphics View for zoom, rotation, and layout | Verify Python and Qt ownership boundaries and distribution |
+| Rust + Tauri + TypeScript | Reuses web UI development experience. Rust can handle loading | Image transfer between WebView and Rust, caches and memory management on both sides |
+| C++ + Qt6 | Rich rendering API and native GUI toolkit | C++ development and memory management overhead |
 
-GTK はメインスレッドで UI を扱う。GdkTexture は不変の画像オブジェクトであり、別スレッドで生成した画像データを画面に表示する構成に向く。Qt は QGraphicsView が表示変形を提供する。Tauri は Rust と WebView のプロセスモデルを持つ。このアプリでは画像データの処理と画面表示を同じ言語で管理できる点を重視した。
+GTK handles UI on the main thread. GdkTexture is an immutable image object and suits displaying image data generated on another thread. Qt provides display transformations in QGraphicsView. Tauri has a process model based on Rust and WebView. This application prioritizes managing image processing and display in the same language.
 
-出典は [GTK threading](https://docs.gtk.org/gtk4/section-threading.html)、[GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html)、[Qt Graphics View](https://doc.qt.io/qt-6/graphicsview.html)、[Tauri Architecture](https://v2.tauri.app/concept/architecture/)。
+References include [GTK threading](https://docs.gtk.org/gtk4/section-threading.html), [GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html), [Qt Graphics View](https://doc.qt.io/qt-6/graphicsview.html), and [Tauri Architecture](https://v2.tauri.app/concept/architecture/).
 
-Rust の GUI としては Slint も候補に挙がった。今回の比較では GTK4 を第一候補に絞り、Slint の適性は未検証である。
+Slint was another Rust GUI candidate. The comparison selected GTK4 as the first candidate. Slint's suitability remains unverified.
 
-Python が最も得意で、まず個人用の実用版が欲しい場合は PySide6 も有力な選択肢になる。Rust の学習意欲や長期的な保守を優先するなら GTK4 を選ぶ。
+PySide6 is also a strong option for developers who are most experienced with Python and want a usable personal application first. GTK4 is the choice when learning Rust or long-term maintenance is a priority.
 
-## プロセスとモジュール
+## Processes and modules
 
-一つのデスクトップアプリとして、最初は一つの Cargo パッケージに収める。UI 側にセッションと描画状態、ワーカー側に I/O とデコードの責務を置く。コアは GTK に依存させない。
+Start with a single Cargo package for the desktop application. The UI owns session and rendering state. Workers handle I/O and decoding. Keep the core independent of GTK.
 
 ```mermaid
 flowchart TD
@@ -55,7 +57,7 @@ flowchart TD
     Controller --> Domain["Book / Page / FramePlanner"]
     Controller --> Catalog["BookCatalog"]
     Catalog --> Source
-    Controller -->|"LoadRequest"| Worker["読み込みワーカー"]
+    Controller -->|"LoadRequest"| Worker["Loading workers"]
     Worker --> Source["DirectorySource / ZipSource / PdfSource"]
     Worker --> Decoder["ImageDecoder"]
     Worker -->|"LoadResult"| Controller
@@ -67,45 +69,45 @@ flowchart TD
 
 ```text
 src/
-  main.rs       # GTK 起動、依存関係の構築
-  app.rs        # アクション、セッション管理
-  catalog.rs    # ブック一覧、前後移動
+  main.rs       # GTK startup and dependency construction
+  app.rs        # Actions and session management
+  catalog.rs    # Book list, previous and next book
   domain/
-    book.rs     # BookId、PageId、Book
-    frame.rs    # 見開き計算と位置
-    settings.rs # 読み順・表示設定
+    book.rs     # BookId, PageId, Book
+    frame.rs    # Spread calculation and position
+    settings.rs # Reading order and display settings
   source/
-    mod.rs      # 入力共通の境界
+    mod.rs      # Common input boundary
     directory.rs
     zip.rs
-    pdf.rs        # PDF ページソース
-  loader.rs     # 読み込み要求、優先度、キャンセル
-  image.rs      # メタデータ・デコード
-  cache.rs      # 使用量、解放順位
-  store.rs      # 設定・履歴
+    pdf.rs        # PDF page source
+  loader.rs     # Loading requests, priority, cancellation
+  image.rs      # Metadata and decoding
+  cache.rs      # Memory usage and eviction order
+  store.rs      # Settings and history
   ui/
     window.rs
     reader.rs
     bookshelf.rs
 ```
 
-この構成は提案段階であり、コードは未作成。フォルダーと ZIP の対応が成立するまで抽象化を増やさず、必要になったらドメインを別 crate に抽出可能な依存方向にする。
+This structure is a proposal and has no implementation yet. Avoid introducing more abstractions until both folder and ZIP support work. Keep dependencies directed so the domain can be extracted into a separate crate when needed.
 
-| モジュール | 責務 |
+| Module | Responsibility |
 | --- | --- |
-| ReaderController | 開く、閉じる、ページ移動、表示設定変更、処理中状態、失敗通知 |
-| BookCatalog | 現在の親ディレクトリにあるブック一覧と前後移動 |
-| BookSource | ページの列挙、指定解像度のページ画像の生成、コンテナ資源の解放 |
-| FramePlanner | 整列済みページと表示設定から表示フレームを生成 |
-| PageLoader | デコード要求、優先度、キャンセル、読み込み失敗 |
-| ImageDecoder | 画像形式ごとの情報取得、画像デコード |
-| ImageCache | バイト単位の容量管理、表示中データの保護、破棄 |
-| Renderer | サイズ計算、配置、拡大、移動、描画 |
-| ReadingStore | ブックごとの状態、履歴、アプリ設定を保存・復元 |
+| ReaderController | Open, close, navigate pages, change display settings, represent busy state, report failures |
+| BookCatalog | List books in the current parent directory, navigate to previous or next book |
+| BookSource | Enumerate pages, generate page images at the requested resolution, release container resources |
+| FramePlanner | Generate display frames from sorted pages and display settings |
+| PageLoader | Decode requests, prioritization, cancellation, loading failures |
+| ImageDecoder | Read format-specific information and decode images |
+| ImageCache | Byte-based capacity management, protect displayed data, evict unused data |
+| Renderer | Size calculations, placement, zoom, pan, rendering |
+| ReadingStore | Save and restore per-book state, history, and application settings |
 
-FramePlanner とページ順の計算は UI やアーカイブライブラリから独立した関数で実装する。初期段階はクラス階層やジョブプラグインを増やさず、フォルダーと ZIP の二つの入力が同じ処理を通るようにする。
+Implement FramePlanner and page ordering as functions independent of the UI and archive libraries. Initially, avoid adding class hierarchies or job plugins. Route both folder and ZIP input through the same processing steps.
 
-## 中核の型
+## Core types
 
 ```rust
 struct Book {
@@ -151,11 +153,11 @@ enum ReaderState {
 }
 ```
 
-Book は自然順に並んだページのメタデータを持つ。Frame は必ず Book のページを参照し、左右配置は ReadingDirection から決定する。ReadingSession が現在位置とブック設定の唯一の所有者になる。ReaderState を enum にすることで、ロード中に閲覧位置を要求するような矛盾した状態を表しにくくする。
+Book contains metadata for pages sorted in natural order. A Frame always references pages in the Book. ReadingDirection determines their left and right placement. ReadingSession is the sole owner of the current position and book settings. Modeling ReaderState as an enum makes it harder to represent contradictory states, such as requesting a reading position during loading.
 
-## データモデル
+## Data model
 
-中核の Rust 型に対応する言語非依存のデータ仕様。
+A language-independent data specification corresponding to the core Rust types.
 
 ```text
 BookId
@@ -198,19 +200,19 @@ ReadingSession
   settings: BookSettings
 ```
 
-PageId はブック内の論理識別子。ファイル形式を追加しても、読み込み側は PageId でエントリを取得できるようにする。ZIP 内に同名エントリがある場合は出現番号で区別する。入れ子アーカイブを追加する際はエントリの連鎖に拡張する。PDF の識別子は文書内の0始まりページ番号を使用する。
+PageId is a logical identifier within a book. Even when adding file formats, the loader should retrieve an entry using its PageId. Distinguish multiple ZIP entries with the same name by their occurrence number. When adding nested archives, extend the identifier to an entry chain. PDF identifiers use the zero-based page number in the document.
 
-Linux のファイルシステムでは大文字・小文字を区別する場合がある。パスの正規化で全てを小文字に変換しない。アーカイブ内の論理パスにはホストディレクトリのパス規則を適用しない。
+Linux filesystems may be case-sensitive. Do not convert all paths to lowercase during normalization. Logical archive paths do not follow the host directory's path rules.
 
-## 入力とデコード
+## Input and decoding
 
-BookSource の境界はページ一覧取得と、ページ ID と目標解像度を指定した描画。フォルダーと ZIP では画像を読み込んでデコードし、PDF ではページをラスタライズする。CBZ は漫画用の ZIP アーカイブなので、ZIP と共通の実装で開く。ZIP のランダムアクセスには ZipArchive の by_index を利用できる。同じ名前を持つエントリは実際のライブラリでの列挙・読み出し特性を検証する。ZIP の全展開を前提にしない。
+The BookSource boundary handles page enumeration and rendering given a page ID and target resolution. Folders and ZIP files require loading and decoding images, while PDFs require rasterizing pages. CBZ is a ZIP archive for comics, so it uses the same implementation as ZIP. ZipArchive's by_index supports random access. Verify how the actual library enumerates and reads entries with identical names. Avoid relying on full ZIP extraction.
 
-RAR・7z が必要になった場合は同じ境界へ追加する。ソリッド圧縮の場合は順次展開が必要なことがあるので、一定範囲の事前展開や一時キャッシュを評価する。[libarchive](https://libarchive.org/)。
+Add RAR and 7z to the same boundary when needed. Solid compression may require sequential extraction, so evaluate pre-extracting a limited range and temporary caches. [libarchive](https://libarchive.org/).
 
-画像デコードは専用ワーカーで実行し、幅・高さ、展開バイト数、デコード中メモリを制限する。image crate の Limits も利用する。GTK ライブラリの直接画像読み込み API は配布物等の信頼できる画像を想定しているため、漫画画像は別のデコーダで処理する。デコード済み RGBA バッファは形式と stride を指定して GdkMemoryTexture に渡せる。[GdkMemoryTexture](https://docs.gtk.org/gdk4/ctor.MemoryTexture.new.html)、[GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html)。
+Dedicated workers decode images while limiting width, height, decompressed bytes, and memory during decoding. Use the image crate's Limits as well. GTK's direct image-loading APIs expect trusted images such as packaged application assets. Process comic images with a separate decoder. A decoded RGBA buffer can be passed to GdkMemoryTexture with the specified format and stride. See [GdkMemoryTexture](https://docs.gtk.org/gdk4/ctor.MemoryTexture.new.html) and [GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html).
 
-## 入力形式共通のインターフェース
+## Common interface for input formats
 
 ```text
 openBook(path) -> BookSource | OpenError
@@ -221,75 +223,75 @@ ImageDecoder.readMetadata(stream) -> dimensions and image format
 ImageDecoder.decode(stream, targetSize, cancelToken) -> decoded image
 ```
 
-画像を直接指定された場合は親フォルダーを開き、その画像を開始ページとして選ぶ。ZIP は中央ディレクトリ等からエントリを列挙し、必要なページだけ展開する。ZIP 内のサブディレクトリは初期段階から収集する。
+When a user selects an image directly, open its parent folder and select that image as the starting page. For ZIP, enumerate entries from the central directory or equivalent structure and extract only the required pages. Include subdirectories within ZIP archives from the initial implementation.
 
-自然順ソートはパス要素を数字と文字列に分けて比較する。同値になった場合は元の完全なエントリ名と出現番号で順序を確定させる。大文字・小文字、先頭ゼロ、桁数が異なる場合の期待順はテストで定義する。
+Natural-order sorting splits path components into numbers and strings for comparison. If these compare equal, use the original complete entry name and occurrence number to establish the order. Tests define the expected ordering for differences in case, leading zeros, and digit counts.
 
-アーカイブ内のファイルを出力先のパスとして直接使わない。可能な限りストリームで読み込み、エントリ個数、展開バイト数、画像寸法、同時読み込み数に上限を設ける。将来一時展開が必要になった場合は管理する一時ディレクトリに限定する。
+Avoid using archive entry names directly as output paths. Read streams where possible and limit the number of entries, decompressed bytes, image dimensions, and concurrent loads. If temporary extraction becomes necessary, confine it to a managed temporary directory.
 
-## PDF 対応
+## PDF support
 
-PDF は内部ページ順に列挙し、ページ単位でラスタライズする。画像だけの PDF も、文字やベクターを含む PDF も同じ描画処理を使う。初期表示では画面サイズに合う解像度に変換し、拡大時に必要に応じて高解像度で再描画する。単ページ・見開き・ページ移動・履歴・キャッシュは既存の処理を共通利用する。
+Enumerate PDF pages in document order and rasterize them individually. Image-only PDFs and PDFs containing text or vectors go through the same rendering process. Render at an appropriate resolution for the screen on initial display, and rerender at a higher resolution as needed when zooming in. Single-page and spread views, page navigation, history, and cache use the same existing processing.
 
-第一候補は PDFium と Rust バインディングの `pdfium-render`。Linux 向けネイティブライブラリの配布方法を確認し、PDF 描画は専用ワーカーで直列化する。全ページの事前画像化は避ける。[PDF ページ描画 API](https://docs.rs/pdfium-render/latest/pdfium_render/prelude/struct.PdfPage.html)、[pdfium-render のスレッド安全性](https://docs.rs/pdfium-render/latest/pdfium_render/)。
+The first candidate is PDFium with the Rust binding `pdfium-render`. Verify how to distribute the native library on Linux and serialize PDF rendering on a dedicated worker. Avoid rasterizing every page in advance. See the [PDF page rendering API](https://docs.rs/pdfium-render/latest/pdfium_render/prelude/struct.PdfPage.html) and [pdfium-render thread safety](https://docs.rs/pdfium-render/latest/pdfium_render/).
 
-[PDFの技術検証](../../poc/gpui-reader/validation/pdf/README.md) では PDFium 8179 と pdfium-render 0.9.8 を使用し、専用スレッドで文書と描画を管理した。PDFのキャッシュをページ番号と描画解像度で識別し、拡大時に高解像度へ更新する構成を確認した。
+The [PDF technical validation](../../poc/gpui-reader/validation/pdf/README.md) used PDFium 8179 and pdfium-render 0.9.8, handling documents and rendering on a dedicated thread. It validated PDF cache keys based on page number and rendering resolution, with updates to higher resolution when zooming in.
 
-初期対応の範囲はページ表示、拡大、見開き、位置保存。PDF の編集、OCR、文字検索などは必要性を確認して検討する。PDF の利用頻度が高い場合は P0 に繰り上げる。
+Initial PDF support covers page display, zoom, spreads, and saving the reading position. Consider PDF editing, OCR, and text search according to demand. Promote PDF support to P0 if users frequently read PDFs.
 
-## 見開きの計算
+## Spread calculation
 
-初期実装では整列済みページから安定したフレーム列を計算する。前後移動で組み合わせが変化する問題を避けるため、同じ設定・ページ情報なら同じフレーム列を使う。
+The initial implementation calculates a stable sequence of frames from sorted pages. To prevent page pairings from changing when moving forward or backward, reuse the same frame sequence for the same settings and page information.
 
-1. 単ページなら一枚ずつフレームにする。分割を有効にした横長画像は二つのフレームにする。
-2. 見開きの場合、表紙単独を有効にしていれば最初のページを単独にする。
-3. 横長単独を有効にしている場合は、横長画像を単独にする。
-4. 残りの縦長画像は連続する二枚を組み合わせる。ただし次の画像が単独条件に該当する場合は一枚だけにする。
-5. 最後に一枚余れば単独で表示する。
+1. In single-page mode, create a frame for each page. If splitting is enabled, create two frames for each landscape image.
+2. In spread mode, display the first page alone when the cover-alone setting is enabled.
+3. Display landscape images alone when the landscape-alone setting is enabled.
+4. Pair the remaining portrait images in consecutive groups of two. If the next image meets the conditions for displaying alone, display only the current image.
+5. Display any final unpaired page on its own.
 
-例は元のページ順が 1・2・3・4・5・6、4 が横長、表紙単独が有効な場合。
+The example assumes source pages 1, 2, 3, 4, 5, and 6, with page 4 in landscape orientation and cover-alone enabled.
 
-| フレーム | 元のページ | RTL の物理配置（左、右） | LTR の物理配置（左、右） |
+| Frame | Source pages | RTL physical placement (left, right) | LTR physical placement (left, right) |
 | --- | --- | --- | --- |
-| 1 | 1 | 単独 | 単独 |
-| 2 | 2、3 | 3、2 | 2、3 |
-| 3 | 4 | 単独 | 単独 |
-| 4 | 5、6 | 6、5 | 5、6 |
+| 1 | 1 | Alone | Alone |
+| 2 | 2, 3 | 3, 2 | 2, 3 |
+| 3 | 4 | Alone | Alone |
+| 4 | 5, 6 | 6, 5 | 5, 6 |
 
-初期の横長判定は EXIF 回転後の幅が高さを超えるかで行う。画像寸法はメタデータ取得によって確定できる。寸法が不明なページは一時的に単独扱いとし、読み込み確定後にフレームを再計算して現在の PageId を維持する。ブック全体の軽量なメタデータ読み込みで初期順序を確定させる手法も候補となる。
+Initially, determine landscape orientation by whether the width exceeds the height after EXIF rotation. Metadata determines image dimensions. Treat pages with unknown dimensions as single pages temporarily. Recalculate frames when loading establishes the dimensions, keeping the current PageId. Another option is to load lightweight metadata for the entire book to establish the initial order.
 
-表示モードを切り替えた際も、元の現在ページが含まれるフレームを選び直す。後から見開きの偶奇調整を追加できる。
+When switching display modes, select the frame containing the current source page again. Spread parity correction can be added later.
 
-## 拡大と描画
+## Zoom and rendering
 
-viewportWidth と viewportHeight を表示領域、imageWidth と imageHeight を表示対象の画像サイズとする。全体フィットの倍率は min(viewportWidth / imageWidth, viewportHeight / imageHeight)。原寸は1、幅フィットは横方向の比、高さフィットは縦方向の比を使う。見開きでは画像を同じ表示高さなどにそろえた上で二枚の合計幅を基準に計算する。
+Let viewportWidth and viewportHeight represent the display area, and imageWidth and imageHeight represent the size of the image to display. The fit-to-window scale is min(viewportWidth / imageWidth, viewportHeight / imageHeight). The actual-size scale is 1, fit-to-width uses the horizontal ratio, and fit-to-height uses the vertical ratio. For spreads, first align the two images to the same displayed height or equivalent basis, then use their combined width to calculate the scale.
 
-ユーザーズームはこの基準倍率に対する係数とし、画面のパン位置と分けて状態を管理する。再描画のたびに画像を再デコードしない。必要な場合だけ高解像度版を読み込む。マウスカーソルを中心としたズームは将来の追加候補とする。
+User zoom is a multiplier relative to this base scale. Store it separately from the view's pan position. Avoid decoding an image again on every redraw. Load a higher-resolution image only when necessary. Cursor-centered zoom is a candidate for future development.
 
-## 並行処理・メモリ管理
+## Concurrency and memory management
 
-- GTK のメインスレッドがセッションを更新し、ワーカーは読み込み要求のデータのみを受け取る。
-- ワーカーに投げる要求と結果にはセッション ID、表示要求 ID、ページ ID を付ける。ブック切り替え時には古いセッションの処理をキャンセルする。結果を描画する直前にセッション ID と表示要求 ID を照合し、別の要求から届いた結果を描画しない。
-- 表示中のページを最優先にし、次のフレーム、前のフレーム、サムネイルの順で処理する。ワーカー数とキュー長、読み込み中の予算を制限する。
-- デコード画像とテクスチャをキャッシュし、表示中のフレームを保護した上で遠いページを解放する。キャッシュの生存期間と一時バッファの量を区別して計測する。
-- 4000×6000 の RGBA8 画像は一枚約91.6 MiB、見開き二枚では約183 MiB。256 MiB のキャッシュを起点に、必要な解像度でのデコードや縮小、先読み数を調整する。これは画素数からの計算値であり、実メモリ消費の測定結果ではない。
-- CPU デコードやローカルファイル読み込みが中心なので、固定数のスレッドで始める。広範な非同期ランタイムの導入は必要性が生じた時点で判断する。
+- The GTK main thread updates the session. Workers receive only loading request data.
+- Attach session ID, display request ID, and page ID to worker requests and results. Cancel work for the old session when switching books. Compare the session and display request IDs immediately before rendering results to avoid displaying data from a different request.
+- Prioritize the displayed pages, then process the next frame, previous frame, and thumbnails in that order. Bound the worker count, queue length, and in-progress loading budget.
+- Cache decoded images and textures, protect the displayed frame, and evict distant pages. Measure cache lifetime and temporary buffer volume separately.
+- A 4000 × 6000 RGBA8 image takes approximately 91.6 MiB, or approximately 183 MiB for two images in a spread. Start with a 256 MiB cache and adjust the decoding resolution, downscaling, and prefetch range. These figures are calculated from pixel counts and do not represent measured memory consumption.
+- Start with a fixed number of threads because the main tasks are CPU decoding and local file reads. Decide whether to introduce a broader asynchronous runtime when a need arises.
 
-キャッシュは画像サイズ（幅×高さ×画素あたりのバイト数）と必要に応じて UI/GPU 側の推定コストで管理する。単位はバイトとし、現在表示中の画像はキャッシュの解放対象から外す。表示中に上限を超える大きな一枚がある場合は、先読みを停止し、表示に必要な解像度への縮小を優先する。
+Manage the cache by image size (width × height × bytes per pixel) and estimated UI/GPU cost if needed. Use bytes as the unit and exempt the currently displayed image from eviction. If one displayed image exceeds the limit, stop prefetching and prioritize downscaling to the resolution needed for display.
 
-初期値の候補は 256 MiB、先読みは前1・次2フレーム、デコード同時数2。実アプリで調整するための開始値である。キャッシュキーには BookId、PageId、ブック更新情報、対象解像度を含める。
+Candidate initial values are 256 MiB, prefetching one previous and two next frames, and two concurrent decodes. These are starting points for adjustments in the actual application. Cache keys include BookId, PageId, book modification information, and target resolution.
 
-## 履歴と設定
+## History and settings
 
-Ubuntu では XDG ディレクトリを利用する方針とする。
+Use XDG directories on Ubuntu.
 
-| 場所 | 内容 |
+| Location | Contents |
 | --- | --- |
-| XDG_CONFIG_HOME/panelope/settings.json | アプリ全体の設定・既定表示設定 |
-| XDG_DATA_HOME/panelope/library.json | 履歴、ブックごとの再開位置・読書進捗・設定、ブックマーク |
-| XDG_STATE_HOME/panelope/session.json | 前回の本棚のルート・開いたブック・ウィンドウ状態 |
-| XDG_CACHE_HOME 配下 | 再作成できるサムネイル等 |
+| XDG_CONFIG_HOME/panelope/settings.json | Application-wide settings and default display settings |
+| XDG_DATA_HOME/panelope/library.json | History, per-book resume position, reading progress and settings, bookmarks |
+| XDG_STATE_HOME/panelope/session.json | Previous bookshelf root, opened book, window state |
+| Under XDG_CACHE_HOME | Regenerable thumbnails and similar data |
 
-各ファイルは変更があったときに JSON として一時ファイルへ書き出し、同一ディレクトリ内で置換する。設定、読書記録、セッションをそれぞれ独立して保存する。
+When a file changes, write its contents as JSON to a temporary file and replace the original in the same directory. Save settings, reading records, and session independently of one another.
 
-履歴にはブックのパス、PageId、分割位置、閲覧時刻、ブック設定、読了状態を保存する。通常のブックオープンでは先頭から読み始め、明示的な再開操作では保存した位置を使う。ブックの中身が変更されて保存されたページが見つからない場合は以前の位置を上限内に収める。それも利用できない場合は先頭から開く。ブックが存在しなくなった場合は履歴に残し、選択時にエラーを提示する。
+History stores the book path, PageId, split position, last reading time, book settings, and completion state. Opening a book normally starts from the beginning. An explicit resume action uses the saved position. If the book contents have changed and the saved page cannot be found, clamp the previous position to the valid range. If that position is also unavailable, open from the beginning. If a book no longer exists, keep its history entry and show an error when selected.

@@ -10,15 +10,17 @@ New design documents use English as the primary language. Where a Japanese trans
 
 | Document | Purpose |
 | --- | --- |
-| [Requirements (Japanese)](requirements.md) | Functional requirements, priorities, and controls |
-| [UI design (Japanese)](ui-design.md) | Interface design and layout |
-| [Architecture (Japanese)](architecture.md) | Technology choices, modules, domain model, concurrency, and persistence |
+| [Requirements](requirements.md) | Functional requirements, priorities, and controls |
+| [UI design](ui-design.md) | Interface design and layout |
+| [Architecture](architecture.md) | Technology choices, modules, domain model, concurrency, and persistence |
 | [Internationalization](i18n.md) | Language selection, translation resources, and verification |
-| [Implementation plan (Japanese)](implementation-plan.md) | Technical validation, implementation sequence, acceptance criteria, and tests |
+| [Implementation plan](implementation-plan.md) | Technical validation, implementation sequence, acceptance criteria, and tests |
 
 ## Technical validation
 
-The [GPUI comic reader proof of concept](../../poc/gpui-reader/README.md) tested basic controls on Ubuntu. [Prefetching and image caching](../../poc/gpui-reader/validation/README.md) tested page transitions and memory use on a physical GPU. [PDF validation](../../poc/gpui-reader/validation/pdf/README.md) covered reading with PDFium, zoom redraws, and prefetching scanned PDFs. [Bookshelf validation](../../poc/gpui-reader/validation/bookshelf/README.md) covered lazy directory traversal, book selection, and scrolling through 2,500 items with GPUI Kit's Tree. The validation reports are currently available in Japanese.
+See also the [initial release acceptance tests](../validation/initial-release/README.md) and [research notes](../research/README.md).
+
+The [GPUI comic reader proof of concept](../../poc/gpui-reader/README.md) tested basic controls on Ubuntu. [Prefetching and image caching](../../poc/gpui-reader/validation/README.md) tested page transitions and memory use on a physical GPU. [PDF validation](../../poc/gpui-reader/validation/pdf/README.md) covered reading with PDFium, zoom redraws, and prefetching scanned PDFs. [Bookshelf validation](../../poc/gpui-reader/validation/bookshelf/README.md) covered lazy directory traversal, book selection, and scrolling through 2,500 items with GPUI Kit's Tree.
 
 | Area | Report |
 | --- | --- |

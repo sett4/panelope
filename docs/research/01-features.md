@@ -1,74 +1,76 @@
-# NeeView の機能リファレンス
+# NeeView feature reference
 
-対象は v46.3。操作仕様は[公式ユーザーガイド](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/docs/ja-jp/userguide.md) と[README](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/README.md) を基準にし、詳しい挙動はソースを確認した。
+English | [日本語](01-features.ja.md)
 
-## 基本的な閲覧体験
+This reference covers v46.3. The [official user guide](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/docs/ja-jp/userguide.md) and [README](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/README.md) provide the interaction specifications. The source confirms detailed behavior.
 
-ユーザーは画像、フォルダー、圧縮ファイルをドロップするか本棚で選ぶ。フォルダーと圧縮ファイルはブックとして扱われ、ブック内の画像がページになる。キーボード、マウス、ページスライダーから同じブックを操作できる。
+## Basic reading experience
 
-| 領域 | 現行機能 |
+Users drop an image, folder, or archive, or select it from the bookshelf. Folders and archives are treated as books, and the images in them become pages. The keyboard, mouse, and page slider operate the same book.
+
+| Area | Current features |
 | --- | --- |
-| ブックの選択 | ファイル・フォルダーのドロップ、本棚、アドレスバー、履歴、ブックマーク |
-| ページ移動 | 次・前、1ページ単位の移動、先頭・末尾、指定ページ、ランダム、フォルダー単位の移動 |
-| ブック移動 | 前・次のブック、親・子のブック、閲覧履歴の前後、再読込 |
-| 読み順 | 右開き、左開き |
-| 表示 | 単ページ、見開き、先頭・末尾の単独表示、横長ページの単独表示、横長画像の左右分割 |
-| 最終ページ | 停止、次のブック、ループ、シームレスループ、確認ダイアログ |
-| 並び替え | 名前、種類、更新日時、サイズの昇順・降順、ランダム、プレイリスト登録順 |
+| Book selection | File and folder drops, bookshelf, address bar, history, bookmarks |
+| Page navigation | Next and previous, one-page navigation, first and last, selected page, random page, navigation by folder |
+| Book navigation | Previous and next book, parent and child book, backward and forward in reading history, reload |
+| Reading direction | Right-to-left and left-to-right |
+| Display | Single page, spread, separate first and last pages, separate landscape pages, splitting landscape images into left and right halves |
+| Last page | Stop, next book, loop, seamless loop, confirmation dialog |
+| Sorting | Ascending or descending by name, type, modification date, or size, random order, playlist registration order |
 
-根拠は [BookPageMoveControl](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/BookOperation/BookPageMoveControl.cs)、[BookPageSort](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/BookPageSort.cs)、[PageEndAction](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/BookHub/PageEndAction.cs)。
+Sources are [BookPageMoveControl](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/BookOperation/BookPageMoveControl.cs), [BookPageSort](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/BookPageSort.cs), and [PageEndAction](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/BookHub/PageEndAction.cs).
 
-## ファイル形式
+## File formats
 
-| 種類 | 対応内容 |
+| Type | Support |
 | --- | --- |
-| 静止画 | JPEG、PNG、BMP、GIF、TIFF、WebP、ICO、SVG、WIC の利用可能な形式 |
-| 漫画アーカイブ | ZIP・CBZ、RAR・CBR、7z・CB7、LZH など |
-| PDF | ページごとの表示 |
-| 動画・アニメーション | 動画ブック、GIF・APNG・アニメーション WebP、VLC による動画再生 |
-| 入れ子 | サブフォルダー、アーカイブ内のディレクトリ、入れ子アーカイブの収集 |
-| プレイリスト | 複数ブックのページを登録した .nvpls ファイル |
-| 拡張 | Susie プラグイン |
+| Still images | JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, SVG, and formats available through WIC |
+| Comic archives | ZIP and CBZ, RAR and CBR, 7z and CB7, LZH, and others |
+| PDF | Page-by-page display |
+| Video and animation | Video books, GIF, APNG, animated WebP, and video playback through VLC |
+| Nesting | Gathering subfolders, directories within archives, and nested archives |
+| Playlists | .nvpls files containing pages from multiple books |
+| Extensions | Susie plugins |
 
-画像形式の実際の対応範囲は OS のコーデック、設定、プラグインに依存する。ユーザーガイドはパスワード付き圧縮ファイルを非対応としている。ファイル種別の生成処理は [PageContentFactory](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Page/PageContentFactory.cs) にある。
+Actual image format support depends on OS codecs, settings, and plugins. The user guide lists password-protected archives as unsupported. The file type creation process is in [PageContentFactory](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Page/PageContentFactory.cs).
 
-## 画像表示と操作
+## Image display and controls
 
-| 機能 | 内容 |
+| Feature | Details |
 | --- | --- |
-| フィット | 原寸、全体を収める、画面を覆う、サイズ基準、高さ基準、幅基準 |
-| 拡大・移動 | 画像を拡大縮小し、ドラッグで位置を調整 |
-| 回転 | 回転操作と自動回転設定 |
-| ルーペ | 長押しによる一時拡大。ホイールで倍率を変更 |
-| 表示領域 | 全画面、独立したメインビューウィンドウ |
-| 画像補正 | 色・レベル補正、リサイズフィルター、トリミングなど |
-| 自動操作 | スライドショー、スクロール操作 |
-| 入力 | キー割り当て、マウスジェスチャー、タッチジェスチャー |
+| Fit | Actual size, fit entire image, cover the screen, size-based, height-based, and width-based fit |
+| Zoom and pan | Zoom images and drag to adjust position |
+| Rotation | Rotation controls and automatic rotation settings |
+| Magnifier | Temporary magnification by press and hold. Adjust magnification with the mouse wheel |
+| Display area | Fullscreen and a separate main-view window |
+| Image correction | Color and level adjustments, resize filters, trimming, and others |
+| Automatic controls | Slideshow and scrolling |
+| Input | Key bindings, mouse gestures, and touch gestures |
 
-フィット種別は [PageStretchMode](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/PageStretchMode.cs)。変換処理の実装は [PageFrames](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/PageFrames) に集まる。
+[PageStretchMode](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/PageStretchMode.cs) defines fit modes. Transform implementations are concentrated in [PageFrames](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/PageFrames).
 
-## UI の構成
+## UI structure
 
-| UI | 役割 |
+| UI | Role |
 | --- | --- |
-| メインビュー | 現在のページを表示 |
-| 本棚 | フォルダー・アーカイブを選び、別のブックを開く |
-| ページリスト | 現在のブックのページを選択 |
-| スライダー・フィルムストリップ | 進捗の把握とサムネイルによるジャンプ |
-| アドレスバー | 場所の表示、履歴移動、再読み込み、ブック設定切り替え |
-| 履歴 | 開いたブックを呼び出す。本棚にも閲覧済みを示す |
-| ブックマーク | ブックを登録して呼び出す。本棚にも登録状態を示す |
-| プレイリスト | 好きなページを登録し、新しいブックとして読む |
-| ナビゲーター | 画像全体と現在の表示範囲を確認 |
-| 情報表示 | 現在ページの情報 |
-| エフェクト | 画像の表示補正を操作 |
+| Main view | Display the current page |
+| Bookshelf | Select folders and archives, and open another book |
+| Page list | Select a page in the current book |
+| Slider and filmstrip | Check progress and jump using thumbnails |
+| Address bar | Display location, navigate history, reload, and switch book settings |
+| History | Recall previously opened books. Also mark books as previously viewed in the bookshelf |
+| Bookmarks | Save and recall books. Also indicate bookmark status in the bookshelf |
+| Playlists | Register favorite pages and read them as a new book |
+| Navigator | View the whole image and current visible area |
+| Information display | Display information about the current page |
+| Effects | Adjust image display corrections |
 
-サイドパネルはドッキングや独立ウィンドウ化に対応する。テーマ、メニュー、コマンド設定も変更できる。
+Side panels support docking and independent windows. Themes, menus, and command settings are also configurable.
 
-## 設定と拡張
+## Settings and extensibility
 
-ブック単位の状態としてページ名、表示モード、読み順、横長画像の取り扱い、再帰、ソート、自動回転、基底スケール、エフェクトプロファイルが記録される。[BookMemento](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/BookMemento.cs)
+Per-book state records the page name, display mode, reading order, landscape-image handling, recursion, sorting, automatic rotation, base scale, and effect profile. [BookMemento](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Book/BookMemento.cs)
 
-多くの機能をコマンド単位で提供する。コマンドのショートカット、ジェスチャー、パラメーター、コンテキストメニューを変更できる。スクリプトからもコマンドを拡張できる。[Command](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Command)
+Many features are available as commands. Command shortcuts, gestures, parameters, and context menus are configurable. Scripts can extend commands. [Command](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Command)
 
-ファイル操作、画像書き出し、印刷、バックアップ・インポートもある。対応するコマンドや関連モジュールは [Command/Commands](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Command/Commands) と [SaveData](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/SaveData) を参照。
+File operations, image export, printing, backup, and import are also supported. See [Command/Commands](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/Command/Commands) and [SaveData](https://github.com/neelabo/NeeView/tree/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/NeeView/SaveData) for the corresponding commands and related modules.

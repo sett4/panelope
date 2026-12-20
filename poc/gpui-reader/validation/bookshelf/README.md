@@ -1,68 +1,70 @@
-# フォルダーツリー・本棚の技術検証
+# Folder tree and bookshelf validation
 
-## 目的
+English | [日本語](README.ja.md)
 
-GPUI 0.3.0 上で、ファイルシステムを階層的に探索し、閲覧中のページと本棚を同時に表示できるか確認する。
+## Objective
 
-![PDFを本棚から開いた画面](pdf.png)
+Confirm that GPUI 0.3.0 can browse a hierarchical filesystem while displaying the current page and bookshelf together.
 
-## 採用した技術
+![PDF opened from the bookshelf](pdf.png)
 
-- Rust 1.100.0、GPUI 0.3.0、GPUI Kit 1.0.0。
-- GPUI Kit の TreeState、Tree、ListItem を使用。gpui-base 内部の uniform_list が可視行の描画を担当する。
-- ファイルシステムの走査は GPUI の background_executor 上で行う。
-- ビューア側の画像・ZIP・CBZ・PDF の読み込みは既存の Book とページキャッシュを利用する。
+## Technologies used
 
-この組み合わせで既存の GPUI のバージョンを変更せず、実際にビルドできた。
+- Rust 1.100.0, GPUI 0.3.0, and GPUI Kit 1.0.0.
+- GPUI Kit TreeState, Tree, and ListItem. The `uniform_list` within gpui-base renders visible rows.
+- Filesystem scans run on the GPUI `background_executor`.
+- The viewer uses the existing Book and page cache to read images, ZIP, CBZ, and PDF files.
 
-## 実装と操作
+This combination built successfully without changing the existing GPUI version.
 
-| 操作 | 挙動 |
+## Implementation and controls
+
+| Control | Behavior |
 | --- | --- |
-| フォルダーをクリック | 展開・折りたたみ |
-| CBZ・ZIP・PDFをクリック | ブックを開く |
-| 画像フォルダーを選択して Open、またはダブルクリック | フォルダーをブックとして開く |
-| Root… / Up | 本棚のルート変更 / 親へ移動 |
-| Shelf | 本棚を表示・非表示 |
+| Click a folder | Expand or collapse |
+| Click a CBZ, ZIP, or PDF | Open the book |
+| Select an image folder and click Open, or double-click | Open the folder as a book |
+| Root… / Up | Change bookshelf root / move to parent |
+| Shelf | Show or hide bookshelf |
 
-フォルダーは初回の展開時に直属の項目だけを走査する。表示順はフォルダー優先、自然順。画像ファイルは個別の行にせず、画像フォルダーとして開く。隠し項目とシンボリックリンクは走査対象外とした。現在開いているブックはツリー上で緑色のマークを表示する。
+The first expansion of a folder scans only its immediate children. Folders appear first, in natural order. Images appear as an image folder that can be opened as a book, rather than as individual rows. Hidden entries and symbolic links are excluded from scanning. A green mark on the tree identifies the currently open book.
 
-本棚のルートを変更した際は世代番号を更新し、以前のルートの処理結果は破棄する。本棚を非表示にすると閲覧領域がウィンドウ全幅になる。
+Changing the bookshelf root updates its generation number and discards results from the previous root. Hiding the bookshelf expands the reading area to the full window width.
 
-## 確認結果
+## Results
 
-隔離した Xvfb（1280×900、ソフトウェア Vulkan）上で実際にクリックとホイールを操作した。
+Mouse clicks and wheel operations were tested on an isolated Xvfb instance (1280×900, software Vulkan).
 
-| 項目 | 結果 |
+| Item | Result |
 | --- | --- |
-| 起動時の遅延探索 | ルートの3項目のみ走査 |
-| フォルダー展開 | 開いたフォルダーの直属3項目を追加 |
-| CBZ・PDF | 各先頭ページの表示と現在ブックのハイライトを確認 |
-| 画像フォルダー | Open で4ページの画像ブックを開き、先頭ページを表示 |
-| 2,500件の CBZ があるフォルダー | 展開し、Volume 1 から自然順で表示、ホイールで Volume 79 付近へスクロールし、Volume 81 を開く |
-| 親ディレクトリへ移動 | Up で親をルートにし、閲覧中の Volume 81 を維持 |
-| 本棚の非表示 | 閲覧中の画像を維持し、中央へ再配置 |
+| Lazy scan at startup | Scanned only 3 items at the root |
+| Folder expansion | Added 3 immediate children of the expanded folder |
+| CBZ and PDF | Confirmed each first page and current book highlight |
+| Image folder | Opened a 4-page image book with Open and displayed the first page |
+| Folder containing 2,500 CBZ files | Expanded, displayed from Volume 1 in natural order, scrolled near Volume 79 with the wheel, and opened Volume 81 |
+| Navigate to parent directory | Set the parent as the root with Up, preserving the open Volume 81 |
+| Hide bookshelf | Preserved the displayed image and repositioned it in the center |
 
-[検証ログ](x11.log) にディレクトリの走査とページ描画の記録を保存した。実機 Wayland / AMD Radeon RX 6600 XT でも、PDFを引数として起動し、親フォルダーの走査と先頭ページの描画を確認した（[実機ログ](wayland.log)）。
+The [validation log](x11.log) records directory scanning and page rendering. On physical hardware with Wayland and AMD Radeon RX 6600 XT, launching with a PDF argument also confirmed that the parent folder was scanned and the first page rendered ([hardware log](wayland.log)).
 
-![2,500件を展開したツリー](large.png)
+![Tree expanded to 2,500 entries](large.png)
 
-![スクロール後](scrolled.png)
+![After scrolling](scrolled.png)
 
-[画像フォルダーを開いた画面](images.png) · [本棚を非表示にした画面](hidden.png) · [スクロール後のブック選択](scrolled-open.png) · [親フォルダーへの移動](up.png)
+[Opened image folder](images.png) · [Hidden bookshelf](hidden.png) · [Book selected after scrolling](scrolled-open.png) · [Navigation to parent folder](up.png)
 
-## 再現方法
+## Reproduction
 
-リポジトリルートで実行する。
+Run from the repository root.
 
 ```bash
 mise exec -- cargo run --locked --release --manifest-path poc/gpui-reader/Cargo.toml -- /path/to/library
 ```
 
-実際の漫画を入れたフォルダー、CBZ、PDFを用意し、ツリーを展開してそれぞれ開く。ログで遅延探索を確認するには起動時に `PANELOPE_TRACE=1` を指定する。PDFを開くための準備は [PoCのREADME](../../README.md) を参照。
+Prepare a folder with real comics, CBZ files, and PDFs. Expand the tree and open each kind. Set `PANELOPE_TRACE=1` on launch to inspect lazy scanning in the logs. See the [PoC README](../../README.md) for PDF preparation.
 
-## 新規実装への判断
+## Decision for the production implementation
 
-GPUI Kit を使えば、仮想リスト上の階層表示、展開・折りたたみ、選択とスクロールを基盤として利用できる。ファイルシステムを扱うモデルはアプリケーション側に持ち、ツリーの表示状態とページ閲覧を連携させる構成が成立した。
+GPUI Kit provides hierarchical display in a virtual list, expansion and collapse, selection, and scrolling. The application can own the filesystem model and coordinate the tree's display state with page navigation.
 
-大規模なネットワークマウントや数万件での応答時間、ファイル変更の監視、ルートや展開状態の永続化、キーボードとアクセシビリティの一通りの検証、サイドバーの幅調整は今後の実装段階の検討対象となる。
+Large network mounts and response times with tens of thousands of entries, filesystem change monitoring, persistence of roots and expansion state, comprehensive keyboard and accessibility tests, and adjustable sidebar width remain implementation topics.

@@ -1,30 +1,32 @@
-# NeeView 調査資料
+# NeeView research
 
-Ubuntu 向け漫画リーダー Panelope の開発に向け、NeeView の操作体験、機能、データモデル、読み込み処理を調査した記録。
+English | [日本語](README.ja.md)
 
-## 調査対象
+A record of research into NeeView's interaction experience, features, data model, and loading process for the development of Panelope, a comic reader for Ubuntu.
 
-| 項目 | 内容 |
+## Research subject
+
+| Item | Details |
 | --- | --- |
-| リポジトリ | [neelabo/NeeView](https://github.com/neelabo/NeeView) |
-| 対象版 | v46.3 |
-| コミット | [686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa](https://github.com/neelabo/NeeView/commit/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa) |
-| コミット日 | 2026-08-09 |
-| 調査日 | 2026-12-20（日本時間） |
-| 調査方法 | 公開リポジトリのソース、プロジェクト定義、同梱ユーザーガイド、テストの静的調査 |
-| 対象範囲 | 漫画閲覧、アーカイブ、ページ構成、描画、非同期処理、設定と履歴 |
+| Repository | [neelabo/NeeView](https://github.com/neelabo/NeeView) |
+| Version | v46.3 |
+| Commit | [686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa](https://github.com/neelabo/NeeView/commit/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa) |
+| Commit date | 2026-08-09 |
+| Research date | 2026-12-20 (Japan time) |
+| Research method | Static analysis of the public repository's source, project definitions, bundled user guide, and tests |
+| Scope | Comic reading, archives, page composition, rendering, asynchronous processing, settings, and history |
 
-Windows 実機での操作、ビルド、パフォーマンス測定は実施していない。実装詳細は上記コミットのソースに基づく。
+This research did not include interaction on a physical Windows machine, builds, or performance measurements. Implementation details are based on the source at the commit above.
 
-## 資料一覧
+## Documents
 
-| 資料 | 用途 |
+| Document | Purpose |
 | --- | --- |
-| [01-features.md](01-features.md) | 現行機能の参照と採用範囲の検討 |
-| [02-architecture.md](02-architecture.md) | 内部設計、クラス、処理の追跡 |
+| [01-features.md](01-features.md) | Reference for current features and consideration of which features to adopt |
+| [02-architecture.md](02-architecture.md) | Internal design, classes, and process tracing |
 
-新規アプリの要件、技術選定、実装計画は [設計資料](../design/README.md) を参照。
+For requirements, technology choices, and the implementation plan for the new application, see the [design documents](../design/README.md).
 
-## ライセンス
+## License
 
-調査対象の [LICENSE.md](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/LICENSE.md) は MIT License。ソースや重要な部分を再利用して配布する場合は原文の著作権表示と許諾表示を同梱する。依存ライブラリには個別の条件があるため、採用時に各ライセンスを確認する。
+The project under study is licensed under the MIT License, as recorded in its [LICENSE.md](https://github.com/neelabo/NeeView/blob/686a43362dc4b3c9f2ea014240dbba2d0e9fbcaa/LICENSE.md). When distributing reused source code or substantial portions of it, include the original copyright and permission notices. Dependencies have their own terms, so review each license before adopting a dependency.

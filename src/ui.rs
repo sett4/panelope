@@ -43,6 +43,18 @@ enum Setting {
     Split,
 }
 
+enum UpdateState {
+    Unsupported,
+    Idle,
+    Checking,
+    Current,
+    Available(crate::update::UpdateRelease),
+    Installing,
+    Installed(PathBuf),
+    RestartFailed(PathBuf),
+    Failed,
+}
+
 pub struct ReaderUi {
     panel: Option<Panel>,
     width: f32,
@@ -54,6 +66,7 @@ pub struct ReaderUi {
     settings: bool,
     settings_category: SettingsCategory,
     display_controls: bool,
+    update: UpdateState,
     pub store: crate::store::Store,
 }
 
@@ -70,6 +83,11 @@ impl ReaderUi {
             settings: false,
             settings_category: SettingsCategory::General,
             display_controls: false,
+            update: if crate::update::appimage_path().is_some() {
+                UpdateState::Idle
+            } else {
+                UpdateState::Unsupported
+            },
             store,
         }
     }
@@ -1005,6 +1023,164 @@ impl Reader {
         cx.notify();
     }
 
+    pub fn check_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !matches!(
+            self.ui.update,
+            UpdateState::Idle | UpdateState::Current | UpdateState::Failed
+        ) {
+            return;
+        }
+        self.ui.update = UpdateState::Checking;
+        cx.notify();
+        let task = cx
+            .background_executor()
+            .spawn(async move { crate::update::check() });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = task.await;
+            let _ = this.update_in(cx, |this, _, cx| {
+                this.ui.update = match result {
+                    Ok(Some(release)) => UpdateState::Available(release),
+                    Ok(None) => UpdateState::Current,
+                    Err(error) => {
+                        eprintln!("Update check failed: {error:#}");
+                        UpdateState::Failed
+                    }
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn install_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let UpdateState::Available(release) = &self.ui.update else {
+            return;
+        };
+        let release = release.clone();
+        self.ui.update = UpdateState::Installing;
+        cx.notify();
+        let task = cx
+            .background_executor()
+            .spawn(async move { crate::update::install(&release) });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = task.await;
+            let _ = this.update_in(cx, |this, _, cx| {
+                this.ui.update = match result {
+                    Ok(path) => UpdateState::Installed(path),
+                    Err(error) => {
+                        eprintln!("Update installation failed: {error:#}");
+                        UpdateState::Failed
+                    }
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn restart_updated(&mut self, cx: &mut Context<Self>) {
+        let (UpdateState::Installed(path) | UpdateState::RestartFailed(path)) = &self.ui.update
+        else {
+            return;
+        };
+        let path = path.clone();
+        if !self.save_reading() {
+            self.ui.update = UpdateState::RestartFailed(path);
+            cx.notify();
+            return;
+        }
+        if let Err(error) = self.ui.store.save_session() {
+            eprintln!("Cannot save session: {error:#}");
+            self.ui.update = UpdateState::RestartFailed(path);
+            cx.notify();
+            return;
+        }
+        match crate::update::restart(&path) {
+            Ok(()) => cx.quit(),
+            Err(error) => {
+                eprintln!("Update restart failed: {error:#}");
+                self.ui.update = UpdateState::RestartFailed(path);
+                cx.notify();
+            }
+        }
+    }
+
+    fn update_settings(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let light = self.ui.store.settings.light;
+        let (message, action) = match &self.ui.update {
+            UpdateState::Unsupported => (String::new(), None),
+            UpdateState::Idle => (
+                String::new(),
+                Some(rust_i18n::t!("update.check").to_string()),
+            ),
+            UpdateState::Checking => (rust_i18n::t!("update.checking").to_string(), None),
+            UpdateState::Current => (
+                rust_i18n::t!("update.current").to_string(),
+                Some(rust_i18n::t!("update.check").to_string()),
+            ),
+            UpdateState::Available(release) => (
+                rust_i18n::t!("update.available", version = release.version.to_string())
+                    .to_string(),
+                Some(rust_i18n::t!("update.install").to_string()),
+            ),
+            UpdateState::Installing => (rust_i18n::t!("update.installing").to_string(), None),
+            UpdateState::Installed(_) => (
+                rust_i18n::t!("update.installed").to_string(),
+                Some(rust_i18n::t!("update.restart").to_string()),
+            ),
+            UpdateState::Failed => (
+                rust_i18n::t!("update.failed").to_string(),
+                Some(rust_i18n::t!("update.check").to_string()),
+            ),
+            UpdateState::RestartFailed(_) => (
+                rust_i18n::t!("update.restart_failed").to_string(),
+                Some(rust_i18n::t!("update.restart").to_string()),
+            ),
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .py_3()
+            .child(
+                div()
+                    .text_sm()
+                    .child(rust_i18n::t!("update.title").to_string()),
+            )
+            .child(div().text_xs().child(
+                rust_i18n::t!("update.version", version = env!("CARGO_PKG_VERSION")).to_string(),
+            ))
+            .when(!matches!(self.ui.update, UpdateState::Unsupported), |el| {
+                el.when(!message.is_empty(), |el| {
+                    el.child(div().text_xs().child(message))
+                })
+                .children(action.map(|action| {
+                    div()
+                        .id("update-action")
+                        .h(px(32.))
+                        .px_3()
+                        .flex()
+                        .items_center()
+                        .rounded_md()
+                        .bg(rgb(if light { 0xdfe4e9 } else { 0x30343f }))
+                        .cursor_pointer()
+                        .child(action)
+                        .on_click(cx.listener(move |s, _, window, cx| match &s.ui.update {
+                            UpdateState::Idle | UpdateState::Current | UpdateState::Failed => {
+                                s.check_update(window, cx)
+                            }
+                            UpdateState::Available(_) => s.install_update(window, cx),
+                            UpdateState::Installed(_) | UpdateState::RestartFailed(_) => {
+                                s.restart_updated(cx)
+                            }
+                            UpdateState::Unsupported
+                            | UpdateState::Checking
+                            | UpdateState::Installing => {}
+                        }))
+                }))
+            })
+    }
+
     fn settings_view(&self, cx: &mut Context<Self>) -> AnyElement {
         let settings = &self.ui.store.settings;
         let defaults = settings.defaults;
@@ -1229,7 +1405,11 @@ impl Reader {
                                 ),
                         )
                 },
-            ));
+            ))
+            .when(
+                self.ui.settings_category == SettingsCategory::General,
+                |el| el.child(self.update_settings(cx)),
+            );
         div()
             .flex()
             .flex_row()
@@ -1392,11 +1572,44 @@ impl Reader {
                 self.ui.store.settings.light,
                 "settings",
                 "icons/settings.svg",
-                rust_i18n::t!("settings.title").to_string(),
+                if matches!(self.ui.update, UpdateState::Available(_)) {
+                    rust_i18n::t!("update.notification").to_string()
+                } else {
+                    rust_i18n::t!("settings.title").to_string()
+                },
                 self.ui.settings,
+            )
+            .when(
+                matches!(
+                    self.ui.update,
+                    UpdateState::Available(_)
+                        | UpdateState::Installed(_)
+                        | UpdateState::RestartFailed(_)
+                ),
+                |el| {
+                    el.relative().child(
+                        div()
+                            .absolute()
+                            .top(px(3.))
+                            .right(px(3.))
+                            .size(px(8.))
+                            .rounded_full()
+                            .bg(rgb(0x4b96e8)),
+                    )
+                },
             )
             .on_click(cx.listener(|s, _, _, cx| {
                 s.ui.settings = !s.ui.settings;
+                if s.ui.settings
+                    && matches!(
+                        s.ui.update,
+                        UpdateState::Available(_)
+                            | UpdateState::Installed(_)
+                            | UpdateState::RestartFailed(_)
+                    )
+                {
+                    s.ui.settings_category = SettingsCategory::General;
+                }
                 cx.notify();
             })),
         );

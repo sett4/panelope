@@ -1,0 +1,19 @@
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+gpu device=llvmpipe (LLVM 22.1.8, 256 bits) software=true driver=llvmpipe
+tree_scan_start path=/example/library
+tree_scan_done count=1 path=/example/library
+request id=2 first=1 count=1 hit=false bytes=0 edge=1024
+decode page=1 elapsed_us=3830 inserted=true bytes=2797568 entries=1 evictions=0 edge=1024 width=683 height=1024
+Displayed pages: [1]
+ready id=2 first=1 elapsed_us=3907 bytes=2797568 entries=1 evictions=0 edge=1024
+decode page=2 elapsed_us=3325 inserted=true bytes=5595136 entries=2 evictions=0 edge=1024 width=683 height=1024
+decode page=3 elapsed_us=19822 inserted=true bytes=8392704 entries=3 evictions=0 edge=1024 width=683 height=1024
+ui_viewport width=827 height=740
+frame id=2 first=1 elapsed_us=60713
+request id=3 first=40 count=1 hit=false bytes=8392704 edge=1024
+decode page=40 elapsed_us=4488 inserted=true bytes=11190272 entries=4 evictions=0 edge=1024 width=683 height=1024
+Displayed pages: [40]
+ready id=3 first=40 elapsed_us=5367 bytes=11190272 entries=4 evictions=0 edge=1024
+decode page=39 elapsed_us=21458 inserted=true bytes=13987840 entries=5 evictions=0 edge=1024 width=683 height=1024
+frame id=3 first=40 elapsed_us=31864

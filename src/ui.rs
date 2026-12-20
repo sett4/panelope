@@ -1,0 +1,1234 @@
+use super::*;
+use gpui::{AnyElement, Decorations, Div, Stateful, svg};
+use gpui_kit::component::{TITLE_BAR_HEIGHT, TitleBar};
+
+const ACTIVITY_WIDTH: f32 = 48.;
+const BAR_HEIGHT: f32 = 40.;
+const HANDLE_WIDTH: f32 = 5.;
+const SURFACE: u32 = 0x292b2e;
+const TEXT: u32 = 0xdce0e4;
+const ACCENT: u32 = 0x87a9ce;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Panel {
+    Shelf,
+    Pages,
+    History,
+    Bookmarks,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SettingsCategory {
+    General,
+    Appearance,
+    Reading,
+}
+
+#[derive(Clone, Copy)]
+enum Setting {
+    RestoreBook,
+    RestoreWindow,
+    RestoreLibrary,
+    Theme,
+    Background,
+    Direction,
+    Mode,
+    Fit,
+    Cover,
+    Landscape,
+    Split,
+}
+
+pub struct ReaderUi {
+    panel: Option<Panel>,
+    width: f32,
+    resizing: bool,
+    slider_drag: bool,
+    controls_visible: bool,
+    viewport: Option<gpui::Size<Pixels>>,
+    settings: bool,
+    settings_category: SettingsCategory,
+    display_controls: bool,
+    pub store: crate::store::Store,
+}
+
+impl ReaderUi {
+    pub fn new(store: crate::store::Store) -> Self {
+        Self {
+            panel: Some(Panel::Shelf),
+            width: 240.,
+            resizing: false,
+            slider_drag: false,
+            controls_visible: false,
+            viewport: None,
+            settings: false,
+            settings_category: SettingsCategory::General,
+            display_controls: false,
+            store,
+        }
+    }
+    pub fn panel_width(&self, window: &Window) -> f32 {
+        self.width.min(
+            (window.viewport_size().width.as_f32() - ACTIVITY_WIDTH - HANDLE_WIDTH - 160.)
+                .max(100.),
+        )
+    }
+    pub fn showing(&self, panel: Panel, window: &Window) -> bool {
+        self.panel == Some(panel) && !window.is_fullscreen()
+    }
+    pub fn hide_overlay(&mut self) {
+        self.controls_visible = false;
+    }
+    pub fn record(&mut self, path: PathBuf) {
+        self.store
+            .library
+            .history
+            .retain(|existing| existing != &path);
+        self.store.library.history.insert(0, path.clone());
+        self.store.session.last_book = Some(path);
+        if let Err(error) = self.store.save_session() {
+            eprintln!("Cannot save session: {error:#}");
+        }
+    }
+}
+
+struct Tip(&'static str);
+impl Render for Tip {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .bg(rgb(0x15171a))
+            .text_color(rgb(TEXT))
+            .border_1()
+            .border_color(rgb(0x555960))
+            .rounded_md()
+            .px_2()
+            .py_1()
+            .text_sm()
+            .child(self.0)
+    }
+}
+fn icon(
+    light: bool,
+    id: &'static str,
+    path: &'static str,
+    tip: &'static str,
+    active: bool,
+) -> Stateful<Div> {
+    div()
+        .id(id)
+        .size(px(32.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_md()
+        .cursor_pointer()
+        .when(active, |el| {
+            el.bg(rgb(if light { 0xd4e5f5 } else { 0x384754 }))
+        })
+        .hover(|el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
+        .child(svg().path(path).size(px(19.)).text_color(rgb(if light {
+            if active { 0x245d92 } else { 0x343b44 }
+        } else if active {
+            ACCENT
+        } else {
+            TEXT
+        })))
+        .tooltip(move |_, cx| cx.new(|_| Tip(tip)).into())
+}
+
+impl Reader {
+    fn needs_title_bar(window: &Window) -> bool {
+        !window.is_fullscreen() && matches!(window.window_decorations(), Decorations::Client { .. })
+    }
+
+    pub fn ui_viewport(&self, window: &Window) -> (f32, f32) {
+        if let Some(size) = self.ui.viewport {
+            return (size.width.as_f32().max(1.), size.height.as_f32().max(1.));
+        }
+        let viewport = window.viewport_size();
+        let full = window.is_fullscreen();
+        let side = if !full && self.ui.panel.is_some() {
+            self.ui.panel_width(window) + HANDLE_WIDTH
+        } else {
+            0.
+        };
+        (
+            (viewport.width.as_f32() - if full { 0. } else { ACTIVITY_WIDTH + side }).max(1.),
+            (viewport.height.as_f32()
+                - if Self::needs_title_bar(window) {
+                    TITLE_BAR_HEIGHT.as_f32()
+                } else {
+                    0.
+                }
+                - if full && !self.ui.controls_visible {
+                    0.
+                } else {
+                    BAR_HEIGHT * 2.
+                })
+            .max(1.),
+        )
+    }
+    fn select_panel(&mut self, panel: Panel, window: &mut Window, cx: &mut Context<Self>) {
+        let was_settings = self.ui.settings;
+        self.ui.settings = false;
+        self.ui.panel = if self.ui.panel == Some(panel) && !was_settings {
+            None
+        } else {
+            Some(panel)
+        };
+        self.shelf_visible = self.ui.panel == Some(Panel::Shelf);
+        let pages = self.ui.panel == Some(Panel::Pages);
+        if self.thumbnails.visible != pages {
+            self.toggle_thumbnails(window, cx);
+        }
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+    fn pointer(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if event.pressed_button != Some(MouseButton::Left) {
+            self.ui.resizing = false;
+            self.ui.slider_drag = false;
+        }
+        if self.ui.resizing {
+            let max_width =
+                (window.viewport_size().width.as_f32() - ACTIVITY_WIDTH - HANDLE_WIDTH - 160.)
+                    .max(160.);
+            self.ui.width = (event.position.x.as_f32() - ACTIVITY_WIDTH).clamp(160., max_width);
+            cx.notify();
+        }
+        if self.ui.slider_drag {
+            self.seek(event.position.x.as_f32(), window, cx);
+        }
+        if window.is_fullscreen() {
+            let y = event.position.y.as_f32();
+            let controls_visible =
+                y < BAR_HEIGHT + 6. || y > window.viewport_size().height.as_f32() - BAR_HEIGHT - 6.;
+            if self.ui.controls_visible != controls_visible {
+                self.ui.controls_visible = controls_visible;
+                cx.notify();
+            }
+        }
+    }
+    fn seek(&mut self, x: f32, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(book) = &self.book else { return };
+        let width = (window.viewport_size().width.as_f32() - 382.).max(1.);
+        let ratio = ((x - 184.) / width).clamp(0., 1.);
+        let index = ((if self.rtl { 1. - ratio } else { ratio })
+            * book.len().saturating_sub(1) as f32)
+            .round() as usize;
+        let target = self.frame_start(index);
+        if self.cursor != target {
+            self.forward = target > self.cursor;
+            self.select_page(target);
+            self.request_frame(window, cx);
+        }
+    }
+    fn mark_book(&mut self, cx: &mut Context<Self>) {
+        let Some(book) = &self.book else { return };
+        let path = &book.path;
+        if self.ui.store.library.bookmarks.contains(path) {
+            self.ui.store.library.bookmarks.retain(|p| p != path);
+        } else {
+            self.ui.store.library.bookmarks.push(path.clone());
+        }
+        if let Err(error) = self.ui.store.save_library() {
+            eprintln!("Cannot save library: {error:#}");
+        }
+        cx.notify();
+    }
+    fn saved_panel(&self, panel: Panel, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let light = self.ui.store.settings.light;
+        let (title, paths) = if panel == Panel::History {
+            ("履歴", &self.ui.store.library.history)
+        } else {
+            ("ブックマーク", &self.ui.store.library.bookmarks)
+        };
+        div()
+            .w(px(self.ui.panel_width(window)))
+            .h_full()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xe9ecf0
+            } else {
+                SURFACE
+            }))
+            .child(
+                div()
+                    .h(px(40.))
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .text_sm()
+                    .child(title),
+            )
+            .child(
+                div()
+                    .id("saved-books")
+                    .flex_1()
+                    .min_h(px(0.))
+                    .overflow_y_scroll()
+                    .children(paths.iter().enumerate().map(|(i, path)| {
+                        let path = path.clone();
+                        let label = path
+                            .file_name()
+                            .unwrap_or(path.as_os_str())
+                            .to_string_lossy()
+                            .into_owned();
+                        let selected = self.book.as_ref().is_some_and(|book| book.path == path);
+                        let progress = self.ui.store.progress(&path);
+                        let resume_path = path.clone();
+                        div()
+                            .id(("saved-book", i))
+                            .px_3()
+                            .h(px(30.))
+                            .flex()
+                            .items_center()
+                            .text_sm()
+                            .cursor_pointer()
+                            .when(selected, |el| {
+                                el.bg(rgb(if self.ui.store.settings.light {
+                                    0xd4e5f5
+                                } else {
+                                    0x384754
+                                }))
+                            })
+                            .hover(move |el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
+                            .child(div().flex_1().truncate().child(label))
+                            .child(div().text_xs().child(progress))
+                            .child(div().id(("resume", i)).px_1().child("続き").on_click(
+                                cx.listener(move |reader, _, window, cx| {
+                                    cx.stop_propagation();
+                                    reader.open_at(
+                                        resume_path.clone(),
+                                        OpenMode::Resume,
+                                        window,
+                                        cx,
+                                    );
+                                }),
+                            ))
+                            .on_click(cx.listener(move |reader, _, window, cx| {
+                                reader.open(path.clone(), window, cx);
+                                window.focus(&reader.focus, cx);
+                            }))
+                    })),
+            )
+            .into_any_element()
+    }
+    fn top_bar(&self, title: String, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let full = window.is_fullscreen();
+        let bookmarked = self
+            .book
+            .as_ref()
+            .is_some_and(|b| self.ui.store.library.bookmarks.contains(&b.path));
+        div()
+            .h(px(BAR_HEIGHT))
+            .w_full()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_1()
+            .px_2()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xe9ecf0
+            } else {
+                SURFACE
+            }))
+            .border_b_1()
+            .border_color(rgb(if self.ui.store.settings.light {
+                0xc2c7ce
+            } else {
+                0x414449
+            }))
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "open-file",
+                    "icons/folder-open.svg",
+                    "ファイルを開く",
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| s.choose(false, w, cx))),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "open-folder",
+                    "icons/folder.svg",
+                    "フォルダーを開く",
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| s.choose(true, w, cx))),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(px(0.))
+                    .truncate()
+                    .text_sm()
+                    .child(title),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "previous-book",
+                    "icons/chevrons-left.svg",
+                    "前のブック",
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| s.move_book(false, w, cx))),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "next-book",
+                    "icons/chevrons-right.svg",
+                    "次のブック",
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| s.move_book(true, w, cx))),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "bookmark-current",
+                    "icons/bookmark.svg",
+                    "ブックマークを切り替える",
+                    bookmarked,
+                )
+                .on_click(cx.listener(|s, _, _, cx| s.mark_book(cx))),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "mode",
+                    if self.mode == Mode::Spread {
+                        "icons/book-open.svg"
+                    } else {
+                        "icons/file-text.svg"
+                    },
+                    if self.mode == Mode::Spread {
+                        "見開き → 単ページ"
+                    } else {
+                        "単ページ → 見開き"
+                    },
+                    self.mode == Mode::Spread,
+                )
+                .on_click(cx.listener(|s, _, w, cx| s.toggle_mode(w, cx))),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "direction",
+                    if self.rtl {
+                        "icons/arrow-left.svg"
+                    } else {
+                        "icons/arrow-right.svg"
+                    },
+                    if self.rtl {
+                        "右開き → 左開き"
+                    } else {
+                        "左開き → 右開き"
+                    },
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.rtl = !s.rtl;
+                    s.update_layout(w, cx);
+                })),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "display-options",
+                    "icons/sliders-horizontal.svg",
+                    "表示設定",
+                    self.ui.display_controls,
+                )
+                .on_click(cx.listener(|s, _, _, cx| {
+                    s.ui.display_controls = !s.ui.display_controls;
+                    cx.notify();
+                })),
+            )
+            .child(
+                icon(
+                    self.ui.store.settings.light,
+                    "fullscreen",
+                    if full {
+                        "icons/minimize.svg"
+                    } else {
+                        "icons/maximize.svg"
+                    },
+                    "全画面切り替え (F11)",
+                    false,
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.ui.controls_visible = false;
+                    w.toggle_fullscreen();
+                    cx.notify();
+                })),
+            )
+            .into_any_element()
+    }
+    fn display_bar(&self, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .flex()
+            .items_center()
+            .gap_2()
+            .px_2()
+            .h(px(BAR_HEIGHT))
+            .flex_none()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xe9ecf0
+            } else {
+                SURFACE
+            }))
+            .child(
+                button(
+                    "cover",
+                    format!(
+                        "表紙単独 {}",
+                        if self.layout.cover_alone {
+                            "✓"
+                        } else {
+                            "−"
+                        }
+                    ),
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.layout.cover_alone = !s.layout.cover_alone;
+                    s.update_layout(w, cx);
+                })),
+            )
+            .child(
+                button(
+                    "landscape",
+                    format!(
+                        "横長単独 {}",
+                        if self.layout.landscape_alone {
+                            "✓"
+                        } else {
+                            "−"
+                        }
+                    ),
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.layout.landscape_alone = !s.layout.landscape_alone;
+                    s.update_layout(w, cx);
+                })),
+            )
+            .child(
+                button(
+                    "split",
+                    format!("横長分割 {}", if self.layout.split { "✓" } else { "−" }),
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.layout.split = !s.layout.split;
+                    s.update_layout(w, cx);
+                })),
+            )
+            .child(
+                button(
+                    "offset",
+                    format!("組合せ補正 {}", if self.layout.offset { "✓" } else { "−" }),
+                )
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.layout.offset = !s.layout.offset;
+                    s.update_layout(w, cx);
+                })),
+            )
+            .into_any_element()
+    }
+
+    fn bottom_bar(&self, cx: &mut Context<Self>) -> AnyElement {
+        let light = self.ui.store.settings.light;
+        let (label, fraction) = self
+            .book
+            .as_ref()
+            .map(|book| {
+                let end = (self.cursor + self.frame_count()).min(book.len());
+                let label = if end > self.cursor + 1 {
+                    format!("{}–{} / {}", self.cursor + 1, end, book.len())
+                } else {
+                    format!("{} / {}", self.cursor + 1, book.len())
+                };
+                (
+                    if self.frame_cursor + 1 == self.frames.len() {
+                        format!("{label} · 末尾")
+                    } else {
+                        label
+                    },
+                    self.cursor as f32 / book.len().saturating_sub(1).max(1) as f32,
+                )
+            })
+            .unwrap_or(("— / —".into(), 0.));
+        let ratio = if self.rtl { 1. - fraction } else { fraction };
+        div()
+            .h(px(BAR_HEIGHT))
+            .w_full()
+            .flex_none()
+            .flex()
+            .items_center()
+            .px_2()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xe9ecf0
+            } else {
+                SURFACE
+            }))
+            .border_t_1()
+            .border_color(rgb(if self.ui.store.settings.light {
+                0xc2c7ce
+            } else {
+                0x414449
+            }))
+            .child(
+                div()
+                    .w(px(176.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .child(
+                        icon(
+                            self.ui.store.settings.light,
+                            "left-page",
+                            "icons/chevron-left.svg",
+                            if self.rtl {
+                                "次のページ"
+                            } else {
+                                "前のページ"
+                            },
+                            false,
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.navigate(s.rtl, w, cx))),
+                    )
+                    .child(
+                        icon(
+                            self.ui.store.settings.light,
+                            "right-page",
+                            "icons/chevron-right.svg",
+                            if self.rtl {
+                                "前のページ"
+                            } else {
+                                "次のページ"
+                            },
+                            false,
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.navigate(!s.rtl, w, cx))),
+                    )
+                    .child(div().flex_1().truncate().text_sm().child(label)),
+            )
+            .child(
+                div()
+                    .id("page-slider")
+                    .flex_1()
+                    .min_w(px(0.))
+                    .h(px(32.))
+                    .relative()
+                    .flex()
+                    .items_center()
+                    .cursor_pointer()
+                    .child(div().w_full().h(px(3.)).rounded_md().bg(rgb(0x60656b)))
+                    .child(
+                        div()
+                            .absolute()
+                            .left(gpui::relative(ratio))
+                            .ml(px(-5.))
+                            .size(px(10.))
+                            .rounded_full()
+                            .bg(rgb(ACCENT)),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|s, e: &MouseDownEvent, w, cx| {
+                            s.ui.slider_drag = true;
+                            s.seek(e.position.x.as_f32(), w, cx);
+                            cx.stop_propagation();
+                        }),
+                    ),
+            )
+            .child(
+                div()
+                    .w(px(190.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_end()
+                    .gap_1()
+                    .child(
+                        icon(
+                            self.ui.store.settings.light,
+                            "autoplay",
+                            if self.autoplay {
+                                "icons/pause.svg"
+                            } else {
+                                "icons/play.svg"
+                            },
+                            "自動ページ送り (15秒)",
+                            self.autoplay,
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.toggle_autoplay(w, cx))),
+                    )
+                    .child(
+                        icon(
+                            self.ui.store.settings.light,
+                            "zoom-out",
+                            "icons/minus.svg",
+                            "縮小",
+                            false,
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.change_zoom(0.8, w, cx))),
+                    )
+                    .child(
+                        div()
+                            .id("fit")
+                            .w(px(74.))
+                            .h(px(32.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .text_sm()
+                            .cursor_pointer()
+                            .hover(move |el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
+                            .child(if self.zoom == 1. {
+                                self.fit_mode.label().to_string()
+                            } else {
+                                format!("{}%", (self.zoom * 100.).round() as i32)
+                            })
+                            .on_click(cx.listener(|s, _, w, cx| s.change_fit(w, cx))),
+                    )
+                    .child(
+                        icon(
+                            self.ui.store.settings.light,
+                            "zoom-in",
+                            "icons/plus.svg",
+                            "拡大",
+                            false,
+                        )
+                        .on_click(cx.listener(|s, _, w, cx| s.change_zoom(1.25, w, cx))),
+                    ),
+            )
+            .into_any_element()
+    }
+    fn change_setting(&mut self, setting: Setting, reset: bool, cx: &mut Context<Self>) {
+        let settings = &mut self.ui.store.settings;
+        let defaults = &mut settings.defaults;
+        match setting {
+            Setting::RestoreBook => settings.restore_book = !reset && !settings.restore_book,
+            Setting::RestoreWindow => settings.restore_window = !reset && !settings.restore_window,
+            Setting::RestoreLibrary => {
+                settings.restore_library = reset || !settings.restore_library
+            }
+            Setting::Theme => {
+                settings.light = !reset && !settings.light;
+                gpui_kit::component::Theme::change(
+                    if settings.light {
+                        gpui_kit::component::ThemeMode::Light
+                    } else {
+                        gpui_kit::component::ThemeMode::Dark
+                    },
+                    None,
+                    cx,
+                );
+            }
+            Setting::Background => settings.white_background = !reset && !settings.white_background,
+            Setting::Direction => defaults.rtl = reset || !defaults.rtl,
+            Setting::Mode => defaults.spread = !reset && !defaults.spread,
+            Setting::Fit => {
+                defaults.fit = if reset {
+                    crate::store::Fit::Whole
+                } else {
+                    defaults.fit.next()
+                }
+            }
+            Setting::Cover => defaults.layout.cover_alone = reset || !defaults.layout.cover_alone,
+            Setting::Landscape => {
+                defaults.layout.landscape_alone = reset || !defaults.layout.landscape_alone
+            }
+            Setting::Split => defaults.layout.split = !reset && !defaults.layout.split,
+        }
+        if let Err(error) = self.ui.store.save_settings() {
+            eprintln!("Cannot save settings: {error:#}");
+        }
+        cx.notify();
+    }
+
+    fn settings_view(&self, cx: &mut Context<Self>) -> AnyElement {
+        let settings = &self.ui.store.settings;
+        let defaults = settings.defaults;
+        let light = settings.light;
+        let on = |enabled| if enabled { "オン" } else { "オフ" };
+        let (title, rows): (_, Vec<(Setting, &str, &str, &str)>) = match self.ui.settings_category {
+            SettingsCategory::General => (
+                "一般",
+                vec![
+                    (
+                        Setting::RestoreBook,
+                        "前回ブックを復元",
+                        "起動時に最後に読んだブックの続きから開きます。",
+                        on(settings.restore_book),
+                    ),
+                    (
+                        Setting::RestoreWindow,
+                        "ウィンドウ状態を復元",
+                        "終了前のウィンドウ位置・サイズ・最大化状態を使用します。",
+                        on(settings.restore_window),
+                    ),
+                    (
+                        Setting::RestoreLibrary,
+                        "本棚を復元",
+                        "起動時に前回の本棚を表示します。オフの場合はホームから開始します。",
+                        on(settings.restore_library),
+                    ),
+                ],
+            ),
+            SettingsCategory::Appearance => (
+                "外観",
+                vec![
+                    (
+                        Setting::Theme,
+                        "テーマ",
+                        "アプリの配色を変更します。",
+                        if light { "ライト" } else { "ダーク" },
+                    ),
+                    (
+                        Setting::Background,
+                        "ページ背景色",
+                        "漫画画像の周囲の背景色です。",
+                        if settings.white_background {
+                            "白"
+                        } else {
+                            "黒"
+                        },
+                    ),
+                ],
+            ),
+            SettingsCategory::Reading => (
+                "閲覧",
+                vec![
+                    (
+                        Setting::Direction,
+                        "読み方向",
+                        "新しいブックでページを読む方向です。",
+                        if defaults.rtl {
+                            "右開き"
+                        } else {
+                            "左開き"
+                        },
+                    ),
+                    (
+                        Setting::Mode,
+                        "表示モード",
+                        "新しいブックのページの組み合わせです。",
+                        if defaults.spread {
+                            "見開き"
+                        } else {
+                            "単ページ"
+                        },
+                    ),
+                    (
+                        Setting::Fit,
+                        "フィット",
+                        "ページと表示領域のサイズの関係です。",
+                        defaults.fit.label(),
+                    ),
+                    (
+                        Setting::Cover,
+                        "表紙単独",
+                        "最初のページを一枚で表示します。",
+                        on(defaults.layout.cover_alone),
+                    ),
+                    (
+                        Setting::Landscape,
+                        "横長単独",
+                        "横長のページを一枚で表示します。",
+                        on(defaults.layout.landscape_alone),
+                    ),
+                    (
+                        Setting::Split,
+                        "横長分割",
+                        "横長のページを読み方向に沿って二分割します。",
+                        on(defaults.layout.split),
+                    ),
+                ],
+            ),
+        };
+        let categories = div()
+            .id("settings-categories")
+            .flex_none()
+            .w(px(150.))
+            .h_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .p_2()
+            .bg(rgb(if light { 0xe9ecf0 } else { SURFACE }))
+            .children(
+                [
+                    (SettingsCategory::General, "一般"),
+                    (SettingsCategory::Appearance, "外観"),
+                    (SettingsCategory::Reading, "閲覧"),
+                ]
+                .into_iter()
+                .enumerate()
+                .map(|(i, (category, label))| {
+                    div()
+                        .id(("settings-category", i))
+                        .h(px(34.))
+                        .px_3()
+                        .flex()
+                        .items_center()
+                        .cursor_pointer()
+                        .when(self.ui.settings_category == category, |el| {
+                            el.bg(rgb(if light { 0xd4e5f5 } else { 0x384754 }))
+                        })
+                        .child(label)
+                        .on_click(cx.listener(move |s, _, _, cx| {
+                            s.ui.settings_category = category;
+                            cx.notify();
+                        }))
+                }),
+            );
+        let contents = div()
+            .id("settings-content")
+            .flex_1()
+            .min_w(px(0.))
+            .h_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .p_4()
+            .child(div().text_lg().child(title))
+            .children(rows.into_iter().enumerate().map(
+                |(i, (setting, label, description, value))| {
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .py_3()
+                        .border_b_1()
+                        .border_color(rgb(if light { 0xc2c7ce } else { 0x414449 }))
+                        .child(div().text_sm().child(label))
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(rgb(if light { 0x55606e } else { 0xa3a9b7 }))
+                                .child(description),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .gap_2()
+                                .items_center()
+                                .child(
+                                    div()
+                                        .id(("setting-value", i))
+                                        .min_w(px(100.))
+                                        .h(px(32.))
+                                        .px_3()
+                                        .flex()
+                                        .items_center()
+                                        .rounded_md()
+                                        .bg(rgb(if light { 0xdfe4e9 } else { 0x30343f }))
+                                        .cursor_pointer()
+                                        .child(value)
+                                        .on_click(cx.listener(move |s, _, _, cx| {
+                                            s.change_setting(setting, false, cx)
+                                        })),
+                                )
+                                .child(
+                                    div()
+                                        .id(("setting-reset", i))
+                                        .text_xs()
+                                        .cursor_pointer()
+                                        .px_2()
+                                        .child("既定に戻す")
+                                        .on_click(cx.listener(move |s, _, _, cx| {
+                                            s.change_setting(setting, true, cx)
+                                        })),
+                                ),
+                        )
+                },
+            ));
+        div()
+            .flex()
+            .flex_row()
+            .flex_1()
+            .min_w(px(0.))
+            .min_h(px(0.))
+            .child(categories)
+            .child(contents)
+            .into_any_element()
+    }
+
+    pub fn render_ui(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        title: String,
+        message: Option<String>,
+    ) -> AnyElement {
+        let full = window.is_fullscreen();
+        let pages = self.pages.clone();
+        let rtl = self.rtl;
+        let zoom = self.zoom;
+        let fit = self.fit_mode;
+        let pan = self.pan;
+        let window_state = crate::store::WindowState::capture(window);
+        if self.ui.store.session.window != Some(window_state) {
+            self.ui.store.session.window = Some(window_state);
+            if let Err(error) = self.ui.store.save_session() {
+                eprintln!("Cannot save window state: {error:#}");
+            }
+        }
+        let previous_viewport = self.ui.viewport;
+        let reader = cx.weak_entity();
+        let page_canvas = gpui::canvas(
+            move |bounds, window, _| {
+                if previous_viewport != Some(bounds.size) {
+                    window.on_next_frame(move |_, cx| {
+                        let _ = reader.update(cx, |reader, cx| {
+                            if reader.ui.viewport != Some(bounds.size) {
+                                reader.ui.viewport = Some(bounds.size);
+                                if reader.trace {
+                                    eprintln!(
+                                        "ui_viewport width={} height={}",
+                                        bounds.size.width.as_f32(),
+                                        bounds.size.height.as_f32()
+                                    );
+                                }
+                                cx.notify();
+                            }
+                        });
+                    });
+                }
+            },
+            move |bounds, _, window, _| {
+                for (page, image_bounds) in Self::page_layout(&pages, rtl, zoom, fit, pan, bounds) {
+                    if let Err(error) = window.paint_image(
+                        bounds,
+                        image_bounds,
+                        gpui::Corners::default(),
+                        page.image.clone(),
+                        0,
+                        false,
+                    ) {
+                        eprintln!("page paint failed: {error:#}");
+                    }
+                }
+            },
+        )
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full();
+        let viewer = div()
+            .id("viewer")
+            .flex_1()
+            .min_w(px(0.))
+            .min_h(px(0.))
+            .relative()
+            .overflow_hidden()
+            .bg(rgb(if self.ui.store.settings.white_background {
+                0xf5f5f5
+            } else {
+                0x202224
+            }))
+            .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
+            .on_mouse_move(cx.listener(Self::mouse_move))
+            .on_scroll(cx.listener(Self::scroll))
+            .child(page_canvas)
+            .when_some(message, |el, msg| {
+                el.child(
+                    div()
+                        .size_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_color(rgb(0x9da2a9))
+                        .child(msg),
+                )
+            });
+        let activity = div()
+            .w(px(ACTIVITY_WIDTH))
+            .flex_none()
+            .h_full()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xe1e5e9
+            } else {
+                0x1c1e20
+            }))
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap_2()
+            .py_2()
+            .children(
+                [
+                    (Panel::Shelf, "shelf", "icons/folder.svg", "本棚"),
+                    (Panel::Pages, "pages", "icons/images.svg", "ページ"),
+                    (Panel::History, "history", "icons/clock.svg", "履歴"),
+                    (
+                        Panel::Bookmarks,
+                        "bookmarks",
+                        "icons/bookmark.svg",
+                        "ブックマーク",
+                    ),
+                ]
+                .into_iter()
+                .map(|(panel, id, path, label)| {
+                    icon(
+                        self.ui.store.settings.light,
+                        id,
+                        path,
+                        label,
+                        self.ui.panel == Some(panel),
+                    )
+                    .on_click(cx.listener(move |s, _, w, cx| s.select_panel(panel, w, cx)))
+                }),
+            );
+        let activity = activity.child(div().flex_1()).child(
+            icon(
+                self.ui.store.settings.light,
+                "settings",
+                "icons/settings.svg",
+                "設定",
+                self.ui.settings,
+            )
+            .on_click(cx.listener(|s, _, _, cx| {
+                s.ui.settings = !s.ui.settings;
+                cx.notify();
+            })),
+        );
+        let panel = if full || self.ui.settings {
+            None
+        } else {
+            self.ui.panel.map(|p| match p {
+                Panel::Shelf => self.render_shelf(window, cx).into_any_element(),
+                Panel::Pages => self.render_thumbnails(window, cx).into_any_element(),
+                _ => self.saved_panel(p, window, cx),
+            })
+        };
+        let top = self.top_bar(title, window, cx);
+        let bottom = self.bottom_bar(cx);
+        let display_bar = self.display_bar(cx);
+        let root = div()
+            .id("ui")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key))
+            .on_mouse_move(cx.listener(Self::pointer))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|s, _, _, _| {
+                    s.ui.resizing = false;
+                    s.ui.slider_drag = false;
+                }),
+            )
+            .on_drop(cx.listener(|s, paths: &ExternalPaths, w, cx| {
+                if let Some(path) = paths.paths().first() {
+                    if s.trace {
+                        eprintln!(
+                            "external_drop path={} count={}",
+                            path.display(),
+                            paths.paths().len()
+                        );
+                    }
+                    s.open(path.clone(), w, cx)
+                }
+            }))
+            .size_full()
+            .relative()
+            .flex()
+            .flex_col()
+            .bg(rgb(if self.ui.store.settings.light {
+                0xf1f3f5
+            } else {
+                0x202224
+            }))
+            .text_color(rgb(if self.ui.store.settings.light {
+                0x252b33
+            } else {
+                TEXT
+            }))
+            .when(Self::needs_title_bar(window), |el| {
+                el.child(TitleBar::new().child(div().text_sm().child("Panelope")))
+            });
+        if self.ui.settings && !full {
+            root.child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .h(px(BAR_HEIGHT))
+                    .px_3()
+                    .bg(rgb(if self.ui.store.settings.light {
+                        0xe9ecf0
+                    } else {
+                        SURFACE
+                    }))
+                    .child("設定")
+                    .child(button("settings-close", "閉じる").on_click(cx.listener(
+                        |s, _, _, cx| {
+                            s.ui.settings = false;
+                            cx.notify();
+                        },
+                    ))),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_h(px(0.))
+                    .child(activity)
+                    .child(self.settings_view(cx)),
+            )
+            .into_any_element()
+        } else if full {
+            root.when(self.ui.controls_visible, |el| el.child(top))
+                .when(self.ui.controls_visible && self.ui.display_controls, |el| {
+                    el.child(display_bar)
+                })
+                .child(viewer)
+                .when(self.ui.controls_visible, |el| el.child(bottom))
+                .into_any_element()
+        } else {
+            root.child(top)
+                .when(self.ui.display_controls, |el| el.child(display_bar))
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .flex_1()
+                        .min_h(px(0.))
+                        .overflow_hidden()
+                        .child(activity)
+                        .when_some(panel, |el, p| {
+                            el.child(p).child(
+                                div()
+                                    .id("resize-panel")
+                                    .w(px(HANDLE_WIDTH))
+                                    .flex_none()
+                                    .h_full()
+                                    .bg(rgb(0x414449))
+                                    .hover(|el| el.bg(rgb(ACCENT)))
+                                    .cursor(gpui::CursorStyle::ResizeLeftRight)
+                                    .on_mouse_down(
+                                        MouseButton::Left,
+                                        cx.listener(|s, _, _, cx| {
+                                            s.ui.resizing = true;
+                                            cx.stop_propagation();
+                                        }),
+                                    ),
+                            )
+                        })
+                        .child(viewer),
+                )
+                .child(bottom)
+                .into_any_element()
+        }
+    }
+}

@@ -1,21 +1,56 @@
 # Panelope
 
-Ubuntu 向けの漫画リーダーです。画像フォルダー、漫画アーカイブ、PDF を開き、単ページ・見開きや読み方向を切り替えて閲覧できます。
+**Fast, fluid comic reading on Linux.**
 
-## 開発ビルド
+軽快で快適な読書体験を追求した、Linux 向けのネイティブ漫画リーダーです。Rust と GPUI を採用し、GPU アクセラレーション描画とページの先読みによって、スムーズなページ送りと応答性の高い GUI を実現します。
 
-Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用依存関係を導入してからビルドします。
+[ダウンロード（GitHub Releases）](https://github.com/sett4/panelope/releases/latest)
+
+![Panelope の本棚と見開き表示（サンプル画像）](docs/validation/initial-release/spread.png)
+
+## 主な特徴
+
+- **軽快なページ送り** — 非同期の画像処理とページの先読み、容量を制限した画像キャッシュ。
+- **Linux ネイティブの GUI** — GPU アクセラレーション描画、Wayland・X11、HiDPI 対応。
+- **漫画に最適化された表示** — 単ページ・見開き、右開き・左開き、表紙の単独表示、横長ページの分割、見開きの組み合わせ補正。
+- **読書に集中できる画面** — 折りたためるサイドパネル、全画面表示、ライト・ダークテーマ。
+- **シームレスな読書体験** — 本棚、巻をまたいだページ送り、サムネイル、履歴、ブックマーク、読書進捗、続きからの再開。
+- **幅広いファイル形式** — 画像フォルダー、JPEG・PNG・WebP、ZIP・CBZ、RAR・CBR、7z・CB7、PDF。
+
+## インストール
+
+[GitHub Releases](https://github.com/sett4/panelope/releases/latest) から Linux x86_64 向けの AppImage または Flatpak バンドルをダウンロードできます。Ubuntu を主な動作対象としています。
+
+### AppImage
+
+ダウンロードしたファイルに実行権限を付けて起動します（ファイル名は v0.1.0 の例）。
 
 ```sh
-sudo apt install libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan1
-./scripts/setup-pdfium.sh
-cargo build --release --locked
-./target/release/panelope /path/to/book.cbz
+chmod +x Panelope-0.1.0-x86_64.AppImage
+./Panelope-0.1.0-x86_64.AppImage
 ```
 
-実行ファイルはリポジトリルートの `target/release/panelope` に生成されます。ファイルを指定しない場合は前回の本棚のルートを復元し、そこからブックを選択できます。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
+実行にはホストの FUSE、Vulkan 対応ドライバーなどが必要です。
 
-## 操作
+### Flatpak
+
+Flatpak が利用できる環境で、ダウンロードしたバンドルをインストールします。
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./Panelope-0.1.0-x86_64.flatpak
+flatpak run io.github.sett4.panelope
+```
+
+漫画の保存先を本棚として走査できるように、ホストのファイルへの読み取り専用アクセスを許可します。アプリ設定・読書記録は Flatpak のアプリ専用データ領域に保存されます。新しいバージョンのバンドルを再インストールすることで更新できます。
+
+## 使い方
+
+ファイルやフォルダーを開くか、ウィンドウにドラッグ＆ドロップすると読書を開始できます。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
+
+ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。
+
+### キーボード操作
 
 | 操作 | キー |
 | --- | --- |
@@ -28,6 +63,8 @@ cargo build --release --locked
 | 拡大・縮小 | Ctrl+ホイール / + / − |
 | フィット倍率に戻す | 1 |
 
+### 設定と読書記録
+
 設定・読書記録・セッション状態は JSON で保存します。
 
 | 内容 | 保存先（既定値） |
@@ -38,7 +75,20 @@ cargo build --release --locked
 
 履歴の「続き」で保存されたページを再開できます。
 
-## パッケージ
+## 開発ビルド
+
+Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用依存関係を導入してからビルドします。
+
+```sh
+sudo apt install libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan1
+./scripts/setup-pdfium.sh
+cargo build --release --locked
+./target/release/panelope /path/to/book.cbz
+```
+
+実行ファイルはリポジトリルートの `target/release/panelope` に生成されます。
+
+## パッケージの作成
 
 Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`libarchive-dev`、`libvulkan-dev`、`libwayland-dev`、`libfontconfig1-dev` と `curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
 
@@ -48,12 +98,7 @@ Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。
 ./scripts/build-appimage.sh
 ```
 
-初回は linuxdeploy を `target/tools/` に取得します。手元の linuxdeploy を利用する場合は `LINUXDEPLOY=/path/to/linuxdeploy` を指定できます。古いディストリビューションとの互換性のため、リリース用 AppImage は Ubuntu 24.04 上でビルドします。実行にはホストの FUSE、Vulkan 対応ドライバーなどが必要です。
-
-```sh
-chmod +x Panelope-0.1.0-x86_64.AppImage
-./Panelope-0.1.0-x86_64.AppImage
-```
+初回は linuxdeploy を `target/tools/` に取得します。手元の linuxdeploy を利用する場合は `LINUXDEPLOY=/path/to/linuxdeploy` を指定できます。古いディストリビューションとの互換性のため、リリース用 AppImage は Ubuntu 24.04 上でビルドします。
 
 ### Flatpak
 
@@ -64,8 +109,6 @@ flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platfo
 flatpak install --user target/packages/Panelope-0.1.0-x86_64.flatpak
 flatpak run io.github.sett4.panelope
 ```
-
-漫画の保存先を本棚として走査できるように、ホストのファイルへの読み取り専用アクセスを許可します。アプリ設定・読書記録は Flatpak のアプリ専用データ領域に保存されます。GitHub Releases の `.flatpak` バンドルは新しいバージョンを再インストールして更新します。
 
 ### GitHub Releases
 
@@ -86,3 +129,7 @@ Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカ�
 - [先行技術検証](poc/gpui-reader/README.md)
 
 本実装は Rust、GPUI、GPUI Kit、PDFium、libarchive を使います。GPUI Linux 0.3.0 の X11 ドロップ修正を `vendor/gpui_platform_linux` に同梱しています。
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)

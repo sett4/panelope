@@ -24,4 +24,5 @@ jobs:
           version=$(sed -n 's/^rust = "\([^"]*\)"/\1/p' mise.toml)
           rustup toolchain install "$version" --profile minimal
           rustup override set "$version"
+      - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked

@@ -34,7 +34,7 @@ The [GPUI comic reader proof of concept](../../poc/gpui-reader/README.md) tested
 - Treat directories, CBZ archives, and ZIP archives as books with the same reading controls.
 - Separate source pages from rendered frames, which may be single pages, spreads, or halves of an image.
 - Manage reading order, file sorting, and left/right display positions independently.
-- Prioritize the visible pages, prefetch nearby pages, and cancel obsolete work when changing pages or books.
+- Prioritize the visible pages, prefetch nearby pages, and reevaluate priorities and discard obsolete results when changing pages or books.
 - Store reading positions per book using page identifiers.
 
-The implementation uses Rust, GPUI, and GPUI Kit. The older GTK4-based documents describe the initial research stage. The main design priorities are opening books, turning pages, displaying spreads, and resuming reading.
+The implementation uses Rust, GPUI, and GPUI Kit. The [architecture document](architecture.md) describes the current implementation. The main design priorities are opening books, turning pages, displaying spreads, and resuming reading.

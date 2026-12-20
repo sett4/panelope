@@ -1,297 +1,251 @@
-# Panelope の技術基盤とアーキテクチャ
+# Panelope のアーキテクチャ
 
 [English](architecture.md) | 日本語
 
-> 初期比較に基づくGTK4前提の設計案。後続の[GPUI技術検証](README.ja.md#技術検証)により、現在はGPUI + GPUI Kitが本実装の有力候補となった。UI基盤に依存しないドメイン設計は引き続き参照できる。
+Panelope は Rust、GPUI、GPUI Kit で実装した Linux 向けのネイティブ漫画リーダーです。ページ送りの応答性、安定した見開きの組み合わせ、画像キャッシュの容量管理を重視しています。
 
-## 推奨構成
+この資料は [src/](../../src/) にある現行実装の構造を説明します。GPUI の採用に至った経緯は [技術検証](../../poc/gpui-reader/README.ja.md) と [初期リリースの検証](../validation/initial-release/README.ja.md) を参照してください。
 
-Ubuntu を主な利用環境とし、数百ページの漫画を快適に読むローカルデスクトップアプリを作るなら **Rust + GTK4** を第一候補とする。
+## 技術基盤
 
-| 領域 | 採用候補 |
+| 領域 | 実装 |
 | --- | --- |
-| 言語・ビルド | Rust stable、Cargo |
-| デスクトップ UI | GTK4 (gtk4-rs)、必要に応じて libadwaita |
-| 画像描画 | GTK Widget の snapshot、GDK Texture |
-| 画像読み込み | image crate、JPEG・PNG・WebP を有効化 |
-| ZIP・CBZ | zip crate、エントリ単位の読み込み |
-| PDF | PDFium + pdfium-render（GPUI PoCで検証済み） |
-| RAR・7z | libarchive（[独立した技術検証](../../poc/gpui-reader/validation/archives/README.ja.md)済み） |
-| 非同期処理 | 固定数のワーカーと容量制限つきチャネル |
-| 設定 | serde による JSON、XDG_CONFIG_HOME |
-| 履歴 | JSON、XDG_DATA_HOME |
-| セッション | JSON、XDG_STATE_HOME |
-| サムネイル | 必要になった時点でディスクキャッシュ、XDG_CACHE_HOME |
-| 配布 | 開発中は Cargo、GitHub Releases では AppImage と Flatpak バンドルを配布 |
+| 言語・ビルド | Rust、Cargo |
+| デスクトップ UI・GPU 描画 | GPUI、Wayland と X11 に対応する gpui_platform |
+| UI コンポーネント | GPUI Kit のタイトルバー、本棚のツリーなど |
+| 画像デコード | image（JPEG、PNG、WebP） |
+| ZIP・CBZ | zip |
+| RAR・CBR・7z・CB7 | libarchive の C API を呼び出す Rust ラッパー |
+| PDF | PDFium、pdfium-render |
+| バックグラウンド処理 | GPUI の background executor、PDFium 専用スレッド |
+| 永続化 | serde、serde_json、XDG ディレクトリ |
+| 多言語化 | rust-i18n、sys-locale |
 
-現時点では設定・読書記録・セッションを JSON で保存する。高度な検索や複数プロセスからの同時更新が必要になった段階で SQLite を検討する。
+[Cargo.toml](../../Cargo.toml) で Rust の依存ライブラリを定義し、GPUI と GPUI Kit のバージョンを固定しています。X11 の外部ファイルドロップに対応するため、gpui_platform_linux に独自の修正を加え、[vendor/gpui_platform_linux](../../vendor/gpui_platform_linux/) に同梱しています。経緯は [ドラッグ＆ドロップの検証](../../poc/gpui-reader/validation/drag-drop/README.ja.md) に記録しています。
 
-根拠となる公式資料は [gtk4-rs の GTK4 ガイド](https://gtk-rs.org/gtk4-rs/git/book/)、[GTK の描画 API](https://docs.gtk.org/gtk4/method.Snapshot.append_texture.html)、[zip::ZipArchive](https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html)、[image::Limits](https://docs.rs/image/latest/image/struct.Limits.html)、[rusqlite](https://docs.rs/rusqlite/latest/rusqlite/)、[XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/)。
+## アプリケーションの構造
 
-## 他の技術との比較
+アプリは一つの Cargo パッケージで構成します。メインウィンドウは GPUI の Entity として `Reader` を保持します。Entity は GPUI が管理する状態付きオブジェクトです。
 
-機能の実現可能性や配布、実装コストを考慮した設計上の判断。性能測定による順位ではない。
-
-| 技術 | 利点 | 留意点 |
-| --- | --- | --- |
-| Rust + GTK4 | Ubuntu との親和性、画像バッファの所有権と並列処理を一言語で管理 | GTK 固有の UI と Rust の習得コスト |
-| Python + PySide6 | Qt Graphics View のズーム・回転・配置機能により試作が早い | Python と Qt の所有権境界や配布の確認が必要 |
-| Rust + Tauri + TypeScript | Web UI の開発経験を使える。Rust で読み込みを管理可能 | WebView と Rust の画像受け渡し、両側のキャッシュやメモリ管理 |
-| C++ + Qt6 | 豊富な描画 API、ネイティブな GUI ツールキット | C++ の開発とメモリ管理の負担 |
-
-GTK はメインスレッドで UI を扱う。GdkTexture は不変の画像オブジェクトであり、別スレッドで生成した画像データを画面に表示する構成に向く。Qt は QGraphicsView が表示変形を提供する。Tauri は Rust と WebView のプロセスモデルを持つ。このアプリでは画像データの処理と画面表示を同じ言語で管理できる点を重視した。
-
-出典は [GTK threading](https://docs.gtk.org/gtk4/section-threading.html)、[GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html)、[Qt Graphics View](https://doc.qt.io/qt-6/graphicsview.html)、[Tauri Architecture](https://v2.tauri.app/concept/architecture/)。
-
-Rust の GUI としては Slint も候補に挙がった。今回の比較では GTK4 を第一候補に絞り、Slint の適性は未検証である。
-
-Python が最も得意で、まず個人用の実用版が欲しい場合は PySide6 も有力な選択肢になる。Rust の学習意欲や長期的な保守を優先するなら GTK4 を選ぶ。
-
-## プロセスとモジュール
-
-一つのデスクトップアプリとして、最初は一つの Cargo パッケージに収める。UI 側にセッションと描画状態、ワーカー側に I/O とデコードの責務を置く。コアは GTK に依存させない。
+`Reader` は現在の読書状態、入力イベント、ファイルの読み込み、画像キャッシュ、UI を管理する構造体です。
 
 ```mermaid
 flowchart TD
-    Widget["GTK4 UI"] -->|"Action"| Controller["ReaderController"]
-    Controller --> Domain["Book / Page / FramePlanner"]
-    Controller --> Catalog["BookCatalog"]
-    Catalog --> Source
-    Controller -->|"LoadRequest"| Worker["読み込みワーカー"]
-    Worker --> Source["DirectorySource / ZipSource / PdfSource"]
-    Worker --> Decoder["ImageDecoder"]
-    Worker -->|"LoadResult"| Controller
-    Controller --> Cache["ImageCache"]
-    Controller --> Store["ReadingStore"]
-    Cache --> Widget
-    Domain --> Widget
+    Input["キーボード・マウス・ファイルドロップ"] --> UI["GPUI UI"]
+    UI --> Reader["Reader（読書状態・操作）"]
+    Reader --> Planner["frame::plan（見開き計算）"]
+    Reader --> Shelf["Bookshelf / Thumbnails"]
+    Reader --> Catalog["catalog::adjacent（前後の本）"]
+    Reader --> Store["Store"]
+    Reader --> Load["バックグラウンドのデコード"]
+    Load --> Book["Book::read_page"]
+    Book --> Files["画像ファイル / ZIP"]
+    Book --> Archive["ArchiveReader"]
+    Book --> PDF["PdfBook / PDF ワーカー"]
+    Load --> Cache["PageCache"]
+    Cache --> Reader
+    Reader --> Canvas["GPUI canvas / paint_image"]
+    Store --> JSON["設定・履歴・セッションの JSON"]
 ```
 
-```text
-src/
-  main.rs       # GTK 起動、依存関係の構築
-  app.rs        # アクション、セッション管理
-  catalog.rs    # ブック一覧、前後移動
-  domain/
-    book.rs     # BookId、PageId、Book
-    frame.rs    # 見開き計算と位置
-    settings.rs # 読み順・表示設定
-  source/
-    mod.rs      # 入力共通の境界
-    directory.rs
-    zip.rs
-    pdf.rs        # PDF ページソース
-  loader.rs     # 読み込み要求、優先度、キャンセル
-  image.rs      # メタデータ・デコード
-  cache.rs      # 使用量、解放順位
-  store.rs      # 設定・履歴
-  ui/
-    window.rs
-    reader.rs
-    bookshelf.rs
-```
-
-この構成は提案段階であり、コードは未作成。フォルダーと ZIP の対応が成立するまで抽象化を増やさず、必要になったらドメインを別 crate に抽出可能な依存方向にする。
+ソースファイルごとに責務を分けています。
 
 | モジュール | 責務 |
 | --- | --- |
-| ReaderController | 開く、閉じる、ページ移動、表示設定変更、処理中状態、失敗通知 |
-| BookCatalog | 現在の親ディレクトリにあるブック一覧と前後移動 |
-| BookSource | ページの列挙、指定解像度のページ画像の生成、コンテナ資源の解放 |
-| FramePlanner | 整列済みページと表示設定から表示フレームを生成 |
-| PageLoader | デコード要求、優先度、キャンセル、読み込み失敗 |
-| ImageDecoder | 画像形式ごとの情報取得、画像デコード |
-| ImageCache | バイト単位の容量管理、表示中データの保護、破棄 |
-| Renderer | サイズ計算、配置、拡大、移動、描画 |
-| ReadingStore | ブックごとの状態、履歴、アプリ設定を保存・復元 |
+| [main.rs](../../src/main.rs) | 起動、`Reader`、ページ移動、フレーム選択、読み込み優先順位、ズーム・画像配置 |
+| [ui.rs](../../src/ui.rs) | `ReaderUi`、操作バー、パネル、設定画面、画像描画領域 |
+| [book.rs](../../src/book.rs) | ブックのメタデータ、ページ列挙、ソート、入力形式ごとのデコード |
+| [frame.rs](../../src/frame.rs) | ページの並びと表示設定からフレームを計算 |
+| [cache.rs](../../src/cache.rs) | 表示用画像、キャッシュキー、画像の破棄とテクスチャ解放 |
+| [bookshelf.rs](../../src/bookshelf.rs) | 本棚のツリー、遅延探索、選択、閲覧中ブックの表示 |
+| [thumbnails.rs](../../src/thumbnails.rs) | サムネイルの仮想グリッドとキャッシュ |
+| [catalog.rs](../../src/catalog.rs) | 親ディレクトリ内の前後のブックを探索 |
+| [archive.rs](../../src/archive.rs) | libarchive の呼び出しとリソースの解放 |
+| [pdf.rs](../../src/pdf.rs) | PDFium 専用ワーカー、文書の生存期間、画像への変換 |
+| [store.rs](../../src/store.rs) | 設定、読書記録、セッションの保存・復元 |
+| [i18n.rs](../../src/i18n.rs) | 言語選択と翻訳 |
 
-FramePlanner とページ順の計算は UI やアーカイブライブラリから独立した関数で実装する。初期段階はクラス階層やジョブプラグインを増やさず、フォルダーと ZIP の二つの入力が同じ処理を通るようにする。
+UI、本棚、サムネイルの各モジュールは、それぞれ別の `impl Reader` ブロックで同じ `Reader` にメソッドを追加しています。これらのメソッドは同じ読書状態にアクセスします。フレームの計算とブックのモデルは GPUI に依存していないため、ウィンドウを起動せずにテストできます。
 
-## 中核の型
+## GPUI の状態管理と描画
+
+起動時に `main()` がプラットフォームのアプリケーションを生成し、GPUI Kit を初期化します。保存済みの設定を読み込み、言語とテーマを適用した後、`Reader::new` でメインウィンドウの状態を作ります。
+
+`Reader` は GPUI の `Render` trait を実装しています。trait は型が備える振る舞いを定義する Rust の仕組みです。GPUI が `render` を呼ぶと、`render_ui` が現在の状態から UI 要素のツリーを構築します。GPUI は入力イベントの配信、レイアウト、描画を担当します。
+
+`cx.listener` で登録したイベントハンドラは `Reader` を更新できます。ハンドラが状態を変更した後、`cx.notify()` で UI の更新を要求します。例えば Page Down キーを押すと `navigate` が次のフレームを選択し、その画像を要求します。次の描画では更新後の状態が使われます。
+
+`Reader` の変更可能な状態はウィンドウの GPUI コンテキストで管理します。バックグラウンド処理には必要なデータを渡し、結果を `update_in` で受け取ります。ブックは参照カウント付きポインタである `Arc<Book>` を通じて処理間で共有します。
+
+## ブック、ページ、フレーム
+
+読書状態を構成する三つの概念があります。
+
+- `Book` は一冊の漫画を表します。正規化したファイルシステム上のパス、整列済みのページ一覧、PDF の場合は文書のハンドルを持ちます。
+- ページは元の画像一枚、または PDF の一ページです。名前、取得元を示す `PageSource`、取得できた場合は画像の寸法を保持します。
+- フレームは画面に一度に表示するページ位置の組です。ページ位置は元ページと、その全体・左半分・右半分のいずれかを参照します。
+
+[book.rs](../../src/book.rs) と [frame.rs](../../src/frame.rs) の主要な型は次のとおりです。
 
 ```rust
-struct Book {
-    id: BookId,
-    pages: Vec<Page>,
+enum PageSource {
+	File(PathBuf),
+	ZipEntry(usize),
+	ArchiveEntry(usize),
+	PdfPage(usize),
 }
 
-struct Page {
-    id: PageId,
-    dimensions: Option<Dimensions>,
+enum Part {
+	Whole,
+	Left,
+	Right,
 }
 
-struct PagePosition {
-    page_id: PageId,
-    part: PagePart,
-}
-
-enum PagePart {
-    Whole,
-    FirstHalf,
-    SecondHalf,
-}
-
-enum ReadingDirection {
-    LeftToRight,
-    RightToLeft,
-}
-
-enum DisplayMode {
-    Single,
-    Spread,
-}
-
-struct Frame {
-    elements: Vec<PagePosition>,
-}
-
-enum ReaderState {
-    Empty,
-    Opening { request_id: RequestId },
-    Ready(ReadingSession),
-    Failed { error: ReaderError },
+struct Position {
+	page: usize,
+	part: Part,
 }
 ```
 
-Book は自然順に並んだページのメタデータを持つ。Frame は必ず Book のページを参照し、左右配置は ReadingDirection から決定する。ReadingSession が現在位置とブック設定の唯一の所有者になる。ReaderState を enum にすることで、ロード中に閲覧位置を要求するような矛盾した状態を表しにくくする。
+内部のページ番号は 0 始まりです。`Reader.frames` は二重の配列である `Vec<Vec<Position>>` です。外側の配列にフレームが並び、内側の配列にそのフレームのページ位置が並びます。`frame_cursor` でフレームを選び、`cursor` がその先頭の元ページを指します。
 
-## データモデル
+`frame::plan` は整列済みページの横長判定、単ページ・見開きモード、読み方向、`Layout` の設定を受け取ります。`Layout` は表紙単独、横長単独、横長分割、見開きの偶奇調整の四つの設定を持ちます。本を開いたときや表示設定を変更したときに、フレームの全体を計算します。
 
-中核の Rust 型に対応する言語非依存のデータ仕様。
+例えば表紙単独を有効にし、4 ページ目が横長の場合、見開きは次のようになります。
 
-```text
-BookId
-  path: canonical absolute filesystem path
+| フレーム | 元ページ | 右から左に読む場合の物理配置（左から右） |
+| --- | --- | --- |
+| 1 | 1 | 1 |
+| 2 | 2、3 | 3、2 |
+| 3 | 4 | 4 |
+| 4 | 5、6 | 6、5 |
 
-PageId
-  ImageEntry { entryPath, occurrence }
-  PdfPage { pageIndex }
+横長分割を有効にすると、横長ページを二つの連続したフレームとして扱います。右から左に読む場合は右半分から、左から右に読む場合は左半分から表示します。
 
-Page
-  id: PageId
-  byteSize: optional integer
-  dimensions: optional (width, height)
-  modifiedAt: optional timestamp
+ページ送りはフレーム単位です。表示設定を変更すると、変更前の元ページを含むフレームを選び直します。読み方向は見開きの物理配置と、どちらの矢印キーで進むかを決定します。ファイルは自然順の昇順で整列します。
 
-Book
-  id: BookId
-  pages: ordered list of Page
+## ブックを開く処理とページのデコード
 
-BookSettings
-  readingDirection: RTL | LTR
-  displayMode: Single | Spread
-  coverAlone: boolean
-  landscapeAlone: boolean
-  splitLandscape: boolean
-  sortOrder: NaturalAscending | NaturalDescending
+`Reader::open_at` は前のブックのフレーム、画像、キャッシュを消去し、バックグラウンドで `Book::open` を実行します。結果が返るまで読み込み中の表示を出します。読み込み後、既定または保存済みのブック設定を適用し、フレームを組み立てて先頭または再開位置の画像を要求します。
 
-PagePosition
-  pageId: PageId
-  part: Whole | FirstHalf | SecondHalf
+`Book::open` は最初のフレームを表示する前に、ページ一覧と寸法を収集します。`Book::read_page` はページ番号と目標解像度を受け取り、入力形式に応じた方法で画像を返す共通のインターフェースです。
 
-Frame
-  elements: ordered list of (PageId, part)
-  visualOrder: derived from readingDirection
+| 入力形式 | オープンおよびページ取得方法 |
+| --- | --- |
+| 画像フォルダー | フォルダー直下にある対応画像を列挙 |
+| 個別画像 | 親フォルダーをブックとして開き、指定した画像から開始 |
+| ZIP・CBZ | サブディレクトリを含む画像エントリを列挙し、位置番号で読み込む |
+| RAR・CBR・7z・CB7 | libarchive でエントリを列挙し、読み込み時に再オープンして指定位置まで探索 |
+| PDF | PDF ワーカーで文書を開いてページ寸法を収集し、要求されたページを画像化 |
 
-ReadingSession
-  sessionId: integer
-  book: Book
-  currentPosition: PagePosition
-  settings: BookSettings
+画像とアーカイブのエントリは名前の自然順でソートします。アーカイブ内の画像はメモリに読み込み、エントリ名を使ったファイルシステムへの展開は行いません。
+
+通常の画像は `Book::read_page` でデコードし、画像の向き情報を適用して、必要なら目標解像度まで縮小します。PDF は指定サイズで画像を生成します。`LoadedPage::decode` が分割ページの切り抜きと、RGBA から GPUI の `RenderImage` が要求する BGRA への色成分の並べ替えを行います。
+
+### PDF 専用ワーカー
+
+`pdf.rs` は専用スレッドで PDFium を初期化し、PDFium のオブジェクトと API 呼び出しをそのスレッドに集約します。`PdfBook` は文書 ID とメッセージ送信用のハンドルを持ちます。
+
+ワーカーは Rust 標準ライブラリのチャネルで `Open`、`Render`、`Close` コマンドを受け取ります。オープンと描画の結果は返信用チャネルで返します。`PdfBook` が破棄されると `Close` を送信します。バックグラウンド処理が PDF の結果を待っている間も、UI を操作できます。
+
+## バックグラウンド処理と画像キャッシュ
+
+現在のフレームを優先し、周辺フレームの画像を先読みします。本文画像とサムネイルのデコードは一つの `decoding` フラグを共有するため、この Reader 内で同時に進行するページまたはサムネイルのデコードは最大一件です。ブックのオープンやディレクトリ探索は別のバックグラウンド処理で行います。
+
+順方向の読み込み優先順位は現在のフレーム、次、前、二つ先です。逆方向では周辺フレームの優先順位を逆にします。本文画像の要求を処理した後にサムネイルを読み込みます。
+
+```mermaid
+sequenceDiagram
+    participant R as Reader（UI コンテキスト）
+    participant C as PageCache
+    participant B as バックグラウンド処理
+    R->>R: フレームを選択して画像を要求
+    R->>C: 現在のフレームのキーを確認
+    alt 全画像がキャッシュ済み
+        C-->>R: LoadedPage の一覧
+    else 未読み込み画像がある
+        R->>B: 最優先の未読み込みページをデコード
+        B-->>R: デコード結果
+        R->>R: ブックの世代と現在の優先順位を確認
+        R->>C: 有効な結果を登録
+        R->>R: 全画像が揃ったフレームを表示対象に設定
+    end
+    R->>R: GPUI に状態変更を通知
+    R->>B: 残りの優先ページをデコード
 ```
 
-PageId はブック内の論理識別子。ファイル形式を追加しても、読み込み側は PageId でエントリを取得できるようにする。ZIP 内に同名エントリがある場合は出現番号で区別する。入れ子アーカイブを追加する際はエントリの連鎖に拡張する。PDF の識別子は文書内の0始まりページ番号を使用する。
+### 古い処理結果の扱い
 
-Linux のファイルシステムでは大文字・小文字を区別する場合がある。パスの正規化で全てを小文字に変換しない。アーカイブ内の論理パスにはホストディレクトリのパス規則を適用しない。
+非同期処理中にページ移動やブック変更があっても、古い結果が画面に混ざらないように処理の世代を管理します。
 
-## 入力とデコード
+- `request` はブックを開くときや画像を要求するときに更新します。オープン処理の完了時に現在の要求か確認します。
+- `book_epoch` はブックを開くたびに更新します。以前のブックのデコード結果が現在のキャッシュに入るのを防ぎます。
+- `open_cancel` はアトミックなキャンセルフラグです。ブックのエントリ列挙処理が途中で参照します。
+- 同じブック内のページ移動後にデコードが完了した場合は、対象キーが現在の優先リストに残っていれば結果を利用します。
 
-BookSource の境界はページ一覧取得と、ページ ID と目標解像度を指定した描画。フォルダーと ZIP では画像を読み込んでデコードし、PDF ではページをラスタライズする。CBZ は漫画用の ZIP アーカイブなので、ZIP と共通の実装で開く。ZIP のランダムアクセスには ZipArchive の by_index を利用できる。同じ名前を持つエントリは実際のライブラリでの列挙・読み出し特性を検証する。ZIP の全展開を前提にしない。
+進行中の画像デコードは完了まで実行し、その後に優先順位を再評価します。これにより、ページ送りのたびに利用可能な先読み結果を捨てることを防ぎます。
 
-RAR・7z が必要になった場合は同じ境界へ追加する。ソリッド圧縮の場合は順次展開が必要なことがあるので、一定範囲の事前展開や一時キャッシュを評価する。[libarchive](https://libarchive.org/)。
+### キャッシュとメモリ管理
 
-画像デコードは専用ワーカーで実行し、幅・高さ、展開バイト数、デコード中メモリを制限する。image crate の Limits も利用する。GTK ライブラリの直接画像読み込み API は配布物等の信頼できる画像を想定しているため、漫画画像は別のデコーダで処理する。デコード済み RGBA バッファは形式と stride を指定して GdkMemoryTexture に渡せる。[GdkMemoryTexture](https://docs.gtk.org/gdk4/ctor.MemoryTexture.new.html)、[GdkTexture](https://docs.gtk.org/gdk4/class.Texture.html)。
+`PageCache` は表示用画像である `LoadedPage` を保持します。キャッシュキーの `PageKey` は元ページの位置番号、目標画像の長辺、ページの分割位置で構成します。キャッシュは現在のブックに属し、ブックを開くたびに消去します。
 
-## 入力形式共通のインターフェース
+キャッシュの容量は各画像の幅 × 高さ × 4 バイトで計算して 256 MiB に制限します。上限に達すると、保護対象外の画像を最終使用時刻の古い順に破棄し、`Window::drop_image` で GPUI の画像リソースを解放します。表示中の画像と優先順位の高いページを保護します。
 
-```text
-openBook(path) -> BookSource | OpenError
-BookSource.listPages(recursive) -> list<Page>
-BookSource.renderPage(PageId, targetSize, cancelToken) -> decoded image
-BookSource.close()
-ImageDecoder.readMetadata(stream) -> dimensions and image format
-ImageDecoder.decode(stream, targetSize, cancelToken) -> decoded image
-```
+現行コードで設定している主な制限は以下のとおりです。
 
-画像を直接指定された場合は親フォルダーを開き、その画像を開始ページとして選ぶ。ZIP は中央ディレクトリ等からエントリを列挙し、必要なページだけ展開する。ZIP 内のサブディレクトリは初期段階から収集する。
+| 項目 | 制限 |
+| --- | --- |
+| 画像ファイル・展開後のアーカイブエントリのサイズ | 64 MiB |
+| 画像デコーダの最大幅・高さ | 各 20,000 ピクセル |
+| image::Limits で指定するデコーダの割り当て上限 | 256 MiB |
+| 描画用画像の最大長辺 | 4,096 ピクセル |
+| 本文画像キャッシュの容量 | 256 MiB |
+| サムネイルの長辺・キャッシュ数 | 128 ピクセル、64 枚 |
 
-自然順ソートはパス要素を数字と文字列に分けて比較する。同値になった場合は元の完全なエントリ名と出現番号で順序を確定させる。大文字・小文字、先頭ゼロ、桁数が異なる場合の期待順はテストで定義する。
+本文画像のキャッシュ上限はデコード済み画素の容量で計算します。プロセス全体のメモリには、デコード中の一時データ、ブックのメタデータ、PDFium のリソース、サムネイル、GPU の割り当ても含まれます。
 
-アーカイブ内のファイルを出力先のパスとして直接使わない。可能な限りストリームで読み込み、エントリ個数、展開バイト数、画像寸法、同時読み込み数に上限を設ける。将来一時展開が必要になった場合は管理する一時ディレクトリに限定する。
+## 画像の配置と描画
 
-## PDF 対応
+`Reader::page_layout` は表示対象画像ごとに画面上の矩形を計算します。見開きでは各画像を同じ表示高さにそろえ、アスペクト比を保って幅を計算します。右から左に読む場合は物理配置を反転させ、現在のズーム倍率とパン位置で閲覧領域の中央を基準に配置します。
 
-PDF は内部ページ順に列挙し、ページ単位でラスタライズする。画像だけの PDF も、文字やベクターを含む PDF も同じ描画処理を使う。初期表示では画面サイズに合う解像度に変換し、拡大時に必要に応じて高解像度で再描画する。単ページ・見開き・ページ移動・履歴・キャッシュは既存の処理を共通利用する。
+フィットモードに応じて閲覧領域の幅、高さ、元画像の高さから表示サイズを決めます。`render_ui` 内の `gpui::canvas` が `Window::paint_image` で各画像を描画します。
 
-第一候補は PDFium と Rust バインディングの `pdfium-render`。Linux 向けネイティブライブラリの配布方法を確認し、PDF 描画は専用ワーカーで直列化する。全ページの事前画像化は避ける。[PDF ページ描画 API](https://docs.rs/pdfium-render/latest/pdfium_render/prelude/struct.PdfPage.html)、[pdfium-render のスレッド安全性](https://docs.rs/pdfium-render/latest/pdfium_render/)。
+GPUI が計測した実際の閲覧領域を Reader に通知します。`target_render_edge` は閲覧領域のサイズ、ディスプレイのスケール係数、ズーム倍率から目標解像度を計算します。原寸モードでは元ページの最大寸法とズーム倍率を使用します。目標長辺を 512 ピクセル単位で切り上げ、512 から 4,096 ピクセルの範囲に収めます。
 
-[PDFの技術検証](../../poc/gpui-reader/validation/pdf/README.ja.md) では PDFium 8179 と pdfium-render 0.9.8 を使用し、専用スレッドで文書と描画を管理した。PDFのキャッシュをページ番号と描画解像度で識別し、拡大時に高解像度へ更新する構成を確認した。
+リサイズやズームによって目標長辺が変わると、その解像度の画像を要求します。差し替える画像が揃うまで既存のフレームを表示し続けます。
 
-初期対応の範囲はページ表示、拡大、見開き、位置保存。PDF の編集、OCR、文字検索などは必要性を確認して検討する。PDF の利用頻度が高い場合は P0 に繰り上げる。
+## 本棚とサムネイル
 
-## 見開きの計算
+本棚は GPUI Kit の `TreeState` Entity を使います。`Bookshelf` がディレクトリ・ブックのノードを持ち、各ディレクトリの探索状況を管理します。未探索のディレクトリを展開するとバックグラウンドで探索します。隠し項目やシンボリックリンクを除外し、ディレクトリ、ブックファイルの順に分類して、それぞれを自然順で整列します。
 
-初期実装では整列済みページから安定したフレーム列を計算する。前後移動で組み合わせが変化する問題を避けるため、同じ設定・ページ情報なら同じフレーム列を使う。
+ノードの識別子にはツリーの世代を含めます。本棚のルートが変わった後に以前の探索結果が返ってきた場合は破棄します。閲覧中のブックまでのディレクトリを順次探索して、本棚の対応位置を表示することもできます。
 
-1. 単ページなら一枚ずつフレームにする。分割を有効にした横長画像は二つのフレームにする。
-2. 見開きの場合、表紙単独を有効にしていれば最初のページを単独にする。
-3. 横長単独を有効にしている場合は、横長画像を単独にする。
-4. 残りの縦長画像は連続する二枚を組み合わせる。ただし次の画像が単独条件に該当する場合は一枚だけにする。
-5. 最後に一枚余れば単独で表示する。
+`catalog::adjacent` は閲覧中のブックの親ディレクトリを探索します。アーカイブ・PDF ファイルと対応画像を含むフォルダーを収集し、自然順で前後のブックを探します。
 
-例は元のページ順が 1・2・3・4・5・6、4 が横長、表紙単独が有効な場合。
-
-| フレーム | 元のページ | RTL の物理配置（左、右） | LTR の物理配置（左、右） |
-| --- | --- | --- | --- |
-| 1 | 1 | 単独 | 単独 |
-| 2 | 2、3 | 3、2 | 2、3 |
-| 3 | 4 | 単独 | 単独 |
-| 4 | 5、6 | 6、5 | 5、6 |
-
-初期の横長判定は EXIF 回転後の幅が高さを超えるかで行う。画像寸法はメタデータ取得によって確定できる。寸法が不明なページは一時的に単独扱いとし、読み込み確定後にフレームを再計算して現在の PageId を維持する。ブック全体の軽量なメタデータ読み込みで初期順序を確定させる手法も候補となる。
-
-表示モードを切り替えた際も、元の現在ページが含まれるフレームを選び直す。後から見開きの偶奇調整を追加できる。
-
-## 拡大と描画
-
-viewportWidth と viewportHeight を表示領域、imageWidth と imageHeight を表示対象の画像サイズとする。全体フィットの倍率は min(viewportWidth / imageWidth, viewportHeight / imageHeight)。原寸は1、幅フィットは横方向の比、高さフィットは縦方向の比を使う。見開きでは画像を同じ表示高さなどにそろえた上で二枚の合計幅を基準に計算する。
-
-ユーザーズームはこの基準倍率に対する係数とし、画面のパン位置と分けて状態を管理する。再描画のたびに画像を再デコードしない。必要な場合だけ高解像度版を読み込む。マウスカーソルを中心としたズームは将来の追加候補とする。
-
-## 並行処理・メモリ管理
-
-- GTK のメインスレッドがセッションを更新し、ワーカーは読み込み要求のデータのみを受け取る。
-- ワーカーに投げる要求と結果にはセッション ID、表示要求 ID、ページ ID を付ける。ブック切り替え時には古いセッションの処理をキャンセルする。結果を描画する直前にセッション ID と表示要求 ID を照合し、別の要求から届いた結果を描画しない。
-- 表示中のページを最優先にし、次のフレーム、前のフレーム、サムネイルの順で処理する。ワーカー数とキュー長、読み込み中の予算を制限する。
-- デコード画像とテクスチャをキャッシュし、表示中のフレームを保護した上で遠いページを解放する。キャッシュの生存期間と一時バッファの量を区別して計測する。
-- 4000×6000 の RGBA8 画像は一枚約91.6 MiB、見開き二枚では約183 MiB。256 MiB のキャッシュを起点に、必要な解像度でのデコードや縮小、先読み数を調整する。これは画素数からの計算値であり、実メモリ消費の測定結果ではない。
-- CPU デコードやローカルファイル読み込みが中心なので、固定数のスレッドで始める。広範な非同期ランタイムの導入は必要性が生じた時点で判断する。
-
-キャッシュは画像サイズ（幅×高さ×画素あたりのバイト数）と必要に応じて UI/GPU 側の推定コストで管理する。単位はバイトとし、現在表示中の画像はキャッシュの解放対象から外す。表示中に上限を超える大きな一枚がある場合は、先読みを停止し、表示に必要な解像度への縮小を優先する。
-
-初期値の候補は 256 MiB、先読みは前1・次2フレーム、デコード同時数2。実アプリで調整するための開始値である。キャッシュキーには BookId、PageId、ブック更新情報、対象解像度を含める。
+サムネイルには GPUI の `uniform_list` を使い、表示範囲に応じて描画する二列の仮想グリッドを構成します。現在のページに近いものを優先して、表示範囲のサムネイルをデコードします。キャッシュの上限に達した場合は、表示範囲外の画像から登録順に古いものを破棄します。本文画像の読み込みを優先し、ブックを開くたびに両方のキャッシュを消去します。
 
 ## 履歴と設定
 
-Ubuntu では XDG ディレクトリを利用する方針とする。
+Store は三種類のデータを保持して保存します。XDG 環境変数に絶対パスが設定されていない場合は、ホームディレクトリ以下の既定の場所を使用します。
 
-| 場所 | 内容 |
-| --- | --- |
-| XDG_CONFIG_HOME/panelope/settings.json | アプリ全体の設定・既定表示設定 |
-| XDG_DATA_HOME/panelope/library.json | 履歴、ブックごとの再開位置・読書進捗・設定、ブックマーク |
-| XDG_STATE_HOME/panelope/session.json | 前回の本棚のルート・開いたブック・ウィンドウ状態 |
-| XDG_CACHE_HOME 配下 | 再作成できるサムネイル等 |
+| XDG 環境変数 | 既定のファイルパス | 内容 |
+| --- | --- | --- |
+| XDG_CONFIG_HOME | ~/.config/panelope/settings.json | 言語、テーマ、既定の表示設定、復元オプション、自動ページ送り間隔 |
+| XDG_DATA_HOME | ~/.local/share/panelope/library.json | 履歴、ブックマーク、ブックごとの読書記録 |
+| XDG_STATE_HOME | ~/.local/state/panelope/session.json | 前回のブック、本棚のルート、ウィンドウ状態 |
 
-各ファイルは変更があったときに JSON として一時ファイルへ書き出し、同一ディレクトリ内で置換する。設定、読書記録、セッションをそれぞれ独立して保存する。
+各データは独立した JSON ファイルとして保存します。`Store` は同じディレクトリに一時ファイルを書き出し、保存先のファイル名に置換します。ファイルが存在しない場合や読み込みに失敗した場合は既定値を使用し、読み込みエラーはログに記録します。
 
-履歴にはブックのパス、PageId、分割位置、閲覧時刻、ブック設定、読了状態を保存する。通常のブックオープンでは先頭から読み始め、明示的な再開操作では保存した位置を使う。ブックの中身が変更されて保存されたページが見つからない場合は以前の位置を上限内に収める。それも利用できない場合は先頭から開く。ブックが存在しなくなった場合は履歴に残し、選択時にエラーを提示する。
+読書記録のキーにはブックの正規化済みパスを使います。記録には元ページ名、同名ページの出現番号、代替用の位置番号、分割位置、見開き設定、フィットモード、読み方向、読了状態を保存します。
+
+通常のオープンでは先頭、または直接指定された画像から読み始めます。明示的な再開やセッションの復元では、保存したページ名と出現番号から再開位置を探します。該当するページが見つからない場合は、代替の位置番号を現在のページ数の範囲内に収めて使用します。ブック固有の表示設定は通常のオープンでも再開でも適用します。
+
+読書記録はフレームを要求するときに更新します。セッションには最後に開いたブック、選択した本棚のルート、取得したウィンドウの位置とサイズなどを記録します。
+
+## エラー処理と検証
+
+ブックのオープンやデコード処理は Rust の `Result` を返します。Reader は詳しいエラーをログに記録し、オープン失敗、表示中ページのデコード失敗、キャッシュ登録失敗などを翻訳済みメッセージとして表示します。先読みやサムネイルで失敗した場合は、その画像を省略して現在のフレームを表示できます。
+
+`frame.rs`、`book.rs`、`store.rs`、`i18n.rs` の単体テストではフレームの組み合わせ、入力形式間のページ順・デコード画像の一致、永続化、翻訳カタログを検証します。[初期リリースの検証](../validation/initial-release/README.ja.md) にはページ移動、画面表示、ドラッグ＆ドロップ、PDF、配布パッケージの実アプリでの確認結果をまとめています。
+
+UI の変更に関する設計方針は [UI デザイン](ui-design.ja.md)、翻訳に関する設計方針は [多言語化設計](i18n.ja.md) を参照してください。

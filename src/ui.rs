@@ -1365,6 +1365,7 @@ impl Reader {
         let top = self.top_bar(title, window, cx);
         let bottom = self.bottom_bar(cx);
         let display_bar = self.display_bar(cx);
+        let colors = theme::current(cx);
         let root = div()
             .id("ui")
             .track_focus(&self.focus)
@@ -1387,18 +1388,23 @@ impl Reader {
             .relative()
             .flex()
             .flex_col()
-            .bg(rgb(if self.ui.store.settings.light {
-                0xf1f3f5
-            } else {
-                0x202224
-            }))
-            .text_color(rgb(if self.ui.store.settings.light {
-                0x252b33
-            } else {
-                TEXT
-            }))
+            .bg(colors.background)
+            .text_color(colors.foreground)
             .when(Self::needs_title_bar(window), |el| {
-                el.child(TitleBar::new().child(div().text_sm().child("Panelope")))
+                let (bar_background, bar_foreground) = if window.is_window_active() {
+                    (colors.title_bar_background, colors.foreground)
+                } else {
+                    (
+                        colors.title_bar_inactive_background,
+                        colors.muted_foreground,
+                    )
+                };
+                el.child(
+                    TitleBar::new()
+                        .bg(bar_background)
+                        .text_color(bar_foreground)
+                        .child(div().text_sm().child("Panelope")),
+                )
             });
         if self.ui.settings && !full {
             root.child(

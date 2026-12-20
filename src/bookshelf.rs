@@ -485,18 +485,6 @@ impl Reader {
         .detach();
     }
 
-    fn open_selected_tree_item(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let selected = self
-            .bookshelf
-            .tree
-            .read(cx)
-            .selected_item()
-            .map(|item| item.id.clone());
-        if let Some(id) = selected {
-            self.tree_activate(&id, window, cx);
-        }
-    }
-
     fn tree_activate(&mut self, id: &SharedString, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(index) = self.bookshelf.index(id) {
             let path = self.bookshelf.nodes[index].path.clone();
@@ -597,25 +585,24 @@ impl Reader {
                     .px_2()
                     .pb_2()
                     .child(
-                        button("library-up", rust_i18n::t!("bookshelf.up").to_string()).on_click(
-                            cx.listener(|s, _, w, cx| {
-                                if let Some(parent) = s
-                                    .bookshelf
-                                    .root()
-                                    .and_then(Path::parent)
-                                    .map(Path::to_owned)
-                                {
-                                    s.set_library_root(parent, false, w, cx);
-                                }
-                            }),
-                        ),
-                    )
-                    .child(
-                        button(
-                            "library-open-selected",
-                            rust_i18n::t!("bookshelf.open").to_string(),
+                        super::ui::icon(
+                            light,
+                            "library-up",
+                            "icons/arrow-up.svg",
+                            rust_i18n::t!("bookshelf.up").to_string(),
+                            false,
                         )
-                        .on_click(cx.listener(|s, _, w, cx| s.open_selected_tree_item(w, cx))),
+                        .size(px(24.))
+                        .on_click(cx.listener(|s, _, w, cx| {
+                            if let Some(parent) = s
+                                .bookshelf
+                                .root()
+                                .and_then(Path::parent)
+                                .map(Path::to_owned)
+                            {
+                                s.set_library_root(parent, false, w, cx);
+                            }
+                        })),
                     )
                     .child(
                         div()

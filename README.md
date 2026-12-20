@@ -1,42 +1,40 @@
 # Panelope
 
-[English](README.en.md) | 日本語
+English | [日本語](README.ja.md)
 
 **Fast, fluid comic reading on Linux.**
 
-軽快で快適な読書体験を追求した、Linux 向けのネイティブ漫画リーダーです。Rust と GPUI を採用し、GPU アクセラレーション描画とページの先読みによって、スムーズなページ送りと応答性の高い GUI を実現します。
+Panelope is a native comic reader for Linux, built with Rust and GPUI. GPU-accelerated rendering and page prefetching keep reading responsive.
 
-[ダウンロード（GitHub Releases）](https://github.com/sett4/panelope/releases/latest)
+[Download from GitHub Releases](https://github.com/sett4/panelope/releases/latest)
 
-![Panelope の本棚と見開き表示（サンプル画像）](docs/validation/initial-release/spread.png)
+![Panelope bookshelf and two-page view](docs/validation/initial-release/spread.png)
 
-## 主な特徴
+## Features
 
-- **軽快なページ送り** — 非同期の画像処理とページの先読み、容量を制限した画像キャッシュ。
-- **Linux ネイティブの GUI** — GPU アクセラレーション描画、Wayland・X11、HiDPI 対応。
-- **漫画に最適化された表示** — 単ページ・見開き、右開き・左開き、表紙の単独表示、横長ページの分割、見開きの組み合わせ補正。
-- **読書に集中できる画面** — 折りたためるサイドパネル、全画面表示、ライト・ダークテーマ。
-- **シームレスな読書体験** — 本棚、巻をまたいだページ送り、サムネイル、履歴、ブックマーク、読書進捗、続きからの再開。
-- **幅広いファイル形式** — 画像フォルダー、JPEG・PNG・WebP、ZIP・CBZ、RAR・CBR、7z・CB7、PDF。
+- **Fluid page turns.** Asynchronous image processing, page prefetching, and a bounded image cache.
+- **Native Linux GUI.** GPU-accelerated rendering with Wayland, X11, and HiDPI support.
+- **Comic-focused layouts.** Single-page and spread views, right-to-left and left-to-right reading, single cover and landscape pages, landscape splitting, and spread offset correction.
+- **Distraction-free reading.** Collapsible sidebar, fullscreen mode, and light and dark themes.
+- **Seamless reading.** Bookshelf, page turns across volumes, thumbnails, history, bookmarks, reading progress, and resume.
+- **Wide format support.** Image folders, JPEG, PNG, WebP, ZIP, CBZ, RAR, CBR, 7z, CB7, and PDF.
 
-## インストール
+## Installation
 
-[GitHub Releases](https://github.com/sett4/panelope/releases/latest) から Linux x86_64 向けの AppImage または Flatpak バンドルをダウンロードできます。Ubuntu を主な動作対象としています。
+Download an AppImage or Flatpak bundle for Linux x86_64 from [GitHub Releases](https://github.com/sett4/panelope/releases/latest). Ubuntu is the primary target.
 
 ### AppImage
 
-ダウンロードしたファイルに実行権限を付けて起動します（ファイル名は v0.1.0 の例）。
+Make the downloaded file executable and run it (version 0.1.0 shown).
 
 ```sh
 chmod +x Panelope-0.1.0-x86_64.AppImage
 ./Panelope-0.1.0-x86_64.AppImage
 ```
 
-実行にはホストの FUSE、Vulkan 対応ドライバーなどが必要です。
+The host needs FUSE and a Vulkan-compatible driver.
 
 ### Flatpak
-
-Flatpak が利用できる環境で、ダウンロードしたバンドルをインストールします。
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -44,46 +42,46 @@ flatpak install --user ./Panelope-0.1.0-x86_64.flatpak
 flatpak run io.github.sett4.panelope
 ```
 
-漫画の保存先を本棚として走査できるように、ホストのファイルへの読み取り専用アクセスを許可します。アプリ設定・読書記録は Flatpak のアプリ専用データ領域に保存されます。新しいバージョンのバンドルを再インストールすることで更新できます。
+Flatpak grants read-only access to host files for bookshelf browsing. Settings and reading records are stored in the app's own data directory. Install a newer bundle to update.
 
-## 使い方
+## Usage
 
-ファイルやフォルダーを開くか、ウィンドウにドラッグ＆ドロップすると読書を開始できます。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
+Open a file or folder, or drop it onto the window. Opening an image reads the images in its folder in natural order.
 
-ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。
+When launched without a path, Panelope restores the previous bookshelf root. Disable **Restore bookshelf** in General settings to start in your home directory.
 
-### 表示言語
+### Display language
 
-既定では OS の言語設定に従い、日本語または英語で表示します。対応していない言語の場合は英語になります。設定の「一般」から表示言語を変更でき、再起動は不要です。
+Panelope supports Japanese and English. It follows the system language by default and falls back to English for unsupported languages. Change the display language under **Settings > General > Language**. The change takes effect immediately.
 
-### キーボード操作
+### Keyboard shortcuts
 
-| 操作 | キー |
+| Action | Keys |
 | --- | --- |
-| 前・次ページ | 左右矢印（読み方向に従う） |
-| 次ページ・前ページ | Space / Page Down・Page Up |
-| 先頭・末尾 | Home / End |
-| 単ページ・見開き | V |
-| 自動送り（15 秒） | A |
-| 全画面・解除 | F11 / Esc |
-| 拡大・縮小 | Ctrl+ホイール / + / − |
-| フィット倍率に戻す | 1 |
+| Previous or next page | Left or right arrow (follows reading direction) |
+| Next or previous page | Space, Page Down or Page Up |
+| First or last page | Home or End |
+| Single page or spread | V |
+| Auto advance (15 seconds) | A |
+| Enter or leave fullscreen | F11 or Esc |
+| Zoom in or out | Ctrl+scroll, + or − |
+| Reset fit | 1 |
 
-### 設定と読書記録
+### Settings and reading records
 
-設定・読書記録・セッション状態は JSON で保存します。
+Settings, reading records, and session state are stored as JSON.
 
-| 内容 | 保存先（既定値） |
+| Data | Default file |
 | --- | --- |
-| アプリ設定 | `$XDG_CONFIG_HOME/panelope/settings.json`（`~/.config/panelope/settings.json`） |
-| 履歴、ブックマーク、読書進捗、ブックごとの設定 | `$XDG_DATA_HOME/panelope/library.json`（`~/.local/share/panelope/library.json`） |
-| 前回の本棚のルート、ブック、ウィンドウ状態 | `$XDG_STATE_HOME/panelope/session.json`（`~/.local/state/panelope/session.json`） |
+| Settings | `$XDG_CONFIG_HOME/panelope/settings.json` (~/.config/panelope/settings.json) |
+| History, bookmarks, progress, per-book settings | `$XDG_DATA_HOME/panelope/library.json` (~/.local/share/panelope/library.json) |
+| Last bookshelf root, book, window state | `$XDG_STATE_HOME/panelope/session.json` (~/.local/state/panelope/session.json) |
 
-履歴の「続き」で保存されたページを再開できます。
+Select **Resume** in History to return to your saved page.
 
-## 開発ビルド
+## Development
 
-Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用依存関係を導入してからビルドします。
+The Rust version is specified in `mise.toml`. Install the Ubuntu development dependencies and build.
 
 ```sh
 sudo apt install libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan1
@@ -92,11 +90,11 @@ cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz
 ```
 
-実行ファイルはリポジトリルートの `target/release/panelope` に生成されます。
+The executable is generated at `target/release/panelope` in the repository root.
 
-## パッケージの作成
+## Packaging
 
-Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`libarchive-dev`、`libvulkan-dev`、`libwayland-dev`、`libfontconfig1-dev` と `curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
+Build Linux x86_64 AppImage and Flatpak bundles with the following scripts. Outputs are stored in `target/packages/`. Install the development dependencies above plus `libarchive-dev`, `libvulkan-dev`, `libwayland-dev`, `libfontconfig1-dev`, and `curl`. The scripts download PDFium if needed.
 
 ### AppImage
 
@@ -104,7 +102,7 @@ Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。
 ./scripts/build-appimage.sh
 ```
 
-初回は linuxdeploy を `target/tools/` に取得します。手元の linuxdeploy を利用する場合は `LINUXDEPLOY=/path/to/linuxdeploy` を指定できます。古いディストリビューションとの互換性のため、リリース用 AppImage は Ubuntu 24.04 上でビルドします。
+The AppImage script downloads linuxdeploy to `target/tools/` on first use. Set `LINUXDEPLOY=/path/to/linuxdeploy` to use a local copy. Release AppImages are built on Ubuntu 24.04 for compatibility.
 
 ### Flatpak
 
@@ -118,7 +116,7 @@ flatpak run io.github.sett4.panelope
 
 ### GitHub Releases
 
-`Cargo.toml` のバージョンと一致する `v` 付きタグを `main` のコミットに付けて GitHub に push すると、GitHub Actions が AppImage と Flatpak を生成し、SHA-256 チェックサムとともに GitHub Releases に添付します。
+Pushing a version tag matching `Cargo.toml` on `main` triggers GitHub Actions to build and publish both formats with SHA-256 checksums.
 
 ```sh
 git switch main
@@ -126,17 +124,18 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカル生成できます。
+Use `./scripts/build-deb.sh` for local Debian packages.
 
-## 技術資料
+## Design
 
-- [Requirements](docs/design/requirements.md)
-- [多言語化設計](docs/design/i18n.md)
-- [UI デザインガイド](docs/design/ui-design.md)
-- [先行技術検証](poc/gpui-reader/README.md)
+- [Design documentation](docs/design/README.md)
+- [Requirements (Japanese)](docs/design/requirements.md)
+- [UI design (Japanese)](docs/design/ui-design.md)
+- [Internationalization design](docs/design/i18n.md)
+- [Technical prototypes (Japanese)](poc/gpui-reader/README.md)
 
-本実装は Rust、GPUI、GPUI Kit、PDFium、libarchive を使います。GPUI Linux 0.3.0 の X11 ドロップ修正を `vendor/gpui_platform_linux` に同梱しています。
+See [Contributing](CONTRIBUTING.md) for the project's documentation language policy. Older design documents are currently available in Japanese. Panelope uses Rust, GPUI, GPUI Kit, PDFium, and libarchive. The GPUI Linux 0.3.0 X11 drag-and-drop fix is vendored in `vendor/gpui_platform_linux`.
 
-## ライセンス
+## License
 
 [Apache License 2.0](LICENSE)

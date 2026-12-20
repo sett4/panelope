@@ -1124,6 +1124,7 @@ fn main() {
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx: &mut App| {
             gpui_kit::init(cx);
+            theme::init(cx);
             saved.settings.language.apply();
             gpui_kit::component::Theme::change(
                 if saved.settings.light {

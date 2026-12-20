@@ -1,7 +1,7 @@
-use gpui::{App, Hsla};
+use gpui::{App, Hsla, px};
 use gpui_kit::component::Theme;
 use serde::Deserialize;
-use std::sync::LazyLock;
+use std::{rc::Rc, sync::LazyLock};
 
 #[derive(Deserialize)]
 pub struct Colors {
@@ -17,6 +17,8 @@ pub struct Colors {
 
 #[derive(Deserialize)]
 struct Themes {
+    #[serde(rename = "window.radius")]
+    window_radius: usize,
     light: Colors,
     dark: Colors,
 }
@@ -25,6 +27,15 @@ static THEMES: LazyLock<Themes> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../themes/panelope.json"))
         .expect("invalid bundled Panelope theme")
 });
+
+pub fn init(cx: &mut App) {
+    let radius = THEMES.window_radius;
+    Theme::update(cx, |theme| {
+        theme.window_radius = px(radius as f32);
+        Rc::make_mut(&mut theme.light_theme).window_radius = Some(radius);
+        Rc::make_mut(&mut theme.dark_theme).window_radius = Some(radius);
+    });
+}
 
 pub fn current(cx: &App) -> &'static Colors {
     if Theme::global(cx).is_dark() {

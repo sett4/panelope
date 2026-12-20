@@ -9,6 +9,7 @@ Panelope（パネロペ）は Ubuntu 向けの軽快な漫画リーダー。名�
 | [requirements.md](requirements.md) | 機能要件、優先順位、操作仕様 |
 | [ui-design.md](ui-design.md) | UI デザイン方針とレイアウトの検討 |
 | [architecture.md](architecture.md) | 技術選定、モジュール構成、ドメインモデル、並行処理、永続化 |
+| [i18n.md](i18n.md) | 多言語化、ロケール、翻訳リソース、検証方針 |
 | [implementation-plan.md](implementation-plan.md) | 技術検証、実装順序、受け入れ条件、テスト計画 |
 
 ## 技術検証

@@ -4797,8 +4797,10 @@ dependencies = [
  "gpui_platform",
  "image",
  "pdfium-render",
+ "rust-i18n",
  "serde",
  "serde_json",
+ "sys-locale",
  "zip",
 ]
 

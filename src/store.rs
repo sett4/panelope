@@ -23,12 +23,12 @@ impl Fit {
             Self::Original => Self::Whole,
         }
     }
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Self::Whole => "全体",
-            Self::Width => "幅",
-            Self::Height => "高さ",
-            Self::Original => "原寸",
+            Self::Whole => rust_i18n::t!("fit.whole").to_string(),
+            Self::Width => rust_i18n::t!("fit.width").to_string(),
+            Self::Height => rust_i18n::t!("fit.height").to_string(),
+            Self::Original => rust_i18n::t!("fit.original").to_string(),
         }
     }
 }
@@ -47,6 +47,24 @@ pub struct ReadingRecord {
     pub fit: Fit,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ReadingProgress {
+    #[default]
+    Unread,
+    Reading,
+    Completed,
+}
+
+impl ReadingProgress {
+    pub fn label(self) -> String {
+        match self {
+            Self::Unread => rust_i18n::t!("progress.unread").to_string(),
+            Self::Reading => rust_i18n::t!("progress.reading").to_string(),
+            Self::Completed => rust_i18n::t!("progress.completed").to_string(),
+        }
+    }
+}
+
 pub struct Store {
     pub settings: Settings,
     pub library: Library,
@@ -57,6 +75,7 @@ pub struct Store {
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    pub language: crate::i18n::Language,
     pub defaults: Defaults,
     pub restore_book: bool,
     pub restore_library: bool,
@@ -68,6 +87,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: crate::i18n::Language::System,
             defaults: Defaults::default(),
             restore_book: false,
             restore_library: true,
@@ -239,11 +259,11 @@ impl Store {
         save_json(self.paths.session.as_deref(), &self.session)
     }
 
-    pub fn progress(&self, path: &Path) -> &'static str {
+    pub fn progress(&self, path: &Path) -> ReadingProgress {
         match self.library.records.get(path) {
-            Some(record) if record.completed => "読了",
-            Some(_) => "読書中",
-            None => "未読",
+            Some(record) if record.completed => ReadingProgress::Completed,
+            Some(_) => ReadingProgress::Reading,
+            None => ReadingProgress::Unread,
         }
     }
 }
@@ -253,10 +273,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn language_preference_survives_settings_round_trip() {
+        for language in [
+            crate::i18n::Language::System,
+            crate::i18n::Language::Japanese,
+            crate::i18n::Language::English,
+        ] {
+            let settings = Settings {
+                language,
+                ..Settings::default()
+            };
+            let serialized = serde_json::to_string(&settings).unwrap();
+            let loaded: Settings = serde_json::from_str(&serialized).unwrap();
+            assert_eq!(language, loaded.language);
+        }
+    }
+
+    #[test]
     fn existing_settings_enable_library_restore_by_default() {
         let settings: Settings = serde_json::from_str(r#"{"restore_book":true}"#).unwrap();
         assert!(settings.restore_library);
         assert!(settings.restore_book);
+        assert_eq!(settings.language, crate::i18n::Language::System);
     }
 
     #[test]
@@ -319,7 +357,7 @@ mod tests {
             assert_eq!(loaded.library.history, vec![book.clone()]);
             assert_eq!(loaded.library.bookmarks, vec![book.clone()]);
             assert_eq!(loaded.library.records[&book].page, "page-10.jpg");
-            assert_eq!(loaded.progress(&book), "読了");
+            assert_eq!(loaded.progress(&book), ReadingProgress::Completed);
             assert_eq!(loaded.session.last_book, Some(book));
             assert_eq!(loaded.session.library_root, Some(PathBuf::from("/comics")));
             assert_eq!(loaded.session.window.unwrap().width, 800.);

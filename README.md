@@ -1,5 +1,7 @@
 # Panelope
 
+[English](README.en.md) | 日本語
+
 **Fast, fluid comic reading on Linux.**
 
 軽快で快適な読書体験を追求した、Linux 向けのネイティブ漫画リーダーです。Rust と GPUI を採用し、GPU アクセラレーション描画とページの先読みによって、スムーズなページ送りと応答性の高い GUI を実現します。
@@ -49,6 +51,10 @@ flatpak run io.github.sett4.panelope
 ファイルやフォルダーを開くか、ウィンドウにドラッグ＆ドロップすると読書を開始できます。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
 
 ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。
+
+### 表示言語
+
+既定では OS の言語設定に従い、日本語または英語で表示します。対応していない言語の場合は英語になります。設定の「一般」から表示言語を変更でき、再起動は不要です。
 
 ### キーボード操作
 
@@ -125,6 +131,7 @@ Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカ�
 ## 技術資料
 
 - [Requirements](docs/design/requirements.md)
+- [多言語化設計](docs/design/i18n.md)
 - [UI デザインガイド](docs/design/ui-design.md)
 - [先行技術検証](poc/gpui-reader/README.md)
 

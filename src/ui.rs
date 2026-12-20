@@ -26,6 +26,7 @@ enum SettingsCategory {
 
 #[derive(Clone, Copy)]
 enum Setting {
+    Language,
     RestoreBook,
     RestoreWindow,
     RestoreLibrary,
@@ -92,7 +93,7 @@ impl ReaderUi {
     }
 }
 
-struct Tip(&'static str);
+struct Tip(gpui::SharedString);
 impl Render for Tip {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
@@ -104,14 +105,14 @@ impl Render for Tip {
             .px_2()
             .py_1()
             .text_sm()
-            .child(self.0)
+            .child(self.0.clone())
     }
 }
 fn icon(
     light: bool,
     id: &'static str,
     path: &'static str,
-    tip: &'static str,
+    tip: String,
     active: bool,
 ) -> Stateful<Div> {
     div()
@@ -134,7 +135,7 @@ fn icon(
         } else {
             TEXT
         })))
-        .tooltip(move |_, cx| cx.new(|_| Tip(tip)).into())
+        .tooltip(move |_, cx| cx.new(|_| Tip(tip.clone().into())).into())
 }
 
 impl Reader {
@@ -240,9 +241,15 @@ impl Reader {
     fn saved_panel(&self, panel: Panel, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let light = self.ui.store.settings.light;
         let (title, paths) = if panel == Panel::History {
-            ("履歴", &self.ui.store.library.history)
+            (
+                rust_i18n::t!("panel.history").to_string(),
+                &self.ui.store.library.history,
+            )
         } else {
-            ("ブックマーク", &self.ui.store.library.bookmarks)
+            (
+                rust_i18n::t!("panel.bookmarks").to_string(),
+                &self.ui.store.library.bookmarks,
+            )
         };
         div()
             .w(px(self.ui.panel_width(window)))
@@ -297,18 +304,22 @@ impl Reader {
                             })
                             .hover(move |el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
                             .child(div().flex_1().truncate().child(label))
-                            .child(div().text_xs().child(progress))
-                            .child(div().id(("resume", i)).px_1().child("続き").on_click(
-                                cx.listener(move |reader, _, window, cx| {
-                                    cx.stop_propagation();
-                                    reader.open_at(
-                                        resume_path.clone(),
-                                        OpenMode::Resume,
-                                        window,
-                                        cx,
-                                    );
-                                }),
-                            ))
+                            .child(div().text_xs().child(progress.label()))
+                            .child(
+                                div()
+                                    .id(("resume", i))
+                                    .px_1()
+                                    .child(rust_i18n::t!("book.resume").to_string())
+                                    .on_click(cx.listener(move |reader, _, window, cx| {
+                                        cx.stop_propagation();
+                                        reader.open_at(
+                                            resume_path.clone(),
+                                            OpenMode::Resume,
+                                            window,
+                                            cx,
+                                        );
+                                    })),
+                            )
                             .on_click(cx.listener(move |reader, _, window, cx| {
                                 reader.open(path.clone(), window, cx);
                                 window.focus(&reader.focus, cx);
@@ -347,7 +358,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "open-file",
                     "icons/folder-open.svg",
-                    "ファイルを開く",
+                    rust_i18n::t!("toolbar.open_file").to_string(),
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| s.choose(false, w, cx))),
@@ -357,7 +368,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "open-folder",
                     "icons/folder.svg",
-                    "フォルダーを開く",
+                    rust_i18n::t!("toolbar.open_folder").to_string(),
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| s.choose(true, w, cx))),
@@ -375,7 +386,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "previous-book",
                     "icons/chevrons-left.svg",
-                    "前のブック",
+                    rust_i18n::t!("toolbar.previous_book").to_string(),
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| s.move_book(false, w, cx))),
@@ -385,7 +396,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "next-book",
                     "icons/chevrons-right.svg",
-                    "次のブック",
+                    rust_i18n::t!("toolbar.next_book").to_string(),
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| s.move_book(true, w, cx))),
@@ -395,7 +406,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "bookmark-current",
                     "icons/bookmark.svg",
-                    "ブックマークを切り替える",
+                    rust_i18n::t!("toolbar.bookmark").to_string(),
                     bookmarked,
                 )
                 .on_click(cx.listener(|s, _, _, cx| s.mark_book(cx))),
@@ -410,9 +421,9 @@ impl Reader {
                         "icons/file-text.svg"
                     },
                     if self.mode == Mode::Spread {
-                        "見開き → 単ページ"
+                        rust_i18n::t!("toolbar.single").to_string()
                     } else {
-                        "単ページ → 見開き"
+                        rust_i18n::t!("toolbar.spread").to_string()
                     },
                     self.mode == Mode::Spread,
                 )
@@ -428,9 +439,9 @@ impl Reader {
                         "icons/arrow-right.svg"
                     },
                     if self.rtl {
-                        "右開き → 左開き"
+                        rust_i18n::t!("toolbar.left_to_right").to_string()
                     } else {
-                        "左開き → 右開き"
+                        rust_i18n::t!("toolbar.right_to_left").to_string()
                     },
                     false,
                 )
@@ -444,7 +455,7 @@ impl Reader {
                     self.ui.store.settings.light,
                     "display-options",
                     "icons/sliders-horizontal.svg",
-                    "表示設定",
+                    rust_i18n::t!("toolbar.display").to_string(),
                     self.ui.display_controls,
                 )
                 .on_click(cx.listener(|s, _, _, cx| {
@@ -461,7 +472,7 @@ impl Reader {
                     } else {
                         "icons/maximize.svg"
                     },
-                    "全画面切り替え (F11)",
+                    rust_i18n::t!("toolbar.fullscreen").to_string(),
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
@@ -488,14 +499,15 @@ impl Reader {
             .child(
                 button(
                     "cover",
-                    format!(
-                        "表紙単独 {}",
-                        if self.layout.cover_alone {
+                    rust_i18n::t!(
+                        "reading.cover_toggle",
+                        state = if self.layout.cover_alone {
                             "✓"
                         } else {
                             "−"
                         }
-                    ),
+                    )
+                    .to_string(),
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.cover_alone = !s.layout.cover_alone;
@@ -505,14 +517,15 @@ impl Reader {
             .child(
                 button(
                     "landscape",
-                    format!(
-                        "横長単独 {}",
-                        if self.layout.landscape_alone {
+                    rust_i18n::t!(
+                        "reading.landscape_toggle",
+                        state = if self.layout.landscape_alone {
                             "✓"
                         } else {
                             "−"
                         }
-                    ),
+                    )
+                    .to_string(),
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.landscape_alone = !s.layout.landscape_alone;
@@ -522,7 +535,11 @@ impl Reader {
             .child(
                 button(
                     "split",
-                    format!("横長分割 {}", if self.layout.split { "✓" } else { "−" }),
+                    rust_i18n::t!(
+                        "reading.split_toggle",
+                        state = if self.layout.split { "✓" } else { "−" }
+                    )
+                    .to_string(),
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.split = !s.layout.split;
@@ -532,7 +549,11 @@ impl Reader {
             .child(
                 button(
                     "offset",
-                    format!("組合せ補正 {}", if self.layout.offset { "✓" } else { "−" }),
+                    rust_i18n::t!(
+                        "reading.offset_toggle",
+                        state = if self.layout.offset { "✓" } else { "−" }
+                    )
+                    .to_string(),
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.offset = !s.layout.offset;
@@ -556,7 +577,7 @@ impl Reader {
                 };
                 (
                     if self.frame_cursor + 1 == self.frames.len() {
-                        format!("{label} · 末尾")
+                        rust_i18n::t!("reader.end", label = label).to_string()
                     } else {
                         label
                     },
@@ -596,9 +617,9 @@ impl Reader {
                             "left-page",
                             "icons/chevron-left.svg",
                             if self.rtl {
-                                "次のページ"
+                                rust_i18n::t!("toolbar.next_page").to_string()
                             } else {
-                                "前のページ"
+                                rust_i18n::t!("toolbar.previous_page").to_string()
                             },
                             false,
                         )
@@ -610,9 +631,9 @@ impl Reader {
                             "right-page",
                             "icons/chevron-right.svg",
                             if self.rtl {
-                                "前のページ"
+                                rust_i18n::t!("toolbar.previous_page").to_string()
                             } else {
-                                "次のページ"
+                                rust_i18n::t!("toolbar.next_page").to_string()
                             },
                             false,
                         )
@@ -666,7 +687,7 @@ impl Reader {
                             } else {
                                 "icons/play.svg"
                             },
-                            "自動ページ送り (15秒)",
+                            rust_i18n::t!("toolbar.autoplay").to_string(),
                             self.autoplay,
                         )
                         .on_click(cx.listener(|s, _, w, cx| s.toggle_autoplay(w, cx))),
@@ -676,7 +697,7 @@ impl Reader {
                             self.ui.store.settings.light,
                             "zoom-out",
                             "icons/minus.svg",
-                            "縮小",
+                            rust_i18n::t!("toolbar.zoom_out").to_string(),
                             false,
                         )
                         .on_click(cx.listener(|s, _, w, cx| s.change_zoom(0.8, w, cx))),
@@ -704,7 +725,7 @@ impl Reader {
                             self.ui.store.settings.light,
                             "zoom-in",
                             "icons/plus.svg",
-                            "拡大",
+                            rust_i18n::t!("toolbar.zoom_in").to_string(),
                             false,
                         )
                         .on_click(cx.listener(|s, _, w, cx| s.change_zoom(1.25, w, cx))),
@@ -716,6 +737,15 @@ impl Reader {
         let settings = &mut self.ui.store.settings;
         let defaults = &mut settings.defaults;
         match setting {
+            Setting::Language => {
+                settings.language = if reset {
+                    Default::default()
+                } else {
+                    settings.language.next()
+                };
+                settings.language.apply();
+                self.bookshelf.rebuild(cx);
+            }
             Setting::RestoreBook => settings.restore_book = !reset && !settings.restore_book,
             Setting::RestoreWindow => settings.restore_window = !reset && !settings.restore_window,
             Setting::RestoreLibrary => {
@@ -759,102 +789,119 @@ impl Reader {
         let settings = &self.ui.store.settings;
         let defaults = settings.defaults;
         let light = settings.light;
-        let on = |enabled| if enabled { "オン" } else { "オフ" };
-        let (title, rows): (_, Vec<(Setting, &str, &str, &str)>) = match self.ui.settings_category {
-            SettingsCategory::General => (
-                "一般",
-                vec![
-                    (
-                        Setting::RestoreBook,
-                        "前回ブックを復元",
-                        "起動時に最後に読んだブックの続きから開きます。",
-                        on(settings.restore_book),
-                    ),
-                    (
-                        Setting::RestoreWindow,
-                        "ウィンドウ状態を復元",
-                        "終了前のウィンドウ位置・サイズ・最大化状態を使用します。",
-                        on(settings.restore_window),
-                    ),
-                    (
-                        Setting::RestoreLibrary,
-                        "本棚を復元",
-                        "起動時に前回の本棚を表示します。オフの場合はホームから開始します。",
-                        on(settings.restore_library),
-                    ),
-                ],
-            ),
-            SettingsCategory::Appearance => (
-                "外観",
-                vec![
-                    (
-                        Setting::Theme,
-                        "テーマ",
-                        "アプリの配色を変更します。",
-                        if light { "ライト" } else { "ダーク" },
-                    ),
-                    (
-                        Setting::Background,
-                        "ページ背景色",
-                        "漫画画像の周囲の背景色です。",
-                        if settings.white_background {
-                            "白"
-                        } else {
-                            "黒"
-                        },
-                    ),
-                ],
-            ),
-            SettingsCategory::Reading => (
-                "閲覧",
-                vec![
-                    (
-                        Setting::Direction,
-                        "読み方向",
-                        "新しいブックでページを読む方向です。",
-                        if defaults.rtl {
-                            "右開き"
-                        } else {
-                            "左開き"
-                        },
-                    ),
-                    (
-                        Setting::Mode,
-                        "表示モード",
-                        "新しいブックのページの組み合わせです。",
-                        if defaults.spread {
-                            "見開き"
-                        } else {
-                            "単ページ"
-                        },
-                    ),
-                    (
-                        Setting::Fit,
-                        "フィット",
-                        "ページと表示領域のサイズの関係です。",
-                        defaults.fit.label(),
-                    ),
-                    (
-                        Setting::Cover,
-                        "表紙単独",
-                        "最初のページを一枚で表示します。",
-                        on(defaults.layout.cover_alone),
-                    ),
-                    (
-                        Setting::Landscape,
-                        "横長単独",
-                        "横長のページを一枚で表示します。",
-                        on(defaults.layout.landscape_alone),
-                    ),
-                    (
-                        Setting::Split,
-                        "横長分割",
-                        "横長のページを読み方向に沿って二分割します。",
-                        on(defaults.layout.split),
-                    ),
-                ],
-            ),
+        let on = |enabled| {
+            if enabled {
+                rust_i18n::t!("settings.on").to_string()
+            } else {
+                rust_i18n::t!("settings.off").to_string()
+            }
         };
+        let (title, rows): (_, Vec<(Setting, String, String, String)>) =
+            match self.ui.settings_category {
+                SettingsCategory::General => (
+                    rust_i18n::t!("settings.general").to_string(),
+                    vec![
+                        (
+                            Setting::Language,
+                            rust_i18n::t!("settings.language").to_string(),
+                            rust_i18n::t!("settings.language_description").to_string(),
+                            settings.language.label(),
+                        ),
+                        (
+                            Setting::RestoreBook,
+                            rust_i18n::t!("settings.restore_book").to_string(),
+                            rust_i18n::t!("settings.restore_book_description").to_string(),
+                            on(settings.restore_book),
+                        ),
+                        (
+                            Setting::RestoreWindow,
+                            rust_i18n::t!("settings.restore_window").to_string(),
+                            rust_i18n::t!("settings.restore_window_description").to_string(),
+                            on(settings.restore_window),
+                        ),
+                        (
+                            Setting::RestoreLibrary,
+                            rust_i18n::t!("settings.restore_library").to_string(),
+                            rust_i18n::t!("settings.restore_library_description").to_string(),
+                            on(settings.restore_library),
+                        ),
+                    ],
+                ),
+                SettingsCategory::Appearance => (
+                    rust_i18n::t!("settings.appearance").to_string(),
+                    vec![
+                        (
+                            Setting::Theme,
+                            rust_i18n::t!("settings.theme").to_string(),
+                            rust_i18n::t!("settings.theme_description").to_string(),
+                            if light {
+                                rust_i18n::t!("settings.light").to_string()
+                            } else {
+                                rust_i18n::t!("settings.dark").to_string()
+                            },
+                        ),
+                        (
+                            Setting::Background,
+                            rust_i18n::t!("settings.background").to_string(),
+                            rust_i18n::t!("settings.background_description").to_string(),
+                            if settings.white_background {
+                                rust_i18n::t!("settings.white").to_string()
+                            } else {
+                                rust_i18n::t!("settings.black").to_string()
+                            },
+                        ),
+                    ],
+                ),
+                SettingsCategory::Reading => (
+                    rust_i18n::t!("settings.reading").to_string(),
+                    vec![
+                        (
+                            Setting::Direction,
+                            rust_i18n::t!("settings.direction").to_string(),
+                            rust_i18n::t!("settings.direction_description").to_string(),
+                            if defaults.rtl {
+                                rust_i18n::t!("settings.rtl").to_string()
+                            } else {
+                                rust_i18n::t!("settings.ltr").to_string()
+                            },
+                        ),
+                        (
+                            Setting::Mode,
+                            rust_i18n::t!("settings.mode").to_string(),
+                            rust_i18n::t!("settings.mode_description").to_string(),
+                            if defaults.spread {
+                                rust_i18n::t!("settings.spread").to_string()
+                            } else {
+                                rust_i18n::t!("settings.single").to_string()
+                            },
+                        ),
+                        (
+                            Setting::Fit,
+                            rust_i18n::t!("settings.fit").to_string(),
+                            rust_i18n::t!("settings.fit_description").to_string(),
+                            defaults.fit.label(),
+                        ),
+                        (
+                            Setting::Cover,
+                            rust_i18n::t!("reading.cover").to_string(),
+                            rust_i18n::t!("settings.cover_description").to_string(),
+                            on(defaults.layout.cover_alone),
+                        ),
+                        (
+                            Setting::Landscape,
+                            rust_i18n::t!("reading.landscape").to_string(),
+                            rust_i18n::t!("settings.landscape_description").to_string(),
+                            on(defaults.layout.landscape_alone),
+                        ),
+                        (
+                            Setting::Split,
+                            rust_i18n::t!("reading.split").to_string(),
+                            rust_i18n::t!("settings.split_description").to_string(),
+                            on(defaults.layout.split),
+                        ),
+                    ],
+                ),
+            };
         let categories = div()
             .id("settings-categories")
             .flex_none()
@@ -868,9 +915,18 @@ impl Reader {
             .bg(rgb(if light { 0xe9ecf0 } else { SURFACE }))
             .children(
                 [
-                    (SettingsCategory::General, "一般"),
-                    (SettingsCategory::Appearance, "外観"),
-                    (SettingsCategory::Reading, "閲覧"),
+                    (
+                        SettingsCategory::General,
+                        rust_i18n::t!("settings.general").to_string(),
+                    ),
+                    (
+                        SettingsCategory::Appearance,
+                        rust_i18n::t!("settings.appearance").to_string(),
+                    ),
+                    (
+                        SettingsCategory::Reading,
+                        rust_i18n::t!("settings.reading").to_string(),
+                    ),
                 ]
                 .into_iter()
                 .enumerate()
@@ -946,7 +1002,7 @@ impl Reader {
                                         .text_xs()
                                         .cursor_pointer()
                                         .px_2()
-                                        .child("既定に戻す")
+                                        .child(rust_i18n::t!("settings.reset").to_string())
                                         .on_click(cx.listener(move |s, _, _, cx| {
                                             s.change_setting(setting, true, cx)
                                         })),
@@ -1069,14 +1125,29 @@ impl Reader {
             .py_2()
             .children(
                 [
-                    (Panel::Shelf, "shelf", "icons/folder.svg", "本棚"),
-                    (Panel::Pages, "pages", "icons/images.svg", "ページ"),
-                    (Panel::History, "history", "icons/clock.svg", "履歴"),
+                    (
+                        Panel::Shelf,
+                        "shelf",
+                        "icons/folder.svg",
+                        rust_i18n::t!("panel.shelf").to_string(),
+                    ),
+                    (
+                        Panel::Pages,
+                        "pages",
+                        "icons/images.svg",
+                        rust_i18n::t!("panel.pages").to_string(),
+                    ),
+                    (
+                        Panel::History,
+                        "history",
+                        "icons/clock.svg",
+                        rust_i18n::t!("panel.history").to_string(),
+                    ),
                     (
                         Panel::Bookmarks,
                         "bookmarks",
                         "icons/bookmark.svg",
-                        "ブックマーク",
+                        rust_i18n::t!("panel.bookmarks").to_string(),
                     ),
                 ]
                 .into_iter()
@@ -1096,7 +1167,7 @@ impl Reader {
                 self.ui.store.settings.light,
                 "settings",
                 "icons/settings.svg",
-                "設定",
+                rust_i18n::t!("settings.title").to_string(),
                 self.ui.settings,
             )
             .on_click(cx.listener(|s, _, _, cx| {
@@ -1170,13 +1241,17 @@ impl Reader {
                     } else {
                         SURFACE
                     }))
-                    .child("設定")
-                    .child(button("settings-close", "閉じる").on_click(cx.listener(
-                        |s, _, _, cx| {
+                    .child(rust_i18n::t!("settings.title").to_string())
+                    .child(
+                        button(
+                            "settings-close",
+                            rust_i18n::t!("settings.close").to_string(),
+                        )
+                        .on_click(cx.listener(|s, _, _, cx| {
                             s.ui.settings = false;
                             cx.notify();
-                        },
-                    ))),
+                        })),
+                    ),
             )
             .child(
                 div()

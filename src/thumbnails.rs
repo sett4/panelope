@@ -198,7 +198,7 @@ impl Reader {
                     .px_2()
                     .py_2()
                     .text_sm()
-                    .child("ページ")
+                    .child(rust_i18n::t!("panel.pages").to_string())
                     .child(format!("{count}")),
             )
             .child(
@@ -247,9 +247,9 @@ impl Reader {
                                             let page = reader.thumbnails.images.get(&index);
                                             let label = if reader.thumbnails.failed.contains(&index)
                                             {
-                                                "Unavailable"
+                                                rust_i18n::t!("reader.unavailable").to_string()
                                             } else {
-                                                "…"
+                                                "…".to_string()
                                             };
                                             element = element.child(
                                                 div()

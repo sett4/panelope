@@ -86,7 +86,7 @@ Select **Resume** in History to return to your saved page.
 The Rust version is specified in `mise.toml`. Install the Ubuntu development dependencies and build.
 
 ```sh
-sudo apt install libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan1
+sudo apt install libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz
@@ -96,7 +96,7 @@ The executable is generated at `target/release/panelope` in the repository root.
 
 ## Packaging
 
-Build Linux x86_64 AppImage and Flatpak bundles with the following scripts. Outputs are stored in `target/packages/`. Install the development dependencies above plus `libarchive-dev`, `libvulkan-dev`, `libwayland-dev`, `libfontconfig1-dev`, and `curl`. The scripts download PDFium if needed.
+Build Linux x86_64 AppImage and Flatpak bundles with the following scripts. Outputs are stored in `target/packages/`. Install the development dependencies above plus `curl`. The scripts download PDFium if needed.
 
 ### AppImage
 

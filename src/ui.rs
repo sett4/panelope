@@ -1,6 +1,6 @@
 use super::*;
 use gpui::{AnyElement, Corners, Decorations, Div, Stateful, svg};
-use gpui_kit::component::{TITLE_BAR_HEIGHT, TitleBar, window_corner_radii};
+use gpui_kit::component::{TitleBar, window_corner_radii};
 
 const ACTIVITY_WIDTH: f32 = 48.;
 const BAR_HEIGHT: f32 = 40.;
@@ -147,6 +147,15 @@ fn icon(
         .tooltip(move |_, cx| cx.new(|_| Tip(tip.clone().into())).into())
 }
 
+fn titlebar_control(control: Stateful<Div>, integrated: bool) -> Stateful<Div> {
+    control.when(integrated, |el| {
+        el.on_mouse_down(MouseButton::Left, |_, window, _| {
+            window.prevent_default();
+        })
+        .on_click(|_, _, cx| cx.stop_propagation())
+    })
+}
+
 impl Reader {
     fn needs_title_bar(window: &Window) -> bool {
         !window.is_fullscreen() && matches!(window.window_decorations(), Decorations::Client { .. })
@@ -166,15 +175,10 @@ impl Reader {
         (
             (viewport.width.as_f32() - if full { 0. } else { ACTIVITY_WIDTH + side }).max(1.),
             (viewport.height.as_f32()
-                - if Self::needs_title_bar(window) {
-                    TITLE_BAR_HEIGHT.as_f32()
-                } else {
-                    0.
-                }
                 - if full && !self.ui.controls_visible {
                     0.
                 } else {
-                    BAR_HEIGHT * 2.
+                    BAR_HEIGHT * (if self.ui.display_controls { 3. } else { 2. })
                 })
             .max(1.),
         )
@@ -344,32 +348,50 @@ impl Reader {
     }
     fn top_bar(&self, title: String, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let full = window.is_fullscreen();
+        let integrated = Self::needs_title_bar(window);
+        let settings = self.ui.settings && !full;
+        let light = self.ui.store.settings.light;
+        let toolbar_icon = |id, path, tip, active| {
+            titlebar_control(icon(light, id, path, tip, active), integrated)
+        };
         let bookmarked = self
             .book
             .as_ref()
             .is_some_and(|b| self.ui.store.library.bookmarks.contains(&b.path));
-        div()
-            .h(px(BAR_HEIGHT))
-            .w_full()
-            .flex_none()
+        let row = div()
+            .when(!integrated, |el| {
+                el.h(px(BAR_HEIGHT))
+                    .w_full()
+                    .flex_none()
+                    .bg(rgb(if light { 0xe9ecf0 } else { SURFACE }))
+                    .when(!settings, |el| {
+                        el.border_b_1()
+                            .border_color(rgb(if light { 0xc2c7ce } else { 0x414449 }))
+                    })
+            })
             .flex()
             .items_center()
             .gap_1()
-            .px_2()
-            .bg(rgb(if self.ui.store.settings.light {
-                0xe9ecf0
-            } else {
-                SURFACE
-            }))
-            .border_b_1()
-            .border_color(rgb(if self.ui.store.settings.light {
-                0xc2c7ce
-            } else {
-                0x414449
-            }))
-            .child(
-                icon(
-                    self.ui.store.settings.light,
+            .px_2();
+        let row = if settings {
+            row.justify_between()
+                .child(rust_i18n::t!("settings.title").to_string())
+                .child(
+                    titlebar_control(
+                        button(
+                            "settings-close",
+                            rust_i18n::t!("settings.close").to_string(),
+                        ),
+                        integrated,
+                    )
+                    .on_click(cx.listener(|s, _, _, cx| {
+                        s.ui.settings = false;
+                        cx.notify();
+                    })),
+                )
+        } else {
+            row.child(
+                toolbar_icon(
                     "open-file",
                     "icons/folder-open.svg",
                     rust_i18n::t!("toolbar.open_file").to_string(),
@@ -378,8 +400,7 @@ impl Reader {
                 .on_click(cx.listener(|s, _, w, cx| s.choose(false, w, cx))),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "open-folder",
                     "icons/folder.svg",
                     rust_i18n::t!("toolbar.open_folder").to_string(),
@@ -396,8 +417,7 @@ impl Reader {
                     .child(title),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "previous-book",
                     "icons/chevrons-left.svg",
                     rust_i18n::t!("toolbar.previous_book").to_string(),
@@ -406,8 +426,7 @@ impl Reader {
                 .on_click(cx.listener(|s, _, w, cx| s.move_book(false, w, cx))),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "next-book",
                     "icons/chevrons-right.svg",
                     rust_i18n::t!("toolbar.next_book").to_string(),
@@ -416,8 +435,7 @@ impl Reader {
                 .on_click(cx.listener(|s, _, w, cx| s.move_book(true, w, cx))),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "bookmark-current",
                     "icons/bookmark.svg",
                     rust_i18n::t!("toolbar.bookmark").to_string(),
@@ -426,8 +444,7 @@ impl Reader {
                 .on_click(cx.listener(|s, _, _, cx| s.mark_book(cx))),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "mode",
                     if self.mode == Mode::Spread {
                         "icons/book-open.svg"
@@ -444,8 +461,7 @@ impl Reader {
                 .on_click(cx.listener(|s, _, w, cx| s.toggle_mode(w, cx))),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "direction",
                     if self.rtl {
                         "icons/arrow-left.svg"
@@ -465,8 +481,7 @@ impl Reader {
                 })),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "display-options",
                     "icons/sliders-horizontal.svg",
                     rust_i18n::t!("toolbar.display").to_string(),
@@ -478,8 +493,7 @@ impl Reader {
                 })),
             )
             .child(
-                icon(
-                    self.ui.store.settings.light,
+                toolbar_icon(
                     "fullscreen",
                     if full {
                         "icons/minimize.svg"
@@ -495,7 +509,34 @@ impl Reader {
                     cx.notify();
                 })),
             )
-            .into_any_element()
+        };
+        if integrated {
+            let colors = theme::current(cx);
+            let (background, foreground) = if window.is_window_active() {
+                (colors.title_bar_background, colors.foreground)
+            } else {
+                (
+                    colors.title_bar_inactive_background,
+                    colors.muted_foreground,
+                )
+            };
+            TitleBar::new()
+                .h(px(BAR_HEIGHT))
+                .bg(background)
+                .text_color(foreground)
+                // TitleBar uses intrinsic sizing, so a long title can push the window controls out.
+                .child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_w(px(0.))
+                        .h_full()
+                        .child(row.absolute().top_0().left_0().size_full()),
+                )
+                .into_any_element()
+        } else {
+            row.into_any_element()
+        }
     }
     fn display_bar(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
@@ -1399,57 +1440,18 @@ impl Reader {
             .rounded_bl(radii.bottom_left)
             .rounded_br(radii.bottom_right)
             .bg(colors.background)
-            .text_color(colors.foreground)
-            .when(Self::needs_title_bar(window), |el| {
-                let (bar_background, bar_foreground) = if window.is_window_active() {
-                    (colors.title_bar_background, colors.foreground)
-                } else {
-                    (
-                        colors.title_bar_inactive_background,
-                        colors.muted_foreground,
-                    )
-                };
-                el.child(
-                    TitleBar::new()
-                        .bg(bar_background)
-                        .text_color(bar_foreground)
-                        .child(div().text_sm().child("Panelope")),
-                )
-            });
+            .text_color(colors.foreground);
         if self.ui.settings && !full {
-            root.child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .h(px(BAR_HEIGHT))
-                    .px_3()
-                    .bg(rgb(if self.ui.store.settings.light {
-                        0xe9ecf0
-                    } else {
-                        SURFACE
-                    }))
-                    .child(rust_i18n::t!("settings.title").to_string())
-                    .child(
-                        button(
-                            "settings-close",
-                            rust_i18n::t!("settings.close").to_string(),
-                        )
-                        .on_click(cx.listener(|s, _, _, cx| {
-                            s.ui.settings = false;
-                            cx.notify();
-                        })),
-                    ),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_1()
-                    .min_h(px(0.))
-                    .child(activity)
-                    .child(self.settings_view(cx)),
-            )
-            .into_any_element()
+            root.child(top)
+                .child(
+                    div()
+                        .flex()
+                        .flex_1()
+                        .min_h(px(0.))
+                        .child(activity)
+                        .child(self.settings_view(cx)),
+                )
+                .into_any_element()
         } else if full {
             root.when(self.ui.controls_visible, |el| el.child(top))
                 .when(self.ui.controls_visible && self.ui.display_controls, |el| {

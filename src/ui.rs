@@ -525,6 +525,7 @@ impl Reader {
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.cover_alone = !s.layout.cover_alone;
+                    s.spread_offsets.clear();
                     s.update_layout(w, cx);
                 })),
             )
@@ -543,6 +544,7 @@ impl Reader {
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.landscape_alone = !s.layout.landscape_alone;
+                    s.spread_offsets.clear();
                     s.update_layout(w, cx);
                 })),
             )
@@ -557,6 +559,7 @@ impl Reader {
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.split = !s.layout.split;
+                    s.spread_offsets.clear();
                     s.update_layout(w, cx);
                 })),
             )
@@ -571,6 +574,7 @@ impl Reader {
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.layout.offset = !s.layout.offset;
+                    s.spread_offsets.clear();
                     s.update_layout(w, cx);
                 })),
             )
@@ -637,7 +641,11 @@ impl Reader {
                             },
                             false,
                         )
-                        .on_click(cx.listener(|s, _, w, cx| s.navigate(s.rtl, w, cx))),
+                        .on_click(cx.listener(
+                            |s, event: &gpui::ClickEvent, w, cx| {
+                                s.navigate(s.rtl, event.modifiers().shift, w, cx)
+                            },
+                        )),
                     )
                     .child(
                         icon(
@@ -651,7 +659,11 @@ impl Reader {
                             },
                             false,
                         )
-                        .on_click(cx.listener(|s, _, w, cx| s.navigate(!s.rtl, w, cx))),
+                        .on_click(cx.listener(
+                            |s, event: &gpui::ClickEvent, w, cx| {
+                                s.navigate(!s.rtl, event.modifiers().shift, w, cx)
+                            },
+                        )),
                     )
                     .child(div().flex_1().truncate().text_sm().child(label)),
             )

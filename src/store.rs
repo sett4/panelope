@@ -43,6 +43,7 @@ pub struct ReadingRecord {
     pub spread: bool,
     pub completed: bool,
     pub layout: crate::frame::Layout,
+    pub spread_offsets: Vec<usize>,
     pub part: crate::frame::Part,
     pub fit: Fit,
 }
@@ -353,6 +354,7 @@ mod tests {
                 ReadingRecord {
                     page: "page-10.jpg".into(),
                     index: 9,
+                    spread_offsets: vec![1, 7],
                     completed: true,
                     ..ReadingRecord::default()
                 },
@@ -379,6 +381,7 @@ mod tests {
             assert_eq!(loaded.library.history, vec![book.clone()]);
             assert_eq!(loaded.library.bookmarks, vec![book.clone()]);
             assert_eq!(loaded.library.records[&book].page, "page-10.jpg");
+            assert_eq!(loaded.library.records[&book].spread_offsets, vec![1, 7]);
             assert_eq!(loaded.progress(&book), ReadingProgress::Completed);
             assert_eq!(loaded.session.last_book, Some(book));
             assert_eq!(loaded.session.library_root, Some(PathBuf::from("/comics")));

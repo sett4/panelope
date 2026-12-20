@@ -62,6 +62,7 @@ flatpak run io.github.sett4.panelope
 | --- | --- |
 | 前・次ページ | 左右矢印（読み方向に従う） |
 | 次ページ・前ページ | Space / Page Down・Page Up |
+| 見開きの組み合わせを1ページ補正 | Shift + ページ送りキー・送りボタン・ホイール |
 | 先頭・末尾 | Home / End |
 | 単ページ・見開き | V |
 | 自動送り（間隔変更可） | A |

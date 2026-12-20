@@ -1,2 +1,10 @@
 [tools]
 rust = "1.100.0"
+
+[tasks."release:prepare"]
+description = "Update the package version and lockfile, then run checks"
+run = "bash scripts/release.sh prepare"
+
+[tasks.release]
+description = "Publish a version tag from up-to-date main to trigger GitHub Actions"
+run = "bash scripts/release.sh publish"

@@ -4,6 +4,9 @@ use gpui_kit::component::{TITLE_BAR_HEIGHT, TitleBar};
 
 const ACTIVITY_WIDTH: f32 = 48.;
 const BAR_HEIGHT: f32 = 40.;
+const PAGE_CONTROLS_WIDTH: f32 = 176.;
+const PLAYBACK_CONTROLS_WIDTH: f32 = 214.;
+const BAR_PADDING: f32 = 8.;
 const HANDLE_WIDTH: f32 = 5.;
 const SURFACE: u32 = 0x292b2e;
 const TEXT: u32 = 0xdce0e4;
@@ -46,6 +49,7 @@ pub struct ReaderUi {
     resizing: bool,
     slider_drag: bool,
     controls_visible: bool,
+    autoplay_menu: bool,
     viewport: Option<gpui::Size<Pixels>>,
     settings: bool,
     settings_category: SettingsCategory,
@@ -61,6 +65,7 @@ impl ReaderUi {
             resizing: false,
             slider_drag: false,
             controls_visible: false,
+            autoplay_menu: false,
             viewport: None,
             settings: false,
             settings_category: SettingsCategory::General,
@@ -79,6 +84,10 @@ impl ReaderUi {
     }
     pub fn hide_overlay(&mut self) {
         self.controls_visible = false;
+        self.autoplay_menu = false;
+    }
+    pub fn close_autoplay_menu(&mut self) -> bool {
+        std::mem::take(&mut self.autoplay_menu)
     }
     pub fn record(&mut self, path: PathBuf) {
         self.store
@@ -203,8 +212,9 @@ impl Reader {
         }
         if window.is_fullscreen() {
             let y = event.position.y.as_f32();
-            let controls_visible =
-                y < BAR_HEIGHT + 6. || y > window.viewport_size().height.as_f32() - BAR_HEIGHT - 6.;
+            let controls_visible = self.ui.autoplay_menu
+                || y < BAR_HEIGHT + 6.
+                || y > window.viewport_size().height.as_f32() - BAR_HEIGHT - 6.;
             if self.ui.controls_visible != controls_visible {
                 self.ui.controls_visible = controls_visible;
                 cx.notify();
@@ -213,8 +223,12 @@ impl Reader {
     }
     fn seek(&mut self, x: f32, window: &mut Window, cx: &mut Context<Self>) {
         let Some(book) = &self.book else { return };
-        let width = (window.viewport_size().width.as_f32() - 382.).max(1.);
-        let ratio = ((x - 184.) / width).clamp(0., 1.);
+        let width = (window.viewport_size().width.as_f32()
+            - PAGE_CONTROLS_WIDTH
+            - PLAYBACK_CONTROLS_WIDTH
+            - 2. * BAR_PADDING)
+            .max(1.);
+        let ratio = ((x - PAGE_CONTROLS_WIDTH - BAR_PADDING) / width).clamp(0., 1.);
         let index = ((if self.rtl { 1. - ratio } else { ratio })
             * book.len().saturating_sub(1) as f32)
             .round() as usize;
@@ -476,7 +490,7 @@ impl Reader {
                     false,
                 )
                 .on_click(cx.listener(|s, _, w, cx| {
-                    s.ui.controls_visible = false;
+                    s.ui.hide_overlay();
                     w.toggle_fullscreen();
                     cx.notify();
                 })),
@@ -606,7 +620,7 @@ impl Reader {
             }))
             .child(
                 div()
-                    .w(px(176.))
+                    .w(px(PAGE_CONTROLS_WIDTH))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -672,25 +686,50 @@ impl Reader {
             )
             .child(
                 div()
-                    .w(px(190.))
+                    .w(px(PLAYBACK_CONTROLS_WIDTH))
                     .flex_none()
                     .flex()
                     .items_center()
                     .justify_end()
                     .gap_1()
                     .child(
-                        icon(
-                            self.ui.store.settings.light,
-                            "autoplay",
-                            if self.autoplay {
-                                "icons/pause.svg"
-                            } else {
-                                "icons/play.svg"
-                            },
-                            rust_i18n::t!("toolbar.autoplay").to_string(),
-                            self.autoplay,
-                        )
-                        .on_click(cx.listener(|s, _, w, cx| s.toggle_autoplay(w, cx))),
+                        div()
+                            .flex()
+                            .items_center()
+                            .child(
+                                icon(
+                                    light,
+                                    "autoplay",
+                                    if self.autoplay {
+                                        "icons/pause.svg"
+                                    } else {
+                                        "icons/play.svg"
+                                    },
+                                    rust_i18n::t!(
+                                        "toolbar.autoplay",
+                                        seconds = self.ui.store.settings.autoplay_interval()
+                                    )
+                                    .to_string(),
+                                    self.autoplay,
+                                )
+                                .on_click(cx.listener(|s, _, w, cx| s.toggle_autoplay(w, cx))),
+                            )
+                            .child(
+                                icon(
+                                    light,
+                                    "autoplay-menu",
+                                    "icons/chevron-down.svg",
+                                    rust_i18n::t!("toolbar.autoplay_interval").to_string(),
+                                    self.ui.autoplay_menu,
+                                )
+                                .w(px(24.))
+                                .on_click(cx.listener(
+                                    |s, _, _, cx| {
+                                        s.ui.autoplay_menu = !s.ui.autoplay_menu;
+                                        cx.notify();
+                                    },
+                                )),
+                            ),
                     )
                     .child(
                         icon(
@@ -733,6 +772,132 @@ impl Reader {
             )
             .into_any_element()
     }
+    fn set_autoplay_interval(&mut self, seconds: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let seconds = seconds.clamp(1, 600);
+        if self.ui.store.settings.autoplay_seconds != seconds {
+            self.ui.store.settings.autoplay_seconds = seconds;
+            if let Err(error) = self.ui.store.save_settings() {
+                eprintln!("Cannot save settings: {error:#}");
+            }
+            self.restart_autoplay(window, cx);
+        }
+        cx.notify();
+    }
+
+    fn autoplay_menu(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let light = self.ui.store.settings.light;
+        let seconds = self.ui.store.settings.autoplay_interval();
+        let hover = rgb(if light { 0xdce1e7 } else { 0x42464d });
+        div()
+            .id("autoplay-interval-menu")
+            .absolute()
+            .bottom(px(BAR_HEIGHT))
+            .right(px(158.))
+            .w(px(156.))
+            .p_1()
+            .bg(rgb(if light { 0xf1f3f5 } else { SURFACE }))
+            .border_1()
+            .border_color(rgb(if light { 0xc2c7ce } else { 0x555960 }))
+            .rounded_md()
+            .occlude()
+            .on_mouse_down_out(cx.listener(|s, _, _, cx| {
+                s.ui.close_autoplay_menu();
+                cx.stop_propagation();
+                cx.notify();
+            }))
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .id("autoplay-interval-options")
+                    .max_h(px((window.viewport_size().height.as_f32()
+                        - BAR_HEIGHT
+                        - 76.)
+                        .max(30.)))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .children((5u64..=20).chain([30, 60]).map(|value| {
+                        div()
+                            .id(("autoplay-interval", value as usize))
+                            .flex_none()
+                            .h(px(30.))
+                            .px_2()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .rounded_md()
+                            .cursor_pointer()
+                            .hover(move |el| el.bg(hover))
+                            .child(div().w(px(16.)).child(if seconds == value {
+                                "✓"
+                            } else {
+                                ""
+                            }))
+                            .child(rust_i18n::t!("toolbar.seconds", seconds = value).to_string())
+                            .on_click(cx.listener(move |s, _, w, cx| {
+                                s.ui.close_autoplay_menu();
+                                s.set_autoplay_interval(value, w, cx);
+                            }))
+                    })),
+            )
+            .child(
+                div()
+                    .border_t_1()
+                    .border_color(rgb(if light { 0xc2c7ce } else { 0x555960 }))
+                    .pt_1()
+                    .px_1()
+                    .text_sm()
+                    .child(rust_i18n::t!("toolbar.custom_interval").to_string())
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .child(
+                                icon(
+                                    light,
+                                    "interval-decrease",
+                                    "icons/minus.svg",
+                                    rust_i18n::t!("toolbar.interval_decrease").to_string(),
+                                    false,
+                                )
+                                .on_click(cx.listener(
+                                    |s, _, w, cx| {
+                                        s.set_autoplay_interval(
+                                            s.ui.store
+                                                .settings
+                                                .autoplay_interval()
+                                                .saturating_sub(1),
+                                            w,
+                                            cx,
+                                        )
+                                    },
+                                )),
+                            )
+                            .child(rust_i18n::t!("toolbar.seconds", seconds = seconds).to_string())
+                            .child(
+                                icon(
+                                    light,
+                                    "interval-increase",
+                                    "icons/plus.svg",
+                                    rust_i18n::t!("toolbar.interval_increase").to_string(),
+                                    false,
+                                )
+                                .on_click(cx.listener(
+                                    |s, _, w, cx| {
+                                        s.set_autoplay_interval(
+                                            s.ui.store.settings.autoplay_interval() + 1,
+                                            w,
+                                            cx,
+                                        )
+                                    },
+                                )),
+                            ),
+                    ),
+            )
+    }
+
     fn change_setting(&mut self, setting: Setting, reset: bool, cx: &mut Context<Self>) {
         let settings = &mut self.ui.store.settings;
         let defaults = &mut settings.defaults;
@@ -1269,6 +1434,9 @@ impl Reader {
                 })
                 .child(viewer)
                 .when(self.ui.controls_visible, |el| el.child(bottom))
+                .when(self.ui.autoplay_menu, |el| {
+                    el.child(self.autoplay_menu(window, cx))
+                })
                 .into_any_element()
         } else {
             root.child(top)
@@ -1303,6 +1471,9 @@ impl Reader {
                         .child(viewer),
                 )
                 .child(bottom)
+                .when(self.ui.autoplay_menu, |el| {
+                    el.child(self.autoplay_menu(window, cx))
+                })
                 .into_any_element()
         }
     }

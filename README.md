@@ -62,10 +62,12 @@ Panelope supports Japanese and English. It follows the system language by defaul
 | Next or previous page | Space, Page Down or Page Up |
 | First or last page | Home or End |
 | Single page or spread | V |
-| Auto advance (15 seconds) | A |
+| Auto advance (configurable interval) | A |
 | Enter or leave fullscreen | F11 or Esc |
 | Zoom in or out | Ctrl+scroll, + or − |
 | Reset fit | 1 |
+
+Use the arrow next to the play button to select the auto-advance interval. The default is 15 seconds. The selected interval is saved in the app settings.
 
 ### Settings and reading records
 

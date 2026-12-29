@@ -154,15 +154,15 @@ fn bind_pdfium() -> Result<Pdfium> {
             Pdfium::bind_to_library(PathBuf::from(path)).context("Cannot load PDFIUM_LIB_PATH")?,
         ));
     }
-    if let Ok(executable) = std::env::current_exe() {
-        if let Some(directory) = executable.parent() {
-            let library = directory.join(Pdfium::pdfium_platform_library_name());
-            if library.is_file() {
-                return Ok(Pdfium::new(
-                    Pdfium::bind_to_library(&library)
-                        .with_context(|| format!("Cannot load {}", library.display()))?,
-                ));
-            }
+    if let Ok(executable) = std::env::current_exe()
+        && let Some(directory) = executable.parent()
+    {
+        let library = directory.join(Pdfium::pdfium_platform_library_name());
+        if library.is_file() {
+            return Ok(Pdfium::new(
+                Pdfium::bind_to_library(&library)
+                    .with_context(|| format!("Cannot load {}", library.display()))?,
+            ));
         }
     }
     let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/pdfium/lib/libpdfium.so");

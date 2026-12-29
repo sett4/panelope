@@ -12,6 +12,7 @@ mod store;
 mod theme;
 mod thumbnails;
 mod ui;
+mod update;
 rust_i18n::i18n!("locales", fallback = "en");
 
 use book::Book;
@@ -188,6 +189,7 @@ impl Reader {
                 }
             }
         }
+        reader.check_update(ui::UpdateCheck::Automatic, window, cx);
         reader
     }
 
@@ -359,7 +361,7 @@ impl Reader {
         .detach();
     }
 
-    fn save_reading(&mut self) {
+    fn save_reading(&mut self) -> bool {
         if let Some(book) = &self.book {
             let completed = self.frame_cursor + 1 == self.frames.len();
             let record = self
@@ -382,7 +384,9 @@ impl Reader {
         }
         if self.ui.store.save_library().is_err() {
             tracing::error!(event = "history_save_failed");
+            return false;
         }
+        true
     }
 
     fn rebuild_frames(&mut self, page: usize) {

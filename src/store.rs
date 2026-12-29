@@ -127,6 +127,7 @@ pub struct Session {
     pub last_book: Option<PathBuf>,
     pub library_root: Option<PathBuf>,
     pub window: Option<WindowState>,
+    pub last_update_check_unix_seconds: Option<u64>,
 }
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -332,6 +333,13 @@ mod tests {
     }
 
     #[test]
+    fn existing_session_without_update_check_time_starts_due() {
+        let session: Session = serde_json::from_str(r#"{"last_book":"/example.cbz"}"#).unwrap();
+        assert_eq!(session.last_book, Some(PathBuf::from("/example.cbz")));
+        assert!(session.last_update_check_unix_seconds.is_none());
+    }
+
+    #[test]
     fn autoplay_interval_survives_settings_round_trip() {
         for (seconds, expected) in [(0, 1), (7, 7), (600, 600), (601, 600)] {
             let settings = Settings {
@@ -362,6 +370,7 @@ mod tests {
             assert!(store.library.history.is_empty());
             assert!(store.session.last_book.is_none());
             assert!(store.session.library_root.is_none());
+            assert!(store.session.last_update_check_unix_seconds.is_none());
 
             let book = PathBuf::from("/example.cbz");
             store.settings.light = true;
@@ -388,6 +397,7 @@ mod tests {
 
             store.session.last_book = Some(book.clone());
             store.session.library_root = Some(PathBuf::from("/comics"));
+            store.session.last_update_check_unix_seconds = Some(123456);
             store.session.window = Some(WindowState {
                 x: 30.,
                 y: 50.,
@@ -409,6 +419,7 @@ mod tests {
             assert_eq!(loaded.progress(&book), ReadingProgress::Completed);
             assert_eq!(loaded.session.last_book, Some(book));
             assert_eq!(loaded.session.library_root, Some(PathBuf::from("/comics")));
+            assert_eq!(loaded.session.last_update_check_unix_seconds, Some(123456));
             assert_eq!(loaded.session.window.unwrap().width, 800.);
             assert_eq!(
                 fs::read_to_string(&legacy)?,

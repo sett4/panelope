@@ -34,6 +34,8 @@ chmod +x Panelope-0.1.0-x86_64.AppImage
 
 The host needs FUSE and a Vulkan-compatible driver.
 
+Panelope checks for updates on startup if at least three days have passed since the last update check. Open **Settings → General → App update** to check manually, download and install an available update, then restart. The AppImage must be in a writable directory. Your library and reading history are preserved. Updates are available once the GitHub repository and releases are public. AppImage managers that support update metadata can also use the published .zsync file.
+
 ### Flatpak
 
 ```sh

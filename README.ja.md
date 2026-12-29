@@ -25,24 +25,26 @@
 
 ### AppImage
 
-ダウンロードしたファイルに実行権限を付けて起動します（ファイル名は v0.1.0 の例）。
+ダウンロード先で、ファイル名のバージョンに合わせて `version` を指定し、実行権限を付けて起動します。
 
 ```sh
-chmod +x Panelope-0.1.0-x86_64.AppImage
-./Panelope-0.1.0-x86_64.AppImage
+version=0.2.2
+chmod +x "Panelope-$version-x86_64.AppImage"
+"./Panelope-$version-x86_64.AppImage"
 ```
 
 実行にはホストの FUSE、Vulkan 対応ドライバーなどが必要です。
 
-前回の更新確認から3日以上経過していれば、起動時に更新を確認します。**設定 → 一般 → アプリの更新**から手動での確認、ダウンロード・インストール、再起動ができます。AppImage は書き込み可能なディレクトリに配置してください。本棚や読書履歴は引き継がれます。GitHub リポジトリとリリースが公開されると更新機能を利用できます。更新情報に対応した AppImage 管理ツールからも公開の .zsync ファイルを利用できます。
+前回の更新確認から3日以上経過していれば、起動時に更新を確認します。**設定 → 一般 → アプリの更新**から手動での確認、ダウンロード・インストール、再起動ができます。AppImage は書き込み可能なディレクトリに配置してください。本棚や読書履歴は引き継がれます。更新情報に対応した AppImage 管理ツールからも公開の .zsync ファイルを利用できます。
 
 ### Flatpak
 
-Flatpak が利用できる環境で、ダウンロードしたバンドルをインストールします。
+ダウンロード先で、バンドルのファイル名に合わせて `version` を指定します。
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user ./Panelope-0.1.0-x86_64.flatpak
+version=0.2.2
+flatpak install --user "./Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
 
@@ -52,7 +54,7 @@ flatpak run io.github.sett4.panelope
 
 ファイルやフォルダーを開くか、ウィンドウにドラッグ＆ドロップすると読書を開始できます。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
 
-ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。
+ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。最後に読んだページから再開するには、同じ画面で「前回ブックを復元」をオンにします。
 
 ### 表示言語
 
@@ -63,12 +65,14 @@ flatpak run io.github.sett4.panelope
 | 操作 | キー |
 | --- | --- |
 | 前・次ページ | 左右矢印（読み方向に従う） |
-| 次ページ・前ページ | Space / Page Down・Page Up |
+| 次ページ | Space または Page Down |
+| 前ページ | Page Up |
 | 見開きの組み合わせを1ページ補正 | Shift + ページ送りキー・送りボタン・ホイール |
 | 先頭・末尾 | Home / End |
 | 単ページ・見開き | V |
 | 自動送り（間隔変更可） | A |
-| 全画面・解除 | F11 / Esc |
+| 全画面の切り替え | F11 |
+| 自動送りメニューを閉じる、または全画面を解除 | Esc |
 | 拡大・縮小 | Ctrl+ホイール / + / − |
 | フィット倍率に戻す | 1 |
 
@@ -91,7 +95,7 @@ flatpak run io.github.sett4.panelope
 Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用依存関係を導入してからビルドします。
 
 ```sh
-sudo apt install libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
+sudo apt install curl libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz
@@ -101,7 +105,7 @@ cargo build --release --locked
 
 ## パッケージの作成
 
-Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、`curl` を用意してください。PDFium は未取得ならスクリプトが取得します。
+Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。出力先は `target/packages/` です。開発ビルドの依存関係に加え、リリース用のビルド環境では `flatpak` と `desktop-file-utils` をインストールします。PDFium は未取得ならスクリプトが取得します。
 
 ### AppImage
 
@@ -117,33 +121,18 @@ Linux x86_64 向けの AppImage と Flatpak バンドルを生成できます。
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
 ./scripts/build-flatpak.sh
-flatpak install --user target/packages/Panelope-0.2.1-x86_64.flatpak
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+flatpak install --user "target/packages/Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
 
-### GitHub Releases
-
-作業ブランチで mise を使って次のリリースを準備します。
-
-```sh
-mise run release:prepare 0.2.1
-```
-
-バージョンは `v` を付けずに指定します。このタスクで `Cargo.toml` と `Cargo.lock` を更新し、フォーマットチェックとテストを実行します。変更内容を確認し、PR を通してバージョン更新を `main` にマージします。
-
-マージ後、最新の `main` に切り替え、作業ツリーに変更がない状態でタグを公開します。
-
-```sh
-git switch main
-git pull --ff-only
-mise run release 0.2.1
-```
-
-公開タスクはバージョンとブランチの状態を検証し、チェックを実行した後、注釈付きタグを GitHub に push します。GitHub Actions が AppImage と Flatpak を生成し、SHA-256 チェックサムとともに GitHub Releases に添付します。[リリースワークフロー](https://github.com/sett4/panelope/actions/workflows/release.yml) で実行結果を確認できます。
-
-既存タグが別のコミットを指している場合、タスクは停止します。新しいバージョンを選ぶか、既存リリースを整理してから再実行してください。同じコミットにタグを push 済みの場合は、その旨を表示します。タグの push 後にビルドが失敗した場合は、GitHub Actions で失敗したワークフローを再実行してください。
+### Debian
 
 Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカル生成できます。
+
+### GitHub Releases
+
+README の更新やリリースの公開については、[リリース手順（英語）](docs/release.md)を参照してください。
 
 ## 技術資料
 

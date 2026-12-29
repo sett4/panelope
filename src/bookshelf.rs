@@ -201,12 +201,13 @@ impl Bookshelf {
         let target = self.pending_reveal.clone()?;
         let mut deepest = None;
         for (index, node) in self.nodes.iter_mut().enumerate() {
-            if target.starts_with(&node.path) && target != node.path {
-                if let NodeKind::Directory { expanded, .. } = &mut node.kind {
-                    *expanded = true;
-                    if deepest.is_none_or(|(_, depth)| node.path.components().count() > depth) {
-                        deepest = Some((index, node.path.components().count()));
-                    }
+            if target.starts_with(&node.path)
+                && target != node.path
+                && let NodeKind::Directory { expanded, .. } = &mut node.kind
+            {
+                *expanded = true;
+                if deepest.is_none_or(|(_, depth)| node.path.components().count() > depth) {
+                    deepest = Some((index, node.path.components().count()));
                 }
             }
         }
@@ -393,10 +394,12 @@ impl Reader {
                 );
                 operation.finish(if loaded.is_some() { "ok" } else { "error" });
                 reader.bookshelf.rebuild(cx);
-                if let Some((path, has_images)) = loaded {
-                    if auto_open && reader.book_epoch == epoch && has_images {
-                        reader.open(path, window, cx);
-                    }
+                if let Some((path, has_images)) = loaded
+                    && auto_open
+                    && reader.book_epoch == epoch
+                    && has_images
+                {
+                    reader.open(path, window, cx);
                 }
                 if let Some(next) = reader.bookshelf.reveal_step(cx) {
                     reader.load_tree_directory(next, false, window, cx);

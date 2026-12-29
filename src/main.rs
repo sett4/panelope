@@ -183,10 +183,10 @@ impl Reader {
             }
         } else {
             reader.restore_library_root(window, cx);
-            if reader.ui.store.settings.restore_book {
-                if let Some(path) = reader.ui.store.session.last_book.clone() {
-                    reader.open_at(path, OpenMode::RestoreSession, window, cx);
-                }
+            if reader.ui.store.settings.restore_book
+                && let Some(path) = reader.ui.store.session.last_book.clone()
+            {
+                reader.open_at(path, OpenMode::RestoreSession, window, cx);
             }
         }
         reader.check_update(ui::UpdateCheck::Automatic, window, cx);
@@ -333,14 +333,13 @@ impl Reader {
                         this.ui.record(path.clone());
                         this.reveal_book(path, mode != OpenMode::RestoreSession, window, cx);
                         this.rebuild_frames(start);
-                        if mode != OpenMode::Start {
-                            if let Some(index) = this
+                        if mode != OpenMode::Start
+                            && let Some(index) = this
                                 .frames
                                 .iter()
                                 .position(|f| f.iter().any(|p| p.page == start && p.part == part))
-                            {
-                                this.select_frame(index);
-                            }
+                        {
+                            this.select_frame(index);
                         }
                         this.request_frame(window, cx);
                     }
@@ -635,9 +634,7 @@ impl Reader {
     }
 
     fn target_render_edge(&self, window: &Window) -> Option<u32> {
-        if self.book.is_none() {
-            return None;
-        }
+        self.book.as_ref()?;
         let (width, height) = self.ui_viewport(window);
         let edge = if let Some(book) = &self.book {
             if self.fit_mode == store::Fit::Original {
@@ -976,11 +973,11 @@ impl Reader {
             self.last_mouse = None;
             return;
         }
-        if let Some(last) = self.last_mouse.replace(event.position) {
-            if self.zoom > 1.0 || self.fit_mode != store::Fit::Whole {
-                self.pan += event.position - last;
-                cx.notify();
-            }
+        if let Some(last) = self.last_mouse.replace(event.position)
+            && (self.zoom > 1.0 || self.fit_mode != store::Fit::Whole)
+        {
+            self.pan += event.position - last;
+            cx.notify();
         }
     }
 
@@ -1089,9 +1086,9 @@ impl Render for Reader {
             .unwrap_or_else(|| "Panelope".into());
         let message = self.error.map(ReaderError::message).or_else(|| {
             if self.opening || self.book.is_some() && self.pages.is_empty() {
-                Some(rust_i18n::t!("reader.loading").to_string().into())
+                Some(rust_i18n::t!("reader.loading").to_string())
             } else if self.book.is_none() {
-                Some(rust_i18n::t!("reader.empty").to_string().into())
+                Some(rust_i18n::t!("reader.empty").to_string())
             } else {
                 None
             }

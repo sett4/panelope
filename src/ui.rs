@@ -43,11 +43,13 @@ enum Setting {
     Split,
 }
 
+#[cfg(target_os = "linux")]
 pub enum UpdateCheck {
     Automatic,
     Manual,
 }
 
+#[cfg(target_os = "linux")]
 enum UpdateState {
     Unsupported,
     Idle,
@@ -71,6 +73,7 @@ pub struct ReaderUi {
     settings: bool,
     settings_category: SettingsCategory,
     display_controls: bool,
+    #[cfg(target_os = "linux")]
     update: UpdateState,
     pub store: crate::store::Store,
 }
@@ -88,6 +91,7 @@ impl ReaderUi {
             settings: false,
             settings_category: SettingsCategory::General,
             display_controls: false,
+            #[cfg(target_os = "linux")]
             update: if crate::update::appimage_path().is_some() {
                 UpdateState::Idle
             } else {
@@ -96,6 +100,25 @@ impl ReaderUi {
             store,
         }
     }
+
+    fn update_available(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        return matches!(self.update, UpdateState::Available(_));
+        #[cfg(not(target_os = "linux"))]
+        false
+    }
+
+    fn show_update_badge(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        return self.update_available()
+            || matches!(
+                self.update,
+                UpdateState::Installed(_) | UpdateState::RestartFailed(_)
+            );
+        #[cfg(not(target_os = "linux"))]
+        false
+    }
+
     pub fn panel_width(&self, window: &Window) -> f32 {
         self.width.min(
             (window.viewport_size().width.as_f32() - ACTIVITY_WIDTH - HANDLE_WIDTH - 160.)
@@ -1028,6 +1051,7 @@ impl Reader {
         cx.notify();
     }
 
+    #[cfg(target_os = "linux")]
     pub fn check_update(&mut self, kind: UpdateCheck, window: &mut Window, cx: &mut Context<Self>) {
         if !matches!(
             self.ui.update,
@@ -1075,6 +1099,7 @@ impl Reader {
         .detach();
     }
 
+    #[cfg(target_os = "linux")]
     fn install_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let UpdateState::Available(release) = &self.ui.update else {
             return;
@@ -1101,6 +1126,7 @@ impl Reader {
         .detach();
     }
 
+    #[cfg(target_os = "linux")]
     fn restart_updated(&mut self, cx: &mut Context<Self>) {
         let (UpdateState::Installed(path) | UpdateState::RestartFailed(path)) = &self.ui.update
         else {
@@ -1128,6 +1154,30 @@ impl Reader {
         }
     }
 
+    fn version_info(&self) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .py_3()
+            .when(cfg!(target_os = "linux"), |el| {
+                el.child(
+                    div()
+                        .text_sm()
+                        .child(rust_i18n::t!("update.title").to_string()),
+                )
+            })
+            .child(div().text_xs().child(
+                rust_i18n::t!("update.version", version = env!("CARGO_PKG_VERSION")).to_string(),
+            ))
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn update_settings(&self, _: &mut Context<Self>) -> impl IntoElement {
+        self.version_info()
+    }
+
+    #[cfg(target_os = "linux")]
     fn update_settings(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let light = self.ui.store.settings.light;
         let (message, action) = match &self.ui.update {
@@ -1160,19 +1210,7 @@ impl Reader {
                 Some(rust_i18n::t!("update.restart").to_string()),
             ),
         };
-        div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .py_3()
-            .child(
-                div()
-                    .text_sm()
-                    .child(rust_i18n::t!("update.title").to_string()),
-            )
-            .child(div().text_xs().child(
-                rust_i18n::t!("update.version", version = env!("CARGO_PKG_VERSION")).to_string(),
-            ))
+        self.version_info()
             .when(!matches!(self.ui.update, UpdateState::Unsupported), |el| {
                 el.when(!message.is_empty(), |el| {
                     el.child(div().text_xs().child(message))
@@ -1595,42 +1633,27 @@ impl Reader {
                 self.ui.store.settings.light,
                 "settings",
                 "icons/settings.svg",
-                if matches!(self.ui.update, UpdateState::Available(_)) {
+                if self.ui.update_available() {
                     rust_i18n::t!("update.notification").to_string()
                 } else {
                     rust_i18n::t!("settings.title").to_string()
                 },
                 self.ui.settings,
             )
-            .when(
-                matches!(
-                    self.ui.update,
-                    UpdateState::Available(_)
-                        | UpdateState::Installed(_)
-                        | UpdateState::RestartFailed(_)
-                ),
-                |el| {
-                    el.relative().child(
-                        div()
-                            .absolute()
-                            .top(px(3.))
-                            .right(px(3.))
-                            .size(px(8.))
-                            .rounded_full()
-                            .bg(rgb(0x4b96e8)),
-                    )
-                },
-            )
+            .when(self.ui.show_update_badge(), |el| {
+                el.relative().child(
+                    div()
+                        .absolute()
+                        .top(px(3.))
+                        .right(px(3.))
+                        .size(px(8.))
+                        .rounded_full()
+                        .bg(rgb(0x4b96e8)),
+                )
+            })
             .on_click(cx.listener(|s, _, _, cx| {
                 s.ui.settings = !s.ui.settings;
-                if s.ui.settings
-                    && matches!(
-                        s.ui.update,
-                        UpdateState::Available(_)
-                            | UpdateState::Installed(_)
-                            | UpdateState::RestartFailed(_)
-                    )
-                {
+                if s.ui.settings && s.ui.show_update_badge() {
                     s.ui.settings_category = SettingsCategory::General;
                 }
                 cx.notify();

@@ -7,6 +7,11 @@ publish = false
 [dependencies]
 gpui = "=0.3.0"
 gpui_platform = { version = "=0.3.0", default-features = false }
+gpui-kit = { version = "=1.0.0", optional = true, default-features = false, features = ["gpui-pre", "component", "assets", "x11"] }
+
+[[example]]
+name = "kit"
+required-features = ["gpui-kit"]
 
 [profile.dev]
 debug = 0

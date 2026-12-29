@@ -257,8 +257,7 @@ pub fn absolute(path: &Path) -> PathBuf {
 }
 
 pub fn default_root() -> PathBuf {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
+    std::env::home_dir()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/")))
 }
 

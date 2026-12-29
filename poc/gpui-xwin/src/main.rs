@@ -12,8 +12,11 @@ impl Render for Hello {
 
 fn main() {
     gpui_platform::application().run(|cx: &mut App| {
-        cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Hello))
-            .detach_and_log_err(cx);
+        let opening = cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Hello));
+        cx.spawn(async move |_| {
+            opening.await.expect("failed to open the GPUI window");
+        })
+        .detach();
         cx.activate(true);
     });
 }

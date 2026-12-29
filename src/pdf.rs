@@ -165,6 +165,16 @@ fn bind_pdfium() -> Result<Pdfium> {
             }
         }
     }
+    #[cfg(windows)]
+    anyhow::bail!(
+        "PDFium 8179 is missing. Place pdfium.dll next to panelope.exe or set PDFIUM_LIB_PATH."
+    );
+    #[cfg(not(windows))]
+    bind_system_pdfium()
+}
+
+#[cfg(not(windows))]
+fn bind_system_pdfium() -> Result<Pdfium> {
     let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/pdfium/lib/libpdfium.so");
     if bundled.is_file() {
         return Ok(Pdfium::new(
@@ -200,4 +210,18 @@ fn render_page(document: &PdfDocument<'_>, index: usize, edge: u32) -> Result<Rg
         config.set_target_height(edge)
     };
     Ok(page.render_with_config(&config)?.as_image()?.into_rgba8())
+}
+
+#[test]
+#[ignore = "requires PDFium 8179"]
+fn render_pdf_from_unicode_path() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("赤いページ.pdf");
+    std::fs::write(&path, include_bytes!("../tests/fixtures/red.pdf"))?;
+    let (book, dimensions) = PdfBook::open(&path)?;
+    assert_eq!(dimensions, [(100, 200)]);
+    let page = book.render(0, 64)?;
+    assert_eq!(page.dimensions(), (32, 64));
+    assert_eq!(page.get_pixel(16, 32).0, [255, 0, 0, 255]);
+    Ok(())
 }

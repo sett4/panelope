@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
+
 mod archive;
 mod book;
 mod bookshelf;
@@ -12,6 +14,7 @@ mod store;
 mod theme;
 mod thumbnails;
 mod ui;
+#[cfg(target_os = "linux")]
 mod update;
 rust_i18n::i18n!("locales", fallback = "en");
 
@@ -189,6 +192,7 @@ impl Reader {
                 }
             }
         }
+        #[cfg(target_os = "linux")]
         reader.check_update(ui::UpdateCheck::Automatic, window, cx);
         reader
     }

@@ -1,0 +1,12 @@
+[package]
+name = "gpui-xwin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", default-features = false }
+
+[profile.dev]
+debug = 0

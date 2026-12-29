@@ -25,22 +25,26 @@ Download an AppImage or Flatpak bundle for Linux x86_64 from [GitHub Releases](h
 
 ### AppImage
 
-Make the downloaded file executable and run it (version 0.1.0 shown).
+In the download directory, set `version` to match the filename, then make the AppImage executable and run it.
 
 ```sh
-chmod +x Panelope-0.1.0-x86_64.AppImage
-./Panelope-0.1.0-x86_64.AppImage
+version=0.2.2
+chmod +x "Panelope-$version-x86_64.AppImage"
+"./Panelope-$version-x86_64.AppImage"
 ```
 
 The host needs FUSE and a Vulkan-compatible driver.
 
-Panelope checks for updates on startup if at least three days have passed since the last update check. Open **Settings → General → App update** to check manually, download and install an available update, then restart. The AppImage must be in a writable directory. Your library and reading history are preserved. Updates are available once the GitHub repository and releases are public. AppImage managers that support update metadata can also use the published .zsync file.
+Panelope checks for updates on startup if at least three days have passed since the last update check. Open **Settings → General → App update** to check manually, download and install an available update, then restart. The AppImage must be in a writable directory. Your library and reading history are preserved. AppImage managers that support update metadata can also use the published .zsync file.
 
 ### Flatpak
 
+In the download directory, set `version` to match the downloaded bundle.
+
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user ./Panelope-0.1.0-x86_64.flatpak
+version=0.2.2
+flatpak install --user "./Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
 
@@ -50,7 +54,7 @@ Flatpak grants read-only access to host files for bookshelf browsing. Settings a
 
 Open a file or folder, or drop it onto the window. Opening an image reads the images in its folder in natural order.
 
-When launched without a path, Panelope restores the previous bookshelf root. Disable **Restore bookshelf** in General settings to start in your home directory.
+When launched without a path, Panelope restores the previous bookshelf root. Disable **Restore bookshelf** in General settings to start in your home directory. To resume reading at the last saved page on startup, enable **Restore last book** in the same settings panel.
 
 ### Display language
 
@@ -61,12 +65,14 @@ Panelope supports Japanese and English. It follows the system language by defaul
 | Action | Keys |
 | --- | --- |
 | Previous or next page | Left or right arrow (follows reading direction) |
-| Next or previous page | Space, Page Down or Page Up |
+| Next page | Space or Page Down |
+| Previous page | Page Up |
 | Adjust spread by one page | Shift + page navigation key, arrow button or scroll |
 | First or last page | Home or End |
 | Single page or spread | V |
 | Auto advance (configurable interval) | A |
-| Enter or leave fullscreen | F11 or Esc |
+| Toggle fullscreen | F11 |
+| Close the auto-advance menu or exit fullscreen | Esc |
 | Zoom in or out | Ctrl+scroll, + or − |
 | Reset fit | 1 |
 
@@ -89,7 +95,7 @@ Select **Resume** in History to return to your saved page.
 The Rust version is specified in `mise.toml`. Install the Ubuntu development dependencies and build.
 
 ```sh
-sudo apt install libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
+sudo apt install curl libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz
@@ -99,7 +105,7 @@ The executable is generated at `target/release/panelope` in the repository root.
 
 ## Packaging
 
-Build Linux x86_64 AppImage and Flatpak bundles with the following scripts. Outputs are stored in `target/packages/`. Install the development dependencies above plus `curl`. The scripts download PDFium if needed.
+Build Linux x86_64 AppImage and Flatpak bundles with the following scripts. Outputs are stored in `target/packages/`. The release workflow installs `flatpak` and `desktop-file-utils` in addition to the development dependencies above. The scripts download PDFium if needed.
 
 ### AppImage
 
@@ -115,33 +121,18 @@ The AppImage script downloads linuxdeploy to `target/tools/` on first use. Set `
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
 ./scripts/build-flatpak.sh
-flatpak install --user target/packages/Panelope-0.2.1-x86_64.flatpak
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+flatpak install --user "target/packages/Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
 
-### GitHub Releases
-
-Prepare the next release on a working branch with mise.
-
-```sh
-mise run release:prepare 0.2.1
-```
-
-Use the desired version without the `v` prefix. The task updates `Cargo.toml` and `Cargo.lock` and runs formatting checks and tests. Review the changes and merge the version update into `main` through a pull request.
-
-After the merge, publish the matching tag from an up-to-date, clean `main`.
-
-```sh
-git switch main
-git pull --ff-only
-mise run release 0.2.1
-```
-
-The publish task checks the version and branch, runs checks, and pushes an annotated tag. GitHub Actions builds and publishes both formats with SHA-256 checksums. Check the [release workflow](https://github.com/sett4/panelope/actions/workflows/release.yml) for the result.
-
-If the tag already points to a different commit, the task stops. Choose a new version or resolve the existing release before retrying. A retry after a successful tag push reports that the tag already exists on the same commit. If the build failed after the push, rerun the failed workflow in GitHub Actions.
+### Debian
 
 Use `./scripts/build-deb.sh` for local Debian packages.
+
+### GitHub Releases
+
+See the [release guide](docs/release.md) for the README review, version update, and publishing steps.
 
 ## Design
 

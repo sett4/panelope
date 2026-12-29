@@ -5,6 +5,7 @@ use gpui::{
 };
 use gpui_kit::component::{
     list::ListItem,
+    menu::PopupMenuItem,
     tree::{TreeEvent, TreeItem, TreeState, tree},
 };
 use std::{
@@ -526,6 +527,7 @@ impl Reader {
             .map(|path| path.display().to_string())
             .unwrap_or_default();
         let reader = cx.weak_entity();
+        let menu_reader = reader.clone();
         let tree_state = self.bookshelf.tree.clone();
         let book_kinds: std::collections::HashMap<_, _> = self
             .bookshelf
@@ -719,6 +721,24 @@ impl Reader {
                                     state.update(cx, |state, cx| state.focus(window, cx));
                                 }
                             })
+                    })
+                    .context_menu(move |_, entry, menu, _, cx| {
+                        let Some(reader) = menu_reader.upgrade() else {
+                            return menu;
+                        };
+                        let shelf = &reader.read(cx).bookshelf;
+                        let Some(index) = shelf.index(&entry.item().id) else {
+                            return menu;
+                        };
+                        let node = &shelf.nodes[index];
+                        if !matches!(node.kind, NodeKind::Book(_)) {
+                            return menu;
+                        }
+                        let path = node.path.clone();
+                        menu.item(
+                            PopupMenuItem::new(rust_i18n::t!("bookshelf.reveal").to_string())
+                                .on_click(move |_, _, cx| cx.reveal_path(&path)),
+                        )
                     })
                     .size_full(),
                 ),

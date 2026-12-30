@@ -1151,17 +1151,12 @@ fn main() {
             .unwrap_or_else(|| {
                 WindowBounds::Windowed(Bounds::centered(None, size(px(1120.), px(820.)), cx))
             });
-            // Let Windows draw the caption and handle dragging and frame resizing.
-            #[cfg(windows)]
-            let frame = WindowOptions::default();
-            #[cfg(not(windows))]
-            let frame = gpui_kit::component::TitleBar::window_options();
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(bounds),
                     app_id: Some("io.github.sett4.panelope".into()),
                     window_min_size: Some(size(px(560.), px(380.))),
-                    ..frame
+                    ..gpui_kit::component::TitleBar::window_options()
                 },
                 cx,
                 |window, cx| cx.new(|cx| Reader::new(window, cx, path, saved)),

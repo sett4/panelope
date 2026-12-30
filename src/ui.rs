@@ -195,16 +195,21 @@ pub(super) fn icon(
 
 fn titlebar_control(control: Stateful<Div>, integrated: bool) -> Stateful<Div> {
     control.when(integrated, |el| {
-        el.on_mouse_down(MouseButton::Left, |_, window, _| {
-            window.prevent_default();
-        })
-        .on_click(|_, _, cx| cx.stop_propagation())
+        // Keep toolbar clicks out of the Windows caption drag region.
+        el.when(cfg!(target_os = "windows"), |el| el.occlude())
+            .on_mouse_down(MouseButton::Left, |_, window, _| {
+                window.prevent_default();
+            })
+            .on_click(|_, _, cx| cx.stop_propagation())
     })
 }
 
 impl Reader {
     fn needs_title_bar(window: &Window) -> bool {
-        !window.is_fullscreen() && matches!(window.window_decorations(), Decorations::Client { .. })
+        // GPUI hides the native Windows title bar but reports server decorations.
+        !window.is_fullscreen()
+            && (cfg!(target_os = "windows")
+                || matches!(window.window_decorations(), Decorations::Client { .. }))
     }
 
     pub fn ui_viewport(&self, window: &Window) -> (f32, f32) {

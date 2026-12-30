@@ -239,8 +239,13 @@ impl Reader {
         }
         if window.is_fullscreen() {
             let y = event.position.y.as_f32();
+            let top_height = if self.ui.controls_visible && self.ui.display_controls {
+                2. * BAR_HEIGHT
+            } else {
+                BAR_HEIGHT
+            };
             let controls_visible = self.ui.autoplay_menu
-                || y < BAR_HEIGHT + 6.
+                || y < top_height + 6.
                 || y > window.viewport_size().height.as_f32() - BAR_HEIGHT - 6.;
             if self.ui.controls_visible != controls_visible {
                 self.ui.controls_visible = controls_visible;

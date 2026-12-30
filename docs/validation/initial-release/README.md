@@ -47,7 +47,7 @@ The following five types were opened read-only from a comic folder specified by 
 | PDF | 202 |
 | JPEG folder | 205 |
 
-The JPEG folder contained 205 macOS AppleDouble sidecar files corresponding to the image names, causing image decoding to fail on the first attempt. The test was repeated after filtering out `._` and `__MACOSX` sidecar files during page enumeration in both folders and archives. All 205 pages in the folder were read sequentially. The cache peaked at 268,079,104 bytes, within the 256 MiB limit. Process RSS grew from 781,892 KiB at page 125 to 820,668 KiB at page 200. Memory use during extended reading and book switching on a physical GPU remains subject to further validation.
+The JPEG folder contained 205 macOS AppleDouble sidecar files corresponding to the image names, causing image decoding to fail on the first attempt. The test was repeated after filtering out `._` and `__MACOSX` sidecar files during page enumeration in both folders and archives. All 205 pages in the folder were read sequentially. The cache peaked at 268,079,104 bytes, within the 256 MiB limit. Process RSS grew from 781,892 KiB at page 125 to 820,668 KiB at page 200. A [follow-up on a physical GPU](../cache/README.md) measures repeated book changes with synthetic JPEGs.
 
 The test materials omit comic images, library names, and file paths.
 

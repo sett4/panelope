@@ -1,4 +1,5 @@
 use super::*;
+use crate::store::ReadingProgress;
 use gpui::{AnyElement, Corners, Decorations, Div, Stateful, svg};
 use gpui_kit::component::{TitleBar, window_corner_radii};
 
@@ -11,6 +12,14 @@ const HANDLE_WIDTH: f32 = 5.;
 const SURFACE: u32 = 0x292b2e;
 const TEXT: u32 = 0xdce0e4;
 const ACCENT: u32 = 0x87a9ce;
+
+fn progress_marker(progress: ReadingProgress) -> &'static str {
+    match progress {
+        ReadingProgress::Unread => "",
+        ReadingProgress::Reading => "◐",
+        ReadingProgress::Completed => "✓",
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
@@ -350,7 +359,19 @@ impl Reader {
                             })
                             .hover(move |el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
                             .child(div().flex_1().truncate().child(label))
-                            .child(div().text_xs().child(progress.label()))
+                            .child(
+                                div()
+                                    .id(("progress", i))
+                                    .w(px(16.))
+                                    .flex_none()
+                                    .flex()
+                                    .justify_center()
+                                    .text_xs()
+                                    .child(progress_marker(progress))
+                                    .tooltip(move |_, cx| {
+                                        cx.new(|_| Tip(progress.label().into())).into()
+                                    }),
+                            )
                             .child(
                                 div()
                                     .id(("resume", i))
@@ -1742,5 +1763,17 @@ impl Reader {
                 })
                 .into_any_element()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn file_list_marks_reading_and_completed_books_and_leaves_unread_blank() {
+        assert_eq!(progress_marker(ReadingProgress::Unread), "");
+        assert_eq!(progress_marker(ReadingProgress::Reading), "◐");
+        assert_eq!(progress_marker(ReadingProgress::Completed), "✓");
     }
 }

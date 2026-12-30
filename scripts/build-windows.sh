@@ -66,10 +66,10 @@ for binary in "$payload"/*.exe "$payload"/*.dll; do
         while read -r dll; do
             case "$dll" in
                 api-ms-win-*|advapi32.dll|archive.dll|bcrypt.dll|bcryptprimitives.dll|\
-                combase.dll|comctl32.dll|d3d11.dll|dcomp.dll|dwmapi.dll|dwrite.dll|\
+                combase.dll|comctl32.dll|crypt32.dll|d3d11.dll|dcomp.dll|dwmapi.dll|dwrite.dll|\
                 dxgi.dll|gdi32.dll|icuuc.dll|imm32.dll|kernel32.dll|ntdll.dll|\
                 ole32.dll|oleaut32.dll|shell32.dll|uiautomationcore.dll|user32.dll|\
-                userenv.dll|winmm.dll) ;;
+                userenv.dll|winmm.dll|ws2_32.dll) ;;
                 *) echo "Unexpected import in $binary: $dll" >&2; exit 1 ;;
             esac
         done

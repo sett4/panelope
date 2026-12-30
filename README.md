@@ -23,6 +23,10 @@ Panelope is a native comic reader for Linux, built with Rust and GPUI. GPU-accel
 
 Download an AppImage or Flatpak bundle for Linux x86_64 from [GitHub Releases](https://github.com/sett4/panelope/releases/latest). Ubuntu is the primary target.
 
+### Windows x64 (experimental)
+
+Extract the entire `Panelope-<version>-windows-x64.zip` from [GitHub Releases](https://github.com/sett4/panelope/releases/latest) into a writable folder and run `panelope.exe`. Keep both DLLs beside it. Panelope checks for updates on startup every three days. In **Settings → General → App update**, download the update and choose **Restart Panelope**. Windows PowerShell replaces the app and its bundled files after Panelope exits.
+
 ### AppImage
 
 In the download directory, set `version` to match the filename, then make the AppImage executable and run it.
@@ -151,7 +155,7 @@ xvfb-run -a ./scripts/build-windows.sh
 
 The script compiles GPUI's 16 shaders with the Windows SDK's `fxc.exe` under Wine, sets `GPUI_SHADERS_DIR` and runs `cargo xwin build --locked --release --target x86_64-pc-windows-msvc`. It bundles [PDFium 8179](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8179) and [libarchive 3.8.12](https://github.com/libarchive/libarchive/releases/tag/v3.8.12) with statically linked zlib, bzip2, liblzma and Zstandard. Notices are in `licenses/`.
 
-Extract all of `target/packages/Panelope-<version>-windows-x64.zip` on Windows and launch `panelope.exe`. Keep `archive.dll` and `pdfium.dll` beside it. `PDFIUM_LIB_PATH` overrides the path to the PDFium DLL. Settings go to `%APPDATA%\Panelope\settings.json`. The library, session and logs go to `%LOCALAPPDATA%\Panelope`. The Windows build has no self-updater.
+Extract all of `target/packages/Panelope-<version>-windows-x64.zip` on Windows and launch `panelope.exe`. Keep `archive.dll` and `pdfium.dll` beside it. `PDFIUM_LIB_PATH` overrides the path to the PDFium DLL. Settings go to `%APPDATA%\Panelope\settings.json`. The library, session and logs go to `%LOCALAPPDATA%\Panelope`.
 
 For a test build, append `--with-tests` to the script command. Copy `target/packages/panelope-tests.exe` into the extracted folder and run `.\panelope-tests.exe --include-ignored` in PowerShell there. The test executable stays outside the ZIP. Check text rendering and interaction separately on Windows.
 

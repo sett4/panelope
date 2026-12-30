@@ -14,7 +14,7 @@ mod store;
 mod theme;
 mod thumbnails;
 mod ui;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 mod update;
 rust_i18n::i18n!("locales", fallback = "en");
 
@@ -192,7 +192,7 @@ impl Reader {
                 reader.open_at(path, OpenMode::RestoreSession, window, cx);
             }
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", windows))]
         reader.check_update(ui::UpdateCheck::Automatic, window, cx);
         reader
     }

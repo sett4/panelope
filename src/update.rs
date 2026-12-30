@@ -6,11 +6,20 @@ use sha2::{Digest, Sha256};
 use std::{
     env, fs,
     io::{Read, Write},
-    os::unix::fs::{MetadataExt, PermissionsExt},
     path::{Path, PathBuf},
     process::Command,
     time::Duration,
 };
+
+#[cfg(target_os = "linux")]
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+#[cfg(any(windows, test))]
+mod windows;
+#[cfg(windows)]
+pub use windows::{InstalledUpdate, installation_path, restart};
+#[cfg(target_os = "linux")]
+pub type InstalledUpdate = PathBuf;
 
 const REPOSITORY: &str = "https://github.com/sett4/panelope/releases/download/";
 const LATEST_RELEASE: &str = "https://api.github.com/repos/sett4/panelope/releases/latest";
@@ -28,6 +37,7 @@ pub struct UpdateRelease {
     asset: Asset,
     checksum: [u8; 32],
     image: PathBuf,
+    #[cfg(target_os = "linux")]
     identity: (u64, u64),
 }
 
@@ -47,6 +57,7 @@ struct Release {
     assets: Vec<Asset>,
 }
 
+#[cfg(target_os = "linux")]
 fn appimage_header(reader: &mut impl Read) -> Result<()> {
     let mut header = [0; 11];
     reader.read_exact(&mut header)?;
@@ -57,7 +68,8 @@ fn appimage_header(reader: &mut impl Read) -> Result<()> {
     Ok(())
 }
 
-pub fn appimage_path() -> Option<PathBuf> {
+#[cfg(target_os = "linux")]
+pub fn installation_path() -> Option<PathBuf> {
     let path = fs::canonicalize(env::var_os("APPIMAGE")?).ok()?;
     let meta = path.metadata().ok()?;
     if !meta.is_file() || meta.permissions().mode() & 0o111 == 0 {
@@ -107,9 +119,12 @@ fn newer_asset(release: &Release, current: &Version) -> Result<Option<(Version, 
     if !version.pre.is_empty() || &version <= current {
         return Ok(None);
     }
+    #[cfg(target_os = "linux")]
     let name = format!("Panelope-{version}-x86_64.AppImage");
+    #[cfg(windows)]
+    let name = format!("Panelope-{version}-windows-x64.zip");
     let asset = release_asset(release, &name)?.clone();
-    ensure!(asset.size > 11, "Invalid AppImage size");
+    ensure!(asset.size > 11, "Invalid update size");
     Ok(Some((version, asset)))
 }
 
@@ -138,9 +153,12 @@ fn checksum_from_file(contents: &str, name: &str) -> Result<[u8; 32]> {
 }
 
 pub fn check() -> Result<Option<UpdateRelease>> {
-    let image = appimage_path().context("Updates are only available for AppImage installations")?;
-    let meta = image.metadata()?;
-    let identity = (meta.dev(), meta.ino());
+    let image = installation_path().context("Unsupported installation")?;
+    #[cfg(target_os = "linux")]
+    let identity = {
+        let meta = image.metadata()?;
+        (meta.dev(), meta.ino())
+    };
     let client = client()?;
     let mut metadata = Vec::new();
     get(&client, LATEST_RELEASE)?
@@ -177,6 +195,7 @@ pub fn check() -> Result<Option<UpdateRelease>> {
         asset,
         checksum,
         image,
+        #[cfg(target_os = "linux")]
         identity,
     }))
 }
@@ -189,6 +208,7 @@ fn verified_download(
 ) -> Result<()> {
     let mut header = [0; 11];
     reader.read_exact(&mut header)?;
+    #[cfg(target_os = "linux")]
     appimage_header(&mut header.as_slice())?;
     output.write_all(&header)?;
     let mut hasher = Sha256::new();
@@ -205,30 +225,36 @@ fn verified_download(
         hasher.update(&buffer[..count]);
         output.write_all(&buffer[..count])?;
     }
-    ensure!(received == size, "Incomplete AppImage download");
+    ensure!(received == size, "Incomplete update download");
     ensure!(
         hasher.finalize().as_slice() == checksum,
-        "AppImage checksum mismatch"
+        "Update checksum mismatch"
     );
     Ok(())
 }
 
-pub fn install(release: &UpdateRelease) -> Result<PathBuf> {
-    let image = appimage_path().context("Cannot find the running AppImage")?;
+pub fn install(release: &UpdateRelease) -> Result<InstalledUpdate> {
+    let image = installation_path().context("Cannot find the running installation")?;
     ensure!(
         image == release.image,
-        "AppImage path changed, check for updates again"
+        "Installation path changed, check for updates again"
     );
-    replace_image(
-        &image,
-        release.identity,
-        release.asset.size,
-        release.checksum,
-        || get(&client()?, &release.asset.browser_download_url),
-    )?;
-    Ok(image)
+    #[cfg(windows)]
+    return windows::stage(&image, release);
+    #[cfg(target_os = "linux")]
+    {
+        replace_image(
+            &image,
+            release.identity,
+            release.asset.size,
+            release.checksum,
+            || get(&client()?, &release.asset.browser_download_url),
+        )?;
+        Ok(image)
+    }
 }
 
+#[cfg(target_os = "linux")]
 fn replace_image<R: Read>(
     image: &Path,
     identity: (u64, u64),
@@ -262,7 +288,8 @@ fn replace_image<R: Read>(
     Ok(())
 }
 
-pub fn restart(path: &Path) -> Result<()> {
+#[cfg(target_os = "linux")]
+pub fn restart(path: &mut InstalledUpdate) -> Result<()> {
     let mut command = Command::new(path);
     if let Some(working_directory) = env::var_os("OWD") {
         command.current_dir(working_directory);
@@ -305,14 +332,18 @@ mod tests {
     }
 
     #[test]
-    fn selects_only_a_newer_stable_x86_64_appimage() {
+    fn selects_only_a_newer_stable_platform_asset() {
+        #[cfg(target_os = "linux")]
+        let name = "Panelope-0.2.0-x86_64.AppImage";
+        #[cfg(windows)]
+        let name = "Panelope-0.2.0-windows-x64.zip";
         let mut release = Release {
             tag_name: "v0.2.0".to_owned(),
             draft: false,
             prerelease: false,
             assets: vec![Asset {
-                name: "Panelope-0.2.0-x86_64.AppImage".to_owned(),
-                browser_download_url: format!("{REPOSITORY}v0.2.0/Panelope-0.2.0-x86_64.AppImage"),
+                name: name.to_owned(),
+                browser_download_url: format!("{REPOSITORY}v0.2.0/{name}"),
                 size: 1024,
                 digest: None,
             }],
@@ -375,6 +406,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
     fn replacement_preserves_old_image_until_download_is_verified() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("Panelope-0.1.0-x86_64.AppImage");

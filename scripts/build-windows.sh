@@ -51,6 +51,10 @@ for binary in "$payload"/*.exe "$payload"/*.dll; do
     if [ "$binary" = "$payload/panelope.exe" ]; then
         grep -q 'Subsystem: IMAGE_SUBSYSTEM_WINDOWS_GUI' "$stage/pe.txt"
         grep -qi 'Name: archive.dll' "$stage/pe.txt"
+        # GPUI loads the icon group with resource ID 1.
+        llvm-readobj --coff-resources "$binary" > "$stage/resources.txt"
+        grep -A4 "Type: GROUP_ICON" "$stage/resources.txt" | grep -q "Name: (ID 1)"
+        grep -A3 "Type: ICON " "$stage/resources.txt" | grep -q "Number of ID Entries: 9$"
     fi
     sed -n 's/^  Name: //p' "$stage/pe.txt" | tr '[:upper:]' '[:lower:]' |
         while read -r dll; do

@@ -1,9 +1,10 @@
 use flate2::{Compression, write::GzEncoder};
 use serde_json::{Map, Value, json};
+#[cfg(unix)]
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::{
     fs::{self, File, OpenOptions},
     io::{self, Write},
-    os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf},
     sync::{
         Arc,
@@ -116,7 +117,7 @@ impl Config {
             let path = PathBuf::from(value.as_str()?);
             path.is_absolute().then_some(path)
         })
-        .or_else(|| crate::store::xdg_path("XDG_STATE_HOME", ".local/state", "logs"));
+        .or_else(|| crate::store::state_path("logs"));
         Self {
             enabled,
             level,
@@ -345,13 +346,15 @@ pub fn init(settings: &Value) -> Guard {
 }
 
 fn private_file(path: &Path, exclusive: bool) -> io::Result<File> {
-    OpenOptions::new()
+    let mut options = OpenOptions::new();
+    #[cfg(unix)]
+    options.mode(0o600);
+    options
         .read(true)
         .write(true)
         .create(true)
         .create_new(exclusive)
         .truncate(false)
-        .mode(0o600)
         .open(path)
 }
 
@@ -394,10 +397,10 @@ impl RotatingLog {
             .directory
             .clone()
             .ok_or(io::ErrorKind::NotFound)?;
-        fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(&directory)?;
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        builder.mode(0o700);
+        builder.recursive(true).create(&directory)?;
         let lock = private_file(&directory.join(".panelope.lock"), false)?;
         lock.lock()?;
         if line.len() as u64 > self.config.max_file_bytes {
@@ -755,7 +758,10 @@ mod tests {
         let mut decoded = String::new();
         GzDecoder::new(File::open(&paths[0])?).read_to_string(&mut decoded)?;
         assert_eq!(decoded, "second\n");
+        // Windows locks prevent reading an active log through a second handle.
+        drop(writer);
         assert_eq!(fs::read(&paths[1])?, b"third\n");
+        #[cfg(unix)]
         assert_eq!(
             std::os::unix::fs::PermissionsExt::mode(&fs::metadata(&paths[1])?.permissions())
                 & 0o777,
@@ -773,9 +779,10 @@ mod tests {
         let mut second = RotatingLog::new(config(&directory, 1), session_id());
         first.write(b"first\n")?;
         assert!(second.write(b"second\n").is_err());
-        assert_eq!(fs::read(&logs(&directory)[0])?, b"first\n");
         drop(first);
+        assert_eq!(fs::read(&logs(&directory)[0])?, b"first\n");
         second.write(b"second\n")?;
+        drop(second);
         assert_eq!(fs::read(&logs(&directory)[0])?, b"second\n");
         assert_eq!(fs::read_to_string(unrelated)?, "unrelated");
         Ok(())

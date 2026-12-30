@@ -130,6 +130,23 @@ flatpak run io.github.sett4.panelope
 
 Use `./scripts/build-deb.sh` for local Debian packages.
 
+### Windows x64 ZIP (experimental)
+
+Cross-build from Linux x86_64 using the Rust toolchain in `mise.toml`, uv, Clang/LLVM 22 with LLD, CMake, Ninja, 64-bit Wine, Xvfb, xauth, Python 3, curl, jq, tar, xz, zip and unzip. Adjust the LLVM path for your distribution.
+
+```sh
+rustup target add x86_64-pc-windows-msvc
+uv tool install cargo-xwin==0.25.0
+export PATH="$HOME/.local/bin:/usr/lib/llvm-22/bin:$PATH"
+xvfb-run -a ./scripts/build-windows.sh
+```
+
+The script compiles GPUI's 16 shaders with the Windows SDK's `fxc.exe` under Wine, sets `GPUI_SHADERS_DIR` and runs `cargo xwin build --locked --release --target x86_64-pc-windows-msvc`. It bundles [PDFium 8179](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8179) and [libarchive 3.8.12](https://github.com/libarchive/libarchive/releases/tag/v3.8.12) with statically linked zlib, bzip2, liblzma and Zstandard. Notices are in `licenses/`.
+
+Extract all of `target/packages/Panelope-<version>-windows-x64.zip` on Windows and launch `panelope.exe`. Keep `archive.dll` and `pdfium.dll` beside it. `PDFIUM_LIB_PATH` overrides the path to the PDFium DLL. Settings go to `%APPDATA%\Panelope\settings.json`. The library, session and logs go to `%LOCALAPPDATA%\Panelope`. The Windows build has no self-updater.
+
+For a test build, append `--with-tests` to the script command. Copy `target/packages/panelope-tests.exe` into the extracted folder and run `.\panelope-tests.exe --include-ignored` in PowerShell there. The test executable stays outside the ZIP. Check text rendering and interaction separately on Windows.
+
 ### GitHub Releases
 
 See the [release guide](docs/release.md) for the README review, version update, and publishing steps.

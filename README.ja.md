@@ -130,6 +130,23 @@ flatpak run io.github.sett4.panelope
 
 Debian パッケージは従来どおり `./scripts/build-deb.sh` でローカル生成できます。
 
+### Windows x64 向け ZIP（実験版）
+
+Linux x86_64 からクロスビルドします。`mise.toml` 指定の Rust、uv、Clang/LLVM 22 と LLD、CMake、Ninja、64 ビット版 Wine、Xvfb、xauth、Python 3、curl、jq、tar、xz、zip、unzip を用意してください。LLVM のパスは環境に合わせて変更してください。
+
+```sh
+rustup target add x86_64-pc-windows-msvc
+uv tool install cargo-xwin==0.25.0
+export PATH="$HOME/.local/bin:/usr/lib/llvm-22/bin:$PATH"
+xvfb-run -a ./scripts/build-windows.sh
+```
+
+スクリプトは Wine 上で Windows SDK の `fxc.exe` を使って GPUI のシェーダーを 16 個生成し、`GPUI_SHADERS_DIR` を設定して `cargo xwin build --locked --release --target x86_64-pc-windows-msvc` を実行します。[PDFium 8179](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8179) と、zlib・bzip2・liblzma・Zstandard を静的リンクした [libarchive 3.8.12](https://github.com/libarchive/libarchive/releases/tag/v3.8.12) を同梱します。ライセンス表記は `licenses/` にあります。
+
+Windows で `target/packages/Panelope-<version>-windows-x64.zip` をすべて展開し、`panelope.exe` を起動します。`archive.dll` と `pdfium.dll` は実行ファイルと同じ場所に置いてください。`PDFIUM_LIB_PATH` で PDFium の DLL を明示的に指定できます。設定は `%APPDATA%\Panelope\settings.json`、読書記録・セッション・ログは `%LOCALAPPDATA%\Panelope` に保存します。Windows 版に自動更新機能はありません。
+
+テストする場合はビルドのコマンド末尾に `--with-tests` を付けます。ZIP とは別に生成される `target/packages/panelope-tests.exe` を展開先にコピーし、そこで PowerShell から `.\panelope-tests.exe --include-ignored` を実行してください。文字描画と画面操作は Windows 上で別途確認します。
+
 ### GitHub Releases
 
 README の更新やリリースの公開については、[リリース手順（英語）](docs/release.md)を参照してください。

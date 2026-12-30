@@ -198,7 +198,8 @@ struct StorePaths {
     session: Option<PathBuf>,
 }
 
-pub(crate) fn xdg_path(variable: &str, fallback: &str, filename: &str) -> Option<PathBuf> {
+#[cfg(not(windows))]
+fn xdg_path(variable: &str, fallback: &str, filename: &str) -> Option<PathBuf> {
     let base = std::env::var_os(variable)
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
@@ -211,12 +212,38 @@ pub(crate) fn xdg_path(variable: &str, fallback: &str, filename: &str) -> Option
     Some(base.join("panelope").join(filename))
 }
 
+#[cfg(windows)]
+fn app_data(variable: &str, fallback: &str, filename: &str) -> Option<PathBuf> {
+    let base = std::env::var_os(variable)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| std::env::home_dir().map(|home| home.join("AppData").join(fallback)))?;
+    Some(base.join("Panelope").join(filename))
+}
+
+pub(crate) fn state_path(filename: &str) -> Option<PathBuf> {
+    #[cfg(windows)]
+    return app_data("LOCALAPPDATA", "Local", filename);
+    #[cfg(not(windows))]
+    xdg_path("XDG_STATE_HOME", ".local/state", filename)
+}
+
 impl StorePaths {
+    #[cfg(windows)]
+    fn resolve() -> Self {
+        Self {
+            settings: app_data("APPDATA", "Roaming", "settings.json"),
+            library: state_path("library.json"),
+            session: state_path("session.json"),
+        }
+    }
+
+    #[cfg(not(windows))]
     fn resolve() -> Self {
         Self {
             settings: xdg_path("XDG_CONFIG_HOME", ".config", "settings.json"),
             library: xdg_path("XDG_DATA_HOME", ".local/share", "library.json"),
-            session: xdg_path("XDG_STATE_HOME", ".local/state", "session.json"),
+            session: state_path("session.json"),
         }
     }
 }
@@ -304,6 +331,22 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_paths_use_roaming_settings_and_local_state() {
+        let paths = StorePaths::resolve();
+        let roaming = PathBuf::from(std::env::var_os("APPDATA").unwrap()).join("Panelope");
+        let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("Panelope");
+        assert_eq!(paths.settings, Some(roaming.join("settings.json")));
+        assert_eq!(paths.library, Some(local.join("library.json")));
+        assert_eq!(paths.session, Some(local.join("session.json")));
+        assert_eq!(state_path("logs"), Some(local.join("logs")));
+        assert_eq!(
+            crate::bookshelf::default_root(),
+            std::env::home_dir().unwrap()
+        );
+    }
 
     #[test]
     fn language_preference_survives_settings_round_trip() {

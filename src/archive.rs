@@ -40,6 +40,47 @@ unsafe extern "C" {
 pub struct ArchiveReader(*mut Archive);
 type Result<T> = std::result::Result<T, String>;
 
+// libarchive converts 7z names from UTF-16LE to the calling thread's codeset.
+// Keep the override scoped to header decoding, including all error paths.
+#[cfg(target_os = "linux")]
+struct ThreadLocale {
+    previous: libc::locale_t,
+    current: libc::locale_t,
+}
+
+#[cfg(target_os = "linux")]
+impl ThreadLocale {
+    fn enter(name: &CStr) -> Result<Self> {
+        unsafe {
+            let current = libc::newlocale(libc::LC_CTYPE_MASK, name.as_ptr(), ptr::null_mut());
+            if current.is_null() {
+                return Err(format!(
+                    "Cannot create locale {name:?}: {}",
+                    std::io::Error::last_os_error()
+                ));
+            }
+            let previous = libc::uselocale(current);
+            if previous.is_null() {
+                let error = std::io::Error::last_os_error();
+                libc::freelocale(current);
+                return Err(error.to_string());
+            }
+            Ok(Self { previous, current })
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for ThreadLocale {
+    fn drop(&mut self) {
+        // Restore the borrowed locale before freeing the one we own.
+        unsafe {
+            libc::uselocale(self.previous);
+            libc::freelocale(self.current);
+        }
+    }
+}
+
 impl Drop for ArchiveReader {
     fn drop(&mut self) {
         if !self.0.is_null() {
@@ -103,6 +144,8 @@ impl ArchiveReader {
 
     // Return sequential metadata. Never extract archive paths to the filesystem.
     pub fn next(&mut self) -> Result<Option<(String, bool)>> {
+        #[cfg(target_os = "linux")]
+        let _locale = ThreadLocale::enter(c"C.UTF-8")?;
         let mut entry = ptr::null_mut();
         let code = unsafe { archive_read_next_header(self.0, &mut entry) };
         if code == 1 {
@@ -175,7 +218,6 @@ mod tests {
         )
     }
 
-    #[cfg(windows)]
     #[test]
     fn read_unicode_archive_and_entry() -> anyhow::Result<()> {
         check_page(
@@ -183,5 +225,34 @@ mod tests {
             include_bytes!("../tests/fixtures/unicode.7z"),
             "一頁.png",
         )
+    }
+
+    #[test]
+    fn read_cjk_entries_in_page_order() -> anyhow::Result<()> {
+        #[cfg(target_os = "linux")]
+        let original = super::ThreadLocale::enter(c"C").map_err(anyhow::Error::msg)?;
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("漫画 漫畫 まんが 만화.cb7");
+        fs::write(&path, include_bytes!("../tests/fixtures/cjk.7z"))?;
+        let (book, _) = Book::open(&path, &AtomicBool::new(false))?;
+        let names = [
+            "01-简体中文漫画.png",
+            "02-繁體中文漫畫.png",
+            "03-日本語のページ.png",
+            "04-한국어 만화.png",
+        ];
+        assert_eq!(book.len(), names.len());
+        for (index, name) in names.iter().enumerate() {
+            assert_eq!(book.name(index), *name);
+            let page = book.read_page(index, None)?;
+            assert_eq!(page.dimensions(), (10, 16));
+            assert_eq!(page.get_pixel(3, 8).0, [24, 64, 127, 255]);
+        }
+        #[cfg(target_os = "linux")]
+        assert_eq!(
+            unsafe { libc::uselocale(std::ptr::null_mut()) },
+            original.current
+        );
+        Ok(())
     }
 }

@@ -4798,6 +4798,7 @@ dependencies = [
  "gpui-kit",
  "gpui_platform",
  "image",
+ "libc",
  "log",
  "pdfium-render",
  "reqwest",

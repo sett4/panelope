@@ -55,3 +55,4 @@ JPEG フォルダーでは画像名に対応する macOS の AppleDouble 補助�
 
 - [ライトテーマ](settings-light.png) に切り替え、設定の保存を確認した。
 - GTK ファイル選択ポータルを使い、[ファイル選択](picker-file-result.png) と [フォルダー選択](picker-folder-result.png) の両方でページを描画した。隔離X11ではGNOMEポータルの描画が黒画面だったため、GTKポータルで操作を検証した。
+- GNOME Wayland では、実アプリ（`ed503c6` の作業ツリーの release 版）のツールバーから、PNG 1枚を含む [CBZ（赤）](gnome-wayland-file.png) と [画像フォルダー（緑）](gnome-wayland-folder.png) を別々に開いた。隔離した Mutter 環境（1440 × 1080、ソフトウェア描画）で、D-Bus の FileChooser.OpenFile が Nautilus に届き、フォルダーでは directory=true になることを確認した。両方で応答コード 0、選択した URI、1ページ目の frame イベントと表示色を確認した。ドキュメントポータルの FUSE マウントは失敗したため、対象は Flatpak 外のローカルファイルに限る。

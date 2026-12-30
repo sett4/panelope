@@ -21,4 +21,4 @@ The smoke test creates synthetic PNG images and separate XDG configuration, data
 - An independent GNOME Wayland session with a virtual monitor and software rendering produced a next-frame callback.
 - A separate authenticated rootful Xwayland server inside an independent Wayland session produced an X11 next-frame callback.
 
-These display tests used synthetic image folders. Long-running physical GPU tests, books of other formats, diagnostics overhead, and latency regression baselines remain open validation work.
+See the [physical GPU measurements](gpu.md) for the diagnostic comparison and outstanding coverage.

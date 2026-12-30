@@ -123,6 +123,10 @@ fn newer_asset(release: &Release, current: &Version) -> Result<Option<(Version, 
     let name = format!("Panelope-{version}-x86_64.AppImage");
     #[cfg(windows)]
     let name = format!("Panelope-{version}-windows-x64.zip");
+    #[cfg(windows)]
+    if !release.assets.iter().any(|asset| asset.name == name) {
+        return Ok(None);
+    }
     let asset = release_asset(release, &name)?.clone();
     ensure!(asset.size > 11, "Invalid update size");
     Ok(Some((version, asset)))
@@ -358,7 +362,10 @@ mod tests {
                 .is_none()
         );
         release.assets[0].name = "Panelope-0.2.0-aarch64.AppImage".to_owned();
+        #[cfg(target_os = "linux")]
         assert!(newer_asset(&release, &current).is_err());
+        #[cfg(windows)]
+        assert!(newer_asset(&release, &current).unwrap().is_none());
         release.prerelease = true;
         assert!(newer_asset(&release, &current).is_err());
     }

@@ -12,6 +12,10 @@ permissions:
 jobs:
   cross-build:
     runs-on: ubuntu-latest
+    env:
+      XWIN_ARCH: x86_64
+      XWIN_TOOL: '0.25.0'
+      PANELOPE_NATIVE_DIR: ${{ github.workspace }}/target/windows-native
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +28,49 @@ jobs:
           version=$(sed -n 's/^rust = "\([^"]*\)"/\1/p' mise.toml)
           rustup toolchain install "$version" --profile minimal --target x86_64-pc-windows-msvc
           rustup override set "$version"
-          pipx install cargo-xwin==0.25.0
+          pipx install "cargo-xwin==$XWIN_TOOL"
+      - name: Restore Windows SDK and CRT
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/cargo-xwin/xwin
+          key: sdk-v1-${{ runner.os }}-${{ env.XWIN_TOOL }}-${{ env.XWIN_ARCH }}
+      - name: Prepare Windows SDK and fingerprint tools
+        id: tools
+        run: |
+          cargo xwin env --target x86_64-pc-windows-msvc > /dev/null
+          {
+            cat ~/.cache/cargo-xwin/xwin/DONE
+            echo "$XWIN_TOOL"
+            rustc -vV
+            clang-22 --version
+            cmake --version
+            wine --version
+          } > "$RUNNER_TEMP/windows-tools"
+          echo "hash=$(sha256sum "$RUNNER_TEMP/windows-tools" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Restore native libraries and shaders
+        uses: actions/cache@v5
+        id: native
+        with:
+          path: target/windows-native
+          key: native-v1-${{ steps.tools.outputs.hash }}-${{ hashFiles('Cargo.lock', 'scripts/build-windows-shaders.sh', 'scripts/build-windows-libarchive.sh') }}
+      - name: Restore Rust dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target/release
+            target/x86_64-pc-windows-msvc/release
+          key: rust-v1-${{ steps.tools.outputs.hash }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'scripts/build-windows.sh', 'scripts/build-windows-shaders.sh') }}
+      - name: Compile GPUI shaders
+        if: steps.native.outputs.cache-hit != 'true'
+        run: GPUI_SHADERS_DIR="$PANELOPE_NATIVE_DIR/shaders" xvfb-run -a scripts/build-windows-shaders.sh
+      - name: Build libarchive and codecs
+        if: steps.native.outputs.cache-hit != 'true'
+        run: scripts/build-windows-libarchive.sh "$PANELOPE_NATIVE_DIR/archive"
       - name: Cross-compile and package
-        run: xvfb-run -a scripts/build-windows.sh --with-tests
+        run: scripts/build-windows.sh --with-tests
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
@@ -38,6 +82,8 @@ jobs:
           path: target/packages/panelope-tests.exe
           if-no-files-found: error
           retention-days: 1
+      - name: Keep only dependencies in the Rust cache
+        run: cargo clean --release --target x86_64-pc-windows-msvc -p panelope
 
   test:
     needs: cross-build

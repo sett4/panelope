@@ -15,8 +15,14 @@ mkdir -p "$payload/licenses/pdfium"
 
 export GPUI_SHADERS_DIR="$dir/gpui-shaders"
 export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=/DEBUG:NONE"
-scripts/build-windows-shaders.sh
-scripts/build-windows-libarchive.sh "$payload"
+if [ -n "${PANELOPE_NATIVE_DIR:-}" ]; then
+    export GPUI_SHADERS_DIR="$PANELOPE_NATIVE_DIR/shaders"
+    cp -f "$PANELOPE_NATIVE_DIR/archive/archive.dll" "$payload/"
+    cp -rf "$PANELOPE_NATIVE_DIR/archive/licenses/." "$payload/licenses/"
+else
+    scripts/build-windows-shaders.sh
+    scripts/build-windows-libarchive.sh "$payload"
+fi
 scripts/setup-pdfium.sh win-x64
 pdfium=vendor/pdfium/win-x64
 cp -f "$pdfium/bin/pdfium.dll" "$payload/"

@@ -15,7 +15,7 @@ fn main() {
         .arg(&output)
         .arg("packaging/panelope.rc")
         .status()
-        .expect("failed to run the Windows resource compiler");
+        .unwrap_or_else(|error| panic!("failed to run {compiler}: {error}"));
     assert!(status.success(), "failed to compile the Panelope icon");
     println!("cargo:rustc-link-arg-bin=panelope={}", output.display());
 }

@@ -48,9 +48,9 @@ ehthumbs_vista.db
 $RECYCLE.BIN/
 *.stackdump
 
-# Beads / Dolt files (added by bd init)
+# Local database files and locks
 .dolt/
 *.db
 .beads-credential-key
-.beads/proxieddb/
+.beads/
 *.gate.lock*

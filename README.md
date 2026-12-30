@@ -96,6 +96,14 @@ The Rust version is specified in `mise.toml`. Install the Ubuntu development dep
 
 ```sh
 sudo apt install curl libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
+mise run dev
+```
+
+On Linux x86_64, `mise run dev` downloads PDFium to `vendor/pdfium/` on first use. If you set `PDFIUM_LIB_PATH`, it uses that library. Run `mise run dev -- /path/to/book.pdf` to open a book.
+
+To build and run the release version:
+
+```sh
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz

@@ -96,6 +96,14 @@ Rust のバージョンは `mise.toml` で管理します。Ubuntu の開発用�
 
 ```sh
 sudo apt install curl libarchive-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libfreetype-dev libvulkan-dev libwayland-dev libfontconfig1-dev
+mise run dev
+```
+
+Linux x86_64 では、`mise run dev` が初回に PDFium を `vendor/pdfium/` に取得します。`PDFIUM_LIB_PATH` を指定した場合はそのライブラリを使います。`mise run dev -- /path/to/book.pdf` で本を開けます。
+
+リリースビルドは次の手順で実行します。
+
+```sh
 ./scripts/setup-pdfium.sh
 cargo build --release --locked
 ./target/release/panelope /path/to/book.cbz

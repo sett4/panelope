@@ -21,6 +21,18 @@ fn progress_marker(progress: ReadingProgress) -> &'static str {
     }
 }
 
+pub(super) fn progress_indicator(progress: ReadingProgress) -> Stateful<Div> {
+    div()
+        .id("reading-progress")
+        .w(px(16.))
+        .flex_none()
+        .flex()
+        .justify_center()
+        .text_xs()
+        .child(progress_marker(progress))
+        .tooltip(move |_, cx| cx.new(|_| Tip(progress.label().into())).into())
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
     Shelf,
@@ -387,19 +399,7 @@ impl Reader {
                             })
                             .hover(move |el| el.bg(rgb(if light { 0xdce1e7 } else { 0x42464d })))
                             .child(div().flex_1().truncate().child(label))
-                            .child(
-                                div()
-                                    .id(("progress", i))
-                                    .w(px(16.))
-                                    .flex_none()
-                                    .flex()
-                                    .justify_center()
-                                    .text_xs()
-                                    .child(progress_marker(progress))
-                                    .tooltip(move |_, cx| {
-                                        cx.new(|_| Tip(progress.label().into())).into()
-                                    }),
-                            )
+                            .child(progress_indicator(progress))
                             .child(
                                 div()
                                     .id(("resume", i))

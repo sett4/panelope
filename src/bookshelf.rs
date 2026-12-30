@@ -687,23 +687,9 @@ impl Reader {
                                             })
                                             .child(entry.item().label.clone()),
                                     )
-                                    .when(
-                                        !is_folder
-                                            || progress.get(&id).is_some_and(|p| {
-                                                *p != crate::store::ReadingProgress::Unread
-                                            }),
-                                        |el| {
-                                            el.child(
-                                                div().text_xs().child(
-                                                    progress
-                                                        .get(&id)
-                                                        .copied()
-                                                        .unwrap_or_default()
-                                                        .label(),
-                                                ),
-                                            )
-                                        },
-                                    )
+                                    .child(crate::ui::progress_indicator(
+                                        progress.get(&id).copied().unwrap_or_default(),
+                                    ))
                                     .when(active, |element| {
                                         element.child(
                                             div()

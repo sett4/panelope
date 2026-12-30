@@ -96,7 +96,7 @@ Show one panel at a time and switch panels by selecting an icon. Because the pan
 
 Users can drag the boundary between the sidebar and page display to change the panel width. Retain the previous width when closing the panel and restore it when the panel reopens. Recalculate the page display size based on the remaining area.
 
-Icon order, layout within each panel, and minimum and maximum panel widths remain under discussion.
+The sidebar starts at 240 px. Drag the divider to shrink it to 160 px or expand it until the reader has 160 px left. The icon bar occupies 48 px and the divider occupies 5 px.
 
 ## Bookshelf (file tree adopted)
 
@@ -129,7 +129,7 @@ The top toolbar handles book and display format operations. The bottom control b
 | Top | Book and display format | Open, book name, single page or spread, reading direction, fullscreen |
 | Bottom | Page navigation, reading progress, zoom | Previous/next page, page number, slider, auto advance, change zoom |
 
-Keep frequent page-navigation and zoom actions within the bottom bar. The categorization of controls is decided. Their left and right placement, icons, menu items, and slider behavior remain under discussion.
+Click or drag the bottom slider to seek. The first page is at the right end for right-to-left reading and at the left end for left-to-right reading. Select a thumbnail in the Pages panel to jump to that page.
 
 ## Window and display states (adopted)
 
@@ -143,7 +143,7 @@ Support moving, resizing, maximizing, and restoring the window to its original s
 
 Apply automatic hiding of control bars in fullscreen mode. In a normal window, keep both bars visible after resizing. Upon exiting fullscreen, restore the previous dimensions of the normal window and whether the sidebar was visible.
 
-Minimum window dimensions and the conditions for showing controls in fullscreen remain under discussion.
+The minimum window size is 560 × 380 logical pixels. Narrowing the window keeps the sidebar open. The top bar truncates long book titles. The bottom slider resizes between the page controls and the playback and zoom controls.
 
 [GPUI technical validation](../../poc/gpui-reader/validation/display/README.md) confirmed that reducing the window dimensions preserved page display in X11. It also confirmed switching to and returning from fullscreen on X11 and GNOME Wayland.
 
@@ -227,7 +227,9 @@ Keep the icon bar and control bars visible while allocating the bookshelf area t
 
 ![Fullscreen with control bars visible](wireframes/fullscreen-controls.png)
 
-Hide the title area, icon bar, and sidebar. When showing control bars, reserve space at the top and bottom and fit the page within the remaining area. This keeps the control bars from obscuring parts of the page. Moving the pointer to the top or bottom edge of the fullscreen view shows the bars again.
+Hide the title area, icon bar, and sidebar. When showing control bars, reserve space at the top and bottom and fit the page within the remaining area. This keeps the control bars from obscuring parts of the page.
+
+Move the pointer less than 46 logical pixels from either the top or bottom edge to show both bars. While the second row of display options is visible, the top region extends to 86 px. Leaving both regions hides the bars unless the autoplay menu is open.
 
 ### GPUI layout structure
 
@@ -257,7 +259,7 @@ Window
 
 The title area follows window decorations. While fullscreen controls are hidden, expand the reader to fill the root. When control bars are visible, allocate the remaining area to the reader after subtracting their height. When panels open or close, the window changes size, or HiDPI scale changes, place pages within the actual reader drawing area allocated by GPUI.
 
-GPUI Kit's Tree is a candidate for the bookshelf, and the existing PoC's virtualized grid is a candidate for page thumbnails. Switch between history and bookmarks in the same sidebar using the vertical icon bar. Verify the minimum width on narrow windows, overflow within bars, and limits on panel width in the implementation prototype.
+GPUI Kit's Tree is a candidate for the bookshelf, and the existing PoC's virtualized grid is a candidate for page thumbnails. Switch between history and bookmarks in the same sidebar using the vertical icon bar.
 
 ## Interactive GPUI prototype
 
@@ -270,10 +272,13 @@ See the [launch instructions and validation on actual screens](../../poc/gpui-re
 | Topic | Questions |
 | --- | --- |
 | Bookshelf | How to open books, sorting, and search |
-| Page navigation | Where to make the slider, thumbnails, and direct input available |
-| Fullscreen | Conditions for showing control bars again |
+| Page navigation | Where to offer direct page number entry |
 | Reading settings | Individual items in control bars, menus, and settings, and detailed specifications for the settings screen |
 | Visual design details | Specific colors, spacing, typography, icons, and selection states |
-| Narrow windows | Panel collapsing and priority of control areas |
 
-Use the GPUI prototype based on the wireframes to verify opening a book, turning pages, opening another book, and reading in fullscreen.
+## Narrow window and fullscreen regression check
+
+1. Open a four-page book in single-page, right-to-left mode. Resize the window to 560 × 380. Open Pages and use the bottom left arrow to reach page 2.
+2. Drag Pages to its maximum width and close it. Click the left end of the slider to reach page 4. Reopen Pages and check that it retains its width.
+3. Open Display options and press F11. Move the pointer to the top edge and then to the middle of the second row. Click Single cover and check that its check mark toggles.
+4. Move to the center of the reader and then to 60 px below the top edge. The bars should stay hidden. Reveal them at the bottom edge. Press Esc and check that the previous window size and Pages panel return.

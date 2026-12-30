@@ -1,6 +1,16 @@
 [tools]
 rust = "1.100"
 
+[tasks.dev]
+description = "Set up PDFium if missing and run Panelope"
+run = '''
+set -e
+if [ -z "${PDFIUM_LIB_PATH:-}" ] && [ ! -f vendor/pdfium/lib/libpdfium.so ]; then
+    ./scripts/setup-pdfium.sh
+fi
+exec cargo run --locked -- "$@"
+'''
+
 [tasks."release:prepare"]
 description = "Update the package version and lockfile, then run checks"
 run = "bash scripts/release.sh prepare"

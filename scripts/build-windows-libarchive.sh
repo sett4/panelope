@@ -69,6 +69,7 @@ cp -f libarchive-3.8.12/COPYING "$out/licenses/libarchive.txt"
 # COPYING points to two extra UC Regents notices in these source files.
 for source in archive_read_support_filter_compress archive_write_add_filter_compress; do
     sed '/^#include/,$d' "libarchive-3.8.12/libarchive/$source.c" > "$out/licenses/$source.txt"
+    grep -q "Regents" "$out/licenses/$source.txt" || { echo "Missing notice in $source" >&2; exit 1; }
 done
 cp -f xz-5.8.5/COPYING.0BSD "$out/licenses/liblzma.txt"
 cp -f zlib-1.3.2/LICENSE "$out/licenses/zlib.txt"

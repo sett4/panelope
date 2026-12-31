@@ -9,7 +9,10 @@ if ($process) { $process.WaitForExit() }
 $changes = [Collections.Stack]::new()
 try {
     $lockPath = [IO.Path]::Combine($root, '.panelope-update.lock')
-    $lock = [IO.FileStream]::new($lockPath, 'CreateNew', 'Write', 'None', 4096, [IO.FileOptions]::DeleteOnClose)
+    $lock = [IO.FileStream]::new(
+        $lockPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write,
+        [IO.FileShare]::None, 4096, [IO.FileOptions]::DeleteOnClose
+    )
     if ($env:PANELOPE_TIMESTAMP -and [IO.File]::GetLastWriteTimeUtc($exe).ToFileTimeUtc() -ne [long]$env:PANELOPE_TIMESTAMP) {
         throw 'Panelope has changed. Please check for updates again.'
     }

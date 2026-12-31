@@ -64,13 +64,13 @@ enum Setting {
     Split,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 pub enum UpdateCheck {
     Automatic,
     Manual,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 enum UpdateState {
     Unsupported,
     Idle,
@@ -78,8 +78,8 @@ enum UpdateState {
     Current,
     Available(crate::update::UpdateRelease),
     Installing,
-    Installed(PathBuf),
-    RestartFailed(PathBuf),
+    Installed(crate::update::InstalledUpdate),
+    RestartFailed(crate::update::InstalledUpdate),
     Failed,
 }
 
@@ -94,7 +94,7 @@ pub struct ReaderUi {
     settings: bool,
     settings_category: SettingsCategory,
     display_controls: bool,
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     update: UpdateState,
     pub store: crate::store::Store,
 }
@@ -112,8 +112,8 @@ impl ReaderUi {
             settings: false,
             settings_category: SettingsCategory::General,
             display_controls: false,
-            #[cfg(target_os = "linux")]
-            update: if crate::update::appimage_path().is_some() {
+            #[cfg(any(target_os = "linux", windows))]
+            update: if crate::update::installation_path().is_some() {
                 UpdateState::Idle
             } else {
                 UpdateState::Unsupported
@@ -123,20 +123,20 @@ impl ReaderUi {
     }
 
     fn update_available(&self) -> bool {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", windows))]
         return matches!(self.update, UpdateState::Available(_));
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", windows)))]
         false
     }
 
     fn show_update_badge(&self) -> bool {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", windows))]
         return self.update_available()
             || matches!(
                 self.update,
                 UpdateState::Installed(_) | UpdateState::RestartFailed(_)
             );
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", windows)))]
         false
     }
 
@@ -1082,7 +1082,7 @@ impl Reader {
         cx.notify();
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     pub fn check_update(&mut self, kind: UpdateCheck, window: &mut Window, cx: &mut Context<Self>) {
         if !matches!(
             self.ui.update,
@@ -1130,7 +1130,7 @@ impl Reader {
         .detach();
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     fn install_update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let UpdateState::Available(release) = &self.ui.update else {
             return;
@@ -1157,13 +1157,14 @@ impl Reader {
         .detach();
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     fn restart_updated(&mut self, cx: &mut Context<Self>) {
-        let (UpdateState::Installed(path) | UpdateState::RestartFailed(path)) = &self.ui.update
+        let state = std::mem::replace(&mut self.ui.update, UpdateState::Installing);
+        let (UpdateState::Installed(mut path) | UpdateState::RestartFailed(mut path)) = state
         else {
+            self.ui.update = state;
             return;
         };
-        let path = path.clone();
         if !self.save_reading() {
             self.ui.update = UpdateState::RestartFailed(path);
             cx.notify();
@@ -1175,7 +1176,7 @@ impl Reader {
             cx.notify();
             return;
         }
-        match crate::update::restart(&path) {
+        match crate::update::restart(&mut path) {
             Ok(()) => cx.quit(),
             Err(error) => {
                 eprintln!("Update restart failed: {error:#}");
@@ -1191,7 +1192,7 @@ impl Reader {
             .flex_col()
             .gap_2()
             .py_3()
-            .when(cfg!(target_os = "linux"), |el| {
+            .when(cfg!(any(target_os = "linux", windows)), |el| {
                 el.child(
                     div()
                         .text_sm()
@@ -1203,12 +1204,12 @@ impl Reader {
             ))
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     fn update_settings(&self, _: &mut Context<Self>) -> impl IntoElement {
         self.version_info()
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     fn update_settings(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let light = self.ui.store.settings.light;
         let (message, action) = match &self.ui.update {

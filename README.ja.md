@@ -23,6 +23,10 @@
 
 [GitHub Releases](https://github.com/sett4/panelope/releases/latest) から Linux x86_64 向けの AppImage または Flatpak バンドルをダウンロードできます。Ubuntu を主な動作対象としています。
 
+### Windows x64（実験版）
+
+[GitHub Releases](https://github.com/sett4/panelope/releases/latest) の `Panelope-<version>-windows-x64.zip` を書き込み可能なフォルダーにすべて展開し、DLL 2 個と同じ場所にある `panelope.exe` を起動します。前回の確認から3日以上経過すると、起動時に更新を確認します。**設定 → 一般 → アプリの更新**で更新をダウンロードし、**Panelope を再起動**を選ぶと、終了後に Windows PowerShell が実行ファイルと同梱ファイルを差し替えます。
+
 ### AppImage
 
 ダウンロード先で、ファイル名のバージョンに合わせて `version` を指定し、実行権限を付けて起動します。
@@ -151,7 +155,7 @@ xvfb-run -a ./scripts/build-windows.sh
 
 スクリプトは Wine 上で Windows SDK の `fxc.exe` を使って GPUI のシェーダーを 16 個生成し、`GPUI_SHADERS_DIR` を設定して `cargo xwin build --locked --release --target x86_64-pc-windows-msvc` を実行します。[PDFium 8179](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8179) と、zlib・bzip2・liblzma・Zstandard を静的リンクした [libarchive 3.8.12](https://github.com/libarchive/libarchive/releases/tag/v3.8.12) を同梱します。ライセンス表記は `licenses/` にあります。
 
-Windows で `target/packages/Panelope-<version>-windows-x64.zip` をすべて展開し、`panelope.exe` を起動します。`archive.dll` と `pdfium.dll` は実行ファイルと同じ場所に置いてください。`PDFIUM_LIB_PATH` で PDFium の DLL を明示的に指定できます。設定は `%APPDATA%\Panelope\settings.json`、読書記録・セッション・ログは `%LOCALAPPDATA%\Panelope` に保存します。Windows 版に自動更新機能はありません。
+Windows で `target/packages/Panelope-<version>-windows-x64.zip` をすべて展開し、`panelope.exe` を起動します。`archive.dll` と `pdfium.dll` は実行ファイルと同じ場所に置いてください。`PDFIUM_LIB_PATH` で PDFium の DLL を明示的に指定できます。設定は `%APPDATA%\Panelope\settings.json`、読書記録・セッション・ログは `%LOCALAPPDATA%\Panelope` に保存します。
 
 テストする場合はビルドのコマンド末尾に `--with-tests` を付けます。ZIP とは別に生成される `target/packages/panelope-tests.exe` を展開先にコピーし、そこで PowerShell から `.\panelope-tests.exe --include-ignored` を実行してください。文字描画と画面操作は Windows 上で別途確認します。
 

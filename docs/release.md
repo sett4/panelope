@@ -31,6 +31,6 @@ mise run release VERSION
 
 The publish task verifies that the version matches `Cargo.toml` and that local `main` matches `origin/main`. It checks formatting, runs tests, and pushes an annotated tag.
 
-Check the [release workflow](https://github.com/sett4/panelope/actions/workflows/release.yml). On [GitHub Releases](https://github.com/sett4/panelope/releases), verify that the new release includes the AppImage, its `.zsync` file, the Flatpak bundle, and `SHA256SUMS`.
+Check the [release workflow](https://github.com/sett4/panelope/actions/workflows/release.yml). On [GitHub Releases](https://github.com/sett4/panelope/releases), verify that the new release includes the AppImage, its `.zsync` file, the Flatpak bundle, and `SHA256SUMS`. If the Windows build and tests pass, verify that the Windows x64 ZIP appears in both the release and `SHA256SUMS`. A Windows failure allows Linux publication. Rerun failed jobs to add the ZIP and refresh the checksums.
 
 If the remote tag already points to the same commit, the task reports that and exits. If the build failed after the tag was pushed, rerun the failed workflow in GitHub Actions. If the tag points to a different commit, the task stops. Choose a new version or resolve the existing release before retrying.

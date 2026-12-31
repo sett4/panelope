@@ -1,4 +1,4 @@
-name: Linux release
+name: Release
 
 on:
   push:
@@ -50,8 +50,11 @@ jobs:
             target/packages/*.AppImage.zsync
             target/packages/*.flatpak
           if-no-files-found: error
+  windows:
+    uses: ./.github/workflows/windows.yml
   publish:
-    needs: build
+    needs: [build, windows]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -60,16 +63,26 @@ jobs:
         with:
           name: linux-x86_64
           path: packages
+      - uses: actions/download-artifact@v4
+        if: needs.windows.result == 'success'
+        with:
+          name: windows-x64
+          path: packages
       - name: Publish GitHub release
         env:
+          WINDOWS_RESULT: ${{ needs.windows.result }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           cd packages
-          sha256sum ./*.AppImage ./*.AppImage.zsync ./*.flatpak > SHA256SUMS
+          assets=(./*.AppImage ./*.AppImage.zsync ./*.flatpak)
+          if [[ "$WINDOWS_RESULT" == success ]]; then
+            assets+=(./*-windows-x64.zip)
+          fi
+          sha256sum "${assets[@]}" > SHA256SUMS
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" ./*.AppImage ./*.AppImage.zsync ./*.flatpak SHA256SUMS --clobber
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" SHA256SUMS --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.AppImage ./*.AppImage.zsync ./*.flatpak SHA256SUMS
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${assets[@]}" SHA256SUMS
           fi

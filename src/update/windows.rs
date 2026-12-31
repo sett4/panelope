@@ -11,7 +11,23 @@ fn is_portable(exe: &Path) -> bool {
 }
 
 #[cfg(windows)]
+fn is_unpackaged() -> bool {
+    use windows_sys::Win32::{
+        Foundation::APPMODEL_ERROR_NO_PACKAGE, Storage::Packaging::Appx::GetCurrentPackageFullName,
+    };
+
+    // MSIX and ZIP share the same files. Only an explicitly unpackaged process can self-update.
+    let mut length = 0;
+    // SAFETY: A null output buffer is valid for a size query with a zero input length.
+    let status = unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) };
+    status == APPMODEL_ERROR_NO_PACKAGE
+}
+
+#[cfg(windows)]
 pub fn installation_path() -> Option<PathBuf> {
+    if !is_unpackaged() {
+        return None;
+    }
     let exe = env::current_exe().ok()?;
     (cfg!(target_arch = "x86_64") && is_portable(&exe)).then_some(exe)
 }
@@ -175,6 +191,11 @@ mod tests {
         let Some(package) = env::var_os("PANELOPE_TEST_ZIP") else {
             return Ok(());
         };
+        #[cfg(windows)]
+        assert!(
+            is_unpackaged(),
+            "The extracted ZIP must allow in-app updates"
+        );
         let dir = tempfile::tempdir()?;
         let name = concat!("Panelope-", env!("CARGO_PKG_VERSION"), "-windows-x64");
         extract(fs::File::open(package)?, name, dir.path())?;

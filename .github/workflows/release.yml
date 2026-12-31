@@ -64,20 +64,20 @@ jobs:
           name: linux-x86_64
           path: packages
       - uses: actions/download-artifact@v4
-        if: needs.windows.result == 'success'
+        if: needs.windows.outputs.zip_verified == 'true'
         with:
           name: windows-x64
           path: packages
       - name: Publish GitHub release
         env:
-          WINDOWS_RESULT: ${{ needs.windows.result }}
+          ZIP_VERIFIED: ${{ needs.windows.outputs.zip_verified }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           cd packages
           assets=(./*.AppImage ./*.AppImage.zsync ./*.flatpak)
-          if [[ "$WINDOWS_RESULT" == success ]]; then
+          if [[ "$ZIP_VERIFIED" == true ]]; then
             assets+=(./*-windows-x64.zip)
           fi
           sha256sum "${assets[@]}" > SHA256SUMS

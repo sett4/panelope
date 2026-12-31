@@ -32,7 +32,7 @@
 ダウンロード先で、ファイル名のバージョンに合わせて `version` を指定し、実行権限を付けて起動します。
 
 ```sh
-version=0.2.2
+version=0.3.0
 chmod +x "Panelope-$version-x86_64.AppImage"
 "./Panelope-$version-x86_64.AppImage"
 ```
@@ -47,7 +47,7 @@ chmod +x "Panelope-$version-x86_64.AppImage"
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-version=0.2.2
+version=0.3.0
 flatpak install --user "./Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
@@ -59,6 +59,8 @@ flatpak run io.github.sett4.panelope
 ファイルやフォルダーを開くか、ウィンドウにドラッグ＆ドロップすると読書を開始できます。画像を指定すると、同じフォルダー内の画像を自然順で開きます。
 
 ファイルを指定せずに起動すると、前回の本棚のルートを復元します。一般設定の「本棚を復元」をオフにすると、ホームディレクトリから開始します。最後に読んだページから再開するには、同じ画面で「前回ブックを復元」をオンにします。
+
+本棚のツリーとファイル一覧には読書状況を示すマークが表示されます。本棚のファイルを右クリックして「ファイルを含むフォルダーを開く」を選ぶと、ファイルマネージャーで保存場所を確認できます。
 
 ### 表示言語
 

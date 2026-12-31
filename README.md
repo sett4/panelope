@@ -32,7 +32,7 @@ Extract the entire `Panelope-<version>-windows-x64.zip` from [GitHub Releases](h
 In the download directory, set `version` to match the filename, then make the AppImage executable and run it.
 
 ```sh
-version=0.2.2
+version=0.3.0
 chmod +x "Panelope-$version-x86_64.AppImage"
 "./Panelope-$version-x86_64.AppImage"
 ```
@@ -47,7 +47,7 @@ In the download directory, set `version` to match the downloaded bundle.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-version=0.2.2
+version=0.3.0
 flatpak install --user "./Panelope-$version-x86_64.flatpak"
 flatpak run io.github.sett4.panelope
 ```
@@ -59,6 +59,8 @@ Flatpak grants read-only access to host files for bookshelf browsing. Settings a
 Open a file or folder, or drop it onto the window. Opening an image reads the images in its folder in natural order.
 
 When launched without a path, Panelope restores the previous bookshelf root. Disable **Restore bookshelf** in General settings to start in your home directory. To resume reading at the last saved page on startup, enable **Restore last book** in the same settings panel.
+
+Reading status markers appear in the bookshelf tree and file list. Right-click a file in the bookshelf and choose **Open Containing Folder** to locate it in your file manager.
 
 ### Display language
 
